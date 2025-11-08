@@ -7,6 +7,8 @@ const fs = require("fs");
 const path = require("path");
 const sgMail = require("@sendgrid/mail");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto"); // verification tokens
+const fetch = require("node-fetch");
 
 // ========================
 // 2️⃣ Configurations
@@ -17,18 +19,10 @@ const publicPath = path.join(__dirname, "public");
 const USERS_FILE = path.join(publicPath, "users.json");
 const LOG_FILE = path.join(publicPath, "questions.log");
 const CHAT_FILE = path.join(publicPath, "chat.json");
+const VERIFICATION_FILE = path.join(publicPath, "verificationTokens.json");
 
 // Setup SendGrid
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-
-// Setup OpenAI
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-
-if (OPENAI_API_KEY) {
-  console.log("✅ OpenAI API ready");
-} else {
-  console.log("❌ OPENAI_API_KEY not found! AI will use fallback.");
-}
 
 // ========================
 // 3️⃣ Middleware
@@ -49,23 +43,27 @@ function writeJSON(file, data) {
   fs.writeFileSync(file, JSON.stringify(data, null, 2));
 }
 
+function readTokens() {
+  if (!fs.existsSync(VERIFICATION_FILE)) fs.writeFileSync(VERIFICATION_FILE, "{}");
+  return JSON.parse(fs.readFileSync(VERIFICATION_FILE, "utf8"));
+}
+
+function writeTokens(data) {
+  fs.writeFileSync(VERIFICATION_FILE, JSON.stringify(data, null, 2));
+}
+
 async function sendEmail(to, subject, text) {
   try {
-    await sgMail.send({
-      to,
-      from: process.env.FROM_EMAIL,
-      subject,
-      text,
-    });
+    await sgMail.send({ to, from: process.env.FROM_EMAIL, subject, text });
     console.log("✅ Email sent to", to);
   } catch (err) {
     console.error("❌ Error sending email:", err);
   }
 }
 
-// AI query function using OpenAI only
+// AI query function (OpenAI fallback)
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 async function queryAI(text) {
-  // If OpenAI key exists, try it
   if (OPENAI_API_KEY) {
     try {
       const resp = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -84,7 +82,6 @@ async function queryAI(text) {
           max_tokens: 500
         })
       });
-
       if (resp.ok) {
         const result = await resp.json();
         return result.choices?.[0]?.message?.content || "🤖 AI replied with empty content";
@@ -95,31 +92,23 @@ async function queryAI(text) {
       console.error("OpenAI request failed:", e.message);
     }
   }
-
-  // Fallback mode (free, local)
+  // Fallback
   const lower = text.toLowerCase();
-  if (lower.includes("hello") || lower.includes("hi")) return "Hello! 👋 I'm ThothMind AI (offline mode). Ask me anything about learning!";
+  if (lower.includes("hello") || lower.includes("hi")) return "Hello! 👋 I'm ThothMind AI (offline mode).";
   if (lower.includes("help")) return "I can give study tips, explain concepts, or provide guidance. (Offline mode)";
-  return "🤖 ThothMind AI (offline) here! I can't access OpenAI right now, but I can give guidance or study tips.";
+  return "🤖 ThothMind AI (offline) here! I can't access OpenAI right now.";
 }
-
 
 // ========================
 // 5️⃣ Routes
 // ========================
 
 // Landing page
-app.get("/", (req, res) => {
-  res.sendFile(path.join(publicPath, "home.html"));
-});
-
-// Main chat page
-app.get("/index.html", (req, res) => {
-  res.sendFile(path.join(publicPath, "index.html"));
-});
+app.get("/", (req, res) => res.sendFile(path.join(publicPath, "home.html")));
+app.get("/index.html", (req, res) => res.sendFile(path.join(publicPath, "index.html")));
 
 // ========================
-// Registration
+// Registration with verification
 // ========================
 app.post("/register", async (req, res) => {
   const { email, nickname, password } = req.body;
@@ -127,33 +116,104 @@ app.post("/register", async (req, res) => {
     return res.status(400).json({ message: "Email, nickname & password required" });
 
   const users = readJSON(USERS_FILE);
-  if (users.find(u => u.email === email))
-    return res.status(400).json({ message: "Email already registered" });
+
+  // Remove existing user for testing multiple times
+  const existingIndex = users.findIndex(u => u.email === email);
+  if (existingIndex !== -1) users.splice(existingIndex, 1);
 
   const hashed = await bcrypt.hash(password, 10);
-  const user = { email, nickname, passwordHash: hashed, trialUsed: false, subscribed: false };
-  users.push(user);
+  const newUser = { email, nickname, passwordHash: hashed, trialUsed: false, subscribed: false, verified: false };
+  users.push(newUser);
   writeJSON(USERS_FILE, users);
 
-  await sendEmail(email, "Welcome to ThothMind!", `Hi ${nickname}, thank you for registering!`);
-  res.json({ message: "Registration successful!", nickname });
+  // Verification token
+  const token = crypto.randomBytes(20).toString("hex");
+  const tokens = readTokens();
+  tokens[token] = { email, createdAt: new Date().toISOString() };
+  writeTokens(tokens);
+
+  const verifyLink = `http://localhost:${PORT}/verify/${token}`;
+  await sendEmail(email, "Verify your ThothMind account",
+    `Hi ${nickname},\n\nClick this link to verify your email (valid 1 hour):\n${verifyLink}`
+  );
+
+  res.json({ message: "Registration successful! Check your email to verify.", nickname });
 });
 
 // ========================
-// Login
+// Email verification endpoint (redirect to verify.html)
+// ========================
+app.get("/verify/:token", (req, res) => {
+  const token = req.params.token;
+  const tokens = readTokens();
+  const record = tokens[token];
+
+  // If token invalid
+  if (!record) return res.redirect('/verify.html?error=1');
+
+  const createdAt = new Date(record.createdAt);
+  const now = new Date();
+  // If token expired (>1 hour)
+  if ((now - createdAt) / 1000 / 60 > 60) {
+    delete tokens[token];
+    writeTokens(tokens);
+    return res.redirect('/verify.html?error=1');
+  }
+
+  const email = record.email;
+  const users = readJSON(USERS_FILE);
+  const foundUser = users.find(u => u.email === email);
+  if (!foundUser) return res.redirect('/verify.html?error=1');
+
+  foundUser.verified = true;
+  writeJSON(USERS_FILE, users);
+  delete tokens[token];
+  writeTokens(tokens);
+
+  // Redirect to verify page with success
+  res.redirect('/verify.html?verified=1');
+});
+
+// ========================
+// Resend verification
+// ========================
+app.post("/resend-verification", async (req, res) => {
+  const { email } = req.body;
+  if (!email) return res.status(400).json({ message: "Email required" });
+
+  const users = readJSON(USERS_FILE);
+  const foundUser = users.find(u => u.email === email);
+  if (!foundUser) return res.status(404).json({ message: "User not found" });
+
+  const token = crypto.randomBytes(20).toString("hex");
+  const tokens = readTokens();
+  tokens[token] = { email, createdAt: new Date().toISOString() };
+  writeTokens(tokens);
+
+  const verifyLink = `http://localhost:${PORT}/verify/${token}`;
+  await sendEmail(email, "Verify your ThothMind account",
+    `Hi ${foundUser.nickname},\n\nClick this link to verify your email (valid 1 hour):\n${verifyLink}`
+  );
+
+  res.json({ message: "Verification email resent. Check your inbox." });
+});
+
+// ========================
+// Login (requires verified email)
 // ========================
 app.post("/login", async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ message: "Email & password required" });
 
   const users = readJSON(USERS_FILE);
-  const user = users.find(u => u.email === email);
-  if (!user) return res.status(400).json({ message: "User not found" });
+  const foundUser = users.find(u => u.email === email);
+  if (!foundUser) return res.status(400).json({ message: "User not found" });
+  if (!foundUser.verified) return res.status(400).json({ message: "Email not verified. Check your inbox." });
 
-  const match = await bcrypt.compare(password, user.passwordHash);
+  const match = await bcrypt.compare(password, foundUser.passwordHash);
   if (!match) return res.status(400).json({ message: "Incorrect password" });
 
-  res.json({ nickname: user.nickname, trialUsed: user.trialUsed });
+  res.json({ nickname: foundUser.nickname, trialUsed: foundUser.trialUsed });
 });
 
 // ========================
@@ -161,14 +221,13 @@ app.post("/login", async (req, res) => {
 // ========================
 app.post("/trial", (req, res) => {
   const { email, nickname } = req.body;
-  if (!email || !nickname)
-    return res.status(400).json({ message: "Email and nickname required" });
+  if (!email || !nickname) return res.status(400).json({ message: "Email and nickname required" });
 
   const users = readJSON(USERS_FILE);
   let user = users.find(u => u.email === email);
 
   if (!user) {
-    user = { email, nickname, trialUsed: true, subscribed: false };
+    user = { email, nickname, trialUsed: true, subscribed: false, verified: true };
     users.push(user);
   } else if (user.trialUsed) {
     return res.status(400).json({ message: "Free trial already used" });
@@ -185,19 +244,16 @@ app.post("/trial", (req, res) => {
 // ========================
 app.post("/api/question", async (req, res) => {
   const { question, email, subject } = req.body;
-  if (!email || !question)
-    return res.status(400).json({ ok: false, error: "Missing email or question" });
+  if (!email || !question) return res.status(400).json({ ok: false, error: "Missing email or question" });
 
   const users = readJSON(USERS_FILE);
-  const user = users.find(u => u.email === email);
-  if (!user) return res.status(404).json({ ok: false, error: "User not found" });
+  const foundUser = users.find(u => u.email === email);
+  if (!foundUser) return res.status(404).json({ ok: false, error: "User not found" });
 
   const record = { question, email, subject, time: new Date().toISOString() };
   fs.appendFileSync(LOG_FILE, JSON.stringify(record) + "\n");
 
-  await sendEmail(
-    process.env.FROM_EMAIL,
-    "New Question Received",
+  await sendEmail(process.env.FROM_EMAIL, "New Question Received",
     `Question from ${email} (Subject: ${subject}): ${question}\nTime: ${record.time}`
   );
 
@@ -212,14 +268,9 @@ app.post("/api/ai", async (req, res) => {
   if (!message) return res.status(400).json({ ok: false, error: "Missing message" });
 
   let reply;
-  try {
-    reply = await queryAI(message);
-  } catch (err) {
-    console.error("AI Error:", err);
-    reply = `🤖 ThothMind AI: I received your message "${message}". I'm here to help you learn!`;
-  }
+  try { reply = await queryAI(message); }
+  catch (err) { console.error("AI Error:", err); reply = `🤖 ThothMind AI: I received your message.`; }
 
-  // Save AI chat persistently
   const chatData = readJSON(CHAT_FILE);
   chatData.push({ kind: 'you', text: message, time: new Date().toISOString() });
   chatData.push({ kind: 'system', text: reply, time: new Date().toISOString() });
@@ -235,15 +286,14 @@ app.get("/api/chatHistory", (req, res) => {
   const chatData = readJSON(CHAT_FILE);
   res.json({ ok: true, chat: chatData });
 });
+
 // ========================
 // Delete chat data
 // ========================
 app.post("/api/deleteChats", (req, res) => {
   try {
-    if (fs.existsSync(CHAT_FILE)) {
-      fs.writeFileSync(CHAT_FILE, "[]"); // clear all chat messages
-      console.log("🧹 Chat history cleared.");
-    }
+    if (fs.existsSync(CHAT_FILE)) fs.writeFileSync(CHAT_FILE, "[]");
+    console.log("🧹 Chat history cleared.");
     res.json({ ok: true, message: "Chat cleared" });
   } catch (err) {
     console.error("❌ Error clearing chat:", err);
@@ -254,6 +304,4 @@ app.post("/api/deleteChats", (req, res) => {
 // ========================
 // Start Server
 // ========================
-app.listen(PORT, () => {
-  console.log(`🚀 Server running at http://localhost:${PORT}`);
-});
+app.listen(PORT, () => console.log(`🚀 Server running at http://localhost:${PORT}`));
