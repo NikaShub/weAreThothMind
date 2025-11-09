@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  
   <link rel="icon" type="image/png" href="thothmind-icon.png?v=1">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -13,6 +14,8 @@
       color: #222;
       overflow-x: hidden;
     }
+
+    /* --- NAVBAR --- */
     nav {
       position: fixed;
       top: 0; left: 0;
@@ -28,20 +31,35 @@
       transition: background 0.3s ease, box-shadow 0.3s ease;
     }
     nav:hover { background: rgba(255,255,255,1); box-shadow: 0 4px 18px rgba(0,0,0,0.15); }
+
     .nav-logo {
-      font-size: 1.9rem; font-weight: 900; cursor: pointer;
+      font-size: 1.9rem;
+      font-weight: 900;
+      cursor: pointer;
       background: linear-gradient(90deg, #facc15, #22c55e, #3b82f6);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       transition: transform 0.2s ease;
     }
     .nav-logo:hover { transform: scale(1.08); }
-    .nav-buttons { display: flex; gap: 12px; margin-right: 60px; }
+
+    .nav-buttons {
+      display: flex;
+      gap: 16px;
+      margin-right: 60px;
+    }
     .nav-btn {
-      padding: 10px 22px; border-radius: 12px; border: none;
+      width: 120px;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
       background: linear-gradient(90deg, #22c55e, #eab308);
-      color: white; font-weight: bold; cursor: pointer;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 1rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
       transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
     }
     .nav-btn:hover {
       transform: scale(1.08);
@@ -49,6 +67,7 @@
       background: linear-gradient(90deg, #16a34a, #f59e0b);
     }
 
+    /* --- HERO SECTION --- */
     .hero {
       position: relative;
       min-height: 65vh;
@@ -60,7 +79,6 @@
       overflow: hidden;
       color: white;
     }
-
     .hero img.hero-slide {
       position: absolute;
       top: 0; left: 0;
@@ -74,6 +92,7 @@
     .hero img.hero-slide.active { opacity: 1; }
 
     .hero-content { position: relative; z-index: 1; }
+
     .hero h1 {
       font-size: 2.8rem;
       font-weight: 900;
@@ -82,8 +101,8 @@
     }
     .hero p {
       font-size: 1.35rem;
-      font-weight: 500;
-      color: #39FF14;
+      font-weight: 600;
+      color: #138a2d; /* darker green */
       text-shadow: 0 0 6px #000000, 0 0 12px #000000;
       letter-spacing: 0.3px;
       margin-top: 10px;
@@ -96,13 +115,21 @@
       text-shadow: 0 0 10px #000000, 0 0 16px #000000;
     }
 
+    /* --- FEATURES --- */
     .features {
-      display:flex; justify-content:center; gap:24px; padding:50px 20px;
-      background:#fff; color:#222;
+      display:flex;
+      justify-content:center;
+      gap:24px;
+      padding:50px 20px;
+      background:#fff;
+      color:#222;
       flex-wrap: wrap;
     }
     .feature {
-      background: #fefce8; padding:22px; border-radius:16px; max-width:280px;
+      background: #fefce8;
+      padding:22px;
+      border-radius:16px;
+      max-width:280px;
       box-shadow:0 6px 20px rgba(0,0,0,0.08);
       flex: 1 1 260px;
       transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
@@ -111,10 +138,13 @@
     }
     .feature::before {
       content:"";
-      position:absolute; top:0; left:0; width:100%; height:100%;
+      position:absolute;
+      top:0; left:0;
+      width:100%; height:100%;
       border-radius:16px;
       background: linear-gradient(135deg, #fde68a, #34d399, #60a5fa);
-      opacity:0; transition: opacity 0.35s ease;
+      opacity:0;
+      transition: opacity 0.35s ease;
       z-index:0;
     }
     .feature:hover::before { opacity:0.15; }
@@ -123,13 +153,17 @@
     .feature h3 { margin-bottom: 12px; font-size: 1.3rem; }
     .feature p { font-size: 0.96rem; line-height: 1.6; }
 
+    /* --- FOOTER --- */
     footer {
-      background: #f4f4f4; color: #444; text-align: center;
-      padding: 22px; font-size: 0.95rem;
+      background: #f4f4f4;
+      color: #444;
+      text-align: center;
+      padding: 22px;
+      font-size: 0.95rem;
       border-top: 1px solid #e5e7eb;
     }
 
-    /* MODALS */
+    /* --- MODALS --- */
     .modal {
       display: none;
       position: fixed;
@@ -157,6 +191,7 @@
       animation: modalFade 0.4s ease;
     }
     @keyframes modalFade { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity:1; } }
+
     .modal-content input {
       width: 85%;
       padding: 14px;
@@ -167,7 +202,12 @@
       text-align: left;
       transition: border 0.25s ease, box-shadow 0.25s ease;
     }
-    .modal-content input:focus { border-color: #22c55e; box-shadow: 0 0 10px rgba(34,197,94,0.3); outline: none; }
+    .modal-content input:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 10px rgba(34,197,94,0.3);
+      outline: none;
+    }
+
     .modal-content button {
       margin-top: 14px;
       background: linear-gradient(90deg, #22c55e, #eab308);
@@ -178,23 +218,38 @@
       font-weight: bold;
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.25s ease;
+      width: 150px;
     }
-    .modal-content button:hover { transform: scale(1.04); box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+    .modal-content button:hover {
+      transform: scale(1.04);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+
     .close-btn {
-      position: absolute; top: 12px; right: 14px; font-size: 1.4rem;
-      color: #666; cursor: pointer; transition: color 0.2s ease;
+      position: absolute;
+      top: 12px; right: 14px;
+      font-size: 1.4rem;
+      color: #666;
+      cursor: pointer;
+      transition: color 0.2s ease;
     }
     .close-btn:hover { color: #22c55e; }
-    .logo-img { width: 150px; height: auto; margin-bottom: 18px; animation: bounce 1.2s infinite alternate; }
+
+    .logo-img {
+      width: 150px;
+      height: auto;
+      margin-bottom: 18px;
+      animation: bounce 1.2s infinite alternate;
+    }
     @keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-8px); } }
   </style>
 </head>
+
 <body>
 
 <nav>
   <div class="nav-logo" onclick="window.location.href='home.html'">ThothMind</div>
   <div class="nav-buttons">
-    <button class="nav-btn" onclick="openModal('trial')">Free Trial</button>
     <button class="nav-btn" onclick="openModal('signin')">Sign In</button>
     <button class="nav-btn" onclick="openModal('signup')">Sign Up</button>
   </div>
@@ -223,11 +278,11 @@
   </div>
   <div class="feature">
     <h3>💳 Affordable & Transparent</h3>
-    <p>Only $2.50 per 10-minute session. Your first 10-minute trial is free! No hidden fees — pay as you go and decide when to continue learning with ThothMind.</p>
+    <p>Only $2.50 per 10-minute session. No hidden fees — pay as you go and decide when to continue learning with ThothMind.</p>
   </div>
 </section>
 
-<!-- MODALS -->
+<!-- SIGNUP MODAL -->
 <div id="signupModal" class="modal">
   <div class="modal-content">
     <span class="close-btn" onclick="closeModal('signup')">&times;</span>
@@ -239,6 +294,7 @@
   </div>
 </div>
 
+<!-- SIGNIN MODAL -->
 <div id="signinModal" class="modal">
   <div class="modal-content">
     <span class="close-btn" onclick="closeModal('signin')">&times;</span>
@@ -246,17 +302,6 @@
     <input type="email" id="signinEmail" placeholder="Enter your email" required>
     <input type="password" id="signinPass" placeholder="Enter your password" required>
     <button onclick="loginUser()">Sign In</button>
-  </div>
-</div>
-
-<div id="trialModal" class="modal">
-  <div class="modal-content">
-    <span class="close-btn" onclick="closeModal('trial')">&times;</span>
-    <h2>Start Your Free Trial</h2>
-    <input type="email" id="trialEmail" placeholder="Enter your email" required>
-    <input type="text" id="trialNick" placeholder="Enter your nickname" required>
-    <input type="password" id="trialPass" placeholder="Choose a password" required>
-    <button onclick="startTrial()">Start Free 10-Minute Session</button>
   </div>
 </div>
 
@@ -310,45 +355,22 @@
     }catch(err){ alert('Network error: '+err.message); }
   }
 
-  async function startTrial(){
-    const email=document.getElementById('trialEmail').value.trim();
-    const nick=document.getElementById('trialNick').value.trim();
-    if(!emailRegex.test(email)){ alert('Invalid email'); return; }
-    if(!nick){ alert('Fill all fields'); return; }
-    try{
-      const res=await fetch('/trial',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({email,nickname:nick})
-      });
-      const json=await res.json();
-      if(res.ok){ setCurrentUser(email,json.nickname); closeModal('trial'); alert('✅ Free trial started!'); }
-      else alert('⚠️ '+json.message);
-    }catch(err){ alert('Network error: '+err.message); }
-  }
-
   const slides=document.querySelectorAll('.hero-slide'); let current=0;
   setInterval(()=>{ slides[current].classList.remove('active'); current=(current+1)%slides.length; slides[current].classList.add('active'); },5000);
 
-  // ===== ENTER KEY HANDLER FOR MODALS =====
   document.addEventListener('keydown', function(e){
-    if(e.key !== 'Enter') return;
-
-    const activeModal = document.querySelector('.modal[style*="display: flex"]');
+    if(e.key!=='Enter') return;
+    const activeModal=document.querySelector('.modal[style*="display: flex"]');
     if(!activeModal) return;
-
     e.preventDefault();
     if(activeModal.id==='signupModal') registerUser();
     else if(activeModal.id==='signinModal') loginUser();
-    else if(activeModal.id==='trialModal') startTrial();
   });
 
-  // CHECK VERIFICATION STATUS
   window.addEventListener('DOMContentLoaded', ()=>{
-    const urlParams = new URLSearchParams(window.location.search);
-    const verified = urlParams.get('verified');
-    const error = urlParams.get('error');
-
+    const urlParams=new URLSearchParams(window.location.search);
+    const verified=urlParams.get('verified');
+    const error=urlParams.get('error');
     if(verified) alert('✅ Email verified successfully! You can now log in.');
     if(error) alert('❌ Invalid or expired verification link.');
   });

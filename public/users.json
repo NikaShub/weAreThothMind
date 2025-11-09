@@ -16,10 +16,18 @@
     "verified": false
   },
   {
+    "email": "thothmind298@gmail.com",
+    "nickname": "wvefr",
+    "passwordHash": "$2b$10$v1.HFr0KRMuQWcINgZdcAejrKlT/5pu22CBh4gXEABd7NXtosMkv6",
+    "trialUsed": false,
+    "subscribed": false,
+    "verified": false
+  },
+  {
     "email": "zmurd24@freeuni.edu.ge",
-    "nickname": "sfv",
-    "passwordHash": "$2b$10$njNZ7sliOvp8bBXUKaUnkOLyl9nScUfgVcphHQejDolNBJxh214hK",
-    "trialUsed": true,
+    "nickname": "zukagamer",
+    "passwordHash": "$2b$10$jGfvzTQnCSw.kI2O0lFQ7.doekq6TOTYzwuw76cghL3ZSz9k6X7Nm",
+    "trialUsed": false,
     "subscribed": false,
     "verified": true
   }
