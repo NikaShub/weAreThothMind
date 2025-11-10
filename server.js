@@ -1,21 +1,23 @@
 // ========================
 // 1️⃣ Imports & Config
 // ========================
-require("dotenv").config();
-const express = require("express");
-const fs = require("fs");
-const path = require("path");
-const sgMail = require("@sendgrid/mail");
-const bcrypt = require("bcryptjs");
-const crypto = require("crypto"); // verification tokens
-const fetch = require("node-fetch");
+import express from 'express';
+import multer from 'multer';
+import fs from 'fs';
+import path from 'path';
+import sgMail from '@sendgrid/mail';
+import bcrypt from 'bcryptjs';
+import crypto from 'crypto'; // verification tokens
+import fetch from 'node-fetch';
+import dotenv from 'dotenv';
+dotenv.config();
 
 // ========================
 // 2️⃣ Configurations
 // ========================
 const app = express();
 const PORT = process.env.PORT || 5000;
-const publicPath = path.join(__dirname, "public");
+const publicPath = path.join(process.cwd(), "public");
 const USERS_FILE = path.join(publicPath, "users.json");
 const LOG_FILE = path.join(publicPath, "questions.log");
 const CHAT_FILE = path.join(publicPath, "chat.json");
@@ -27,9 +29,13 @@ sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 // ========================
 // 3️⃣ Middleware
 // ========================
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Allow large JSON & URL-encoded requests (up to 10 MB)
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(express.static(publicPath, { index: false }));
+
+// Configure multer for image uploads (max 10MB)
+const upload = multer({ limits: { fileSize: 10 * 1024 * 1024 } });
 
 // ========================
 // 4️⃣ Helper functions
@@ -61,7 +67,6 @@ async function sendEmail(to, subject, text) {
   }
 }
 
-// AI query function (OpenAI fallback)
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 async function queryAI(text) {
   if (OPENAI_API_KEY) {
@@ -92,7 +97,6 @@ async function queryAI(text) {
       console.error("OpenAI request failed:", e.message);
     }
   }
-  // Fallback
   const lower = text.toLowerCase();
   if (lower.includes("hello") || lower.includes("hi")) return "Hello! 👋 I'm ThothMind AI (offline mode).";
   if (lower.includes("help")) return "I can give study tips, explain concepts, or provide guidance. (Offline mode)";
@@ -116,8 +120,6 @@ app.post("/register", async (req, res) => {
     return res.status(400).json({ message: "Email, nickname & password required" });
 
   const users = readJSON(USERS_FILE);
-
-  // Remove existing user for testing multiple times
   const existingIndex = users.findIndex(u => u.email === email);
   if (existingIndex !== -1) users.splice(existingIndex, 1);
 
@@ -126,7 +128,6 @@ app.post("/register", async (req, res) => {
   users.push(newUser);
   writeJSON(USERS_FILE, users);
 
-  // Verification token
   const token = crypto.randomBytes(20).toString("hex");
   const tokens = readTokens();
   tokens[token] = { email, createdAt: new Date().toISOString() };
@@ -141,19 +142,17 @@ app.post("/register", async (req, res) => {
 });
 
 // ========================
-// Email verification endpoint (redirect to verify.html)
+// Email verification endpoint
 // ========================
 app.get("/verify/:token", (req, res) => {
   const token = req.params.token;
   const tokens = readTokens();
   const record = tokens[token];
 
-  // If token invalid
   if (!record) return res.redirect('/verify.html?error=1');
 
   const createdAt = new Date(record.createdAt);
   const now = new Date();
-  // If token expired (>1 hour)
   if ((now - createdAt) / 1000 / 60 > 60) {
     delete tokens[token];
     writeTokens(tokens);
@@ -170,7 +169,6 @@ app.get("/verify/:token", (req, res) => {
   delete tokens[token];
   writeTokens(tokens);
 
-  // Redirect to verify page with success
   res.redirect('/verify.html?verified=1');
 });
 
@@ -199,7 +197,7 @@ app.post("/resend-verification", async (req, res) => {
 });
 
 // ========================
-// Login (requires verified email)
+// Login
 // ========================
 app.post("/login", async (req, res) => {
   const { email, password } = req.body;
@@ -240,23 +238,62 @@ app.post("/trial", (req, res) => {
 });
 
 // ========================
-// Receive questions
+// Receive questions (with optional image)
 // ========================
 app.post("/api/question", async (req, res) => {
-  const { question, email, subject } = req.body;
-  if (!email || !question) return res.status(400).json({ ok: false, error: "Missing email or question" });
+  const { question, email, subject, image } = req.body;
+
+  if (!email || (!question && !image)) {
+    return res.status(400).json({ ok: false, error: "Missing email or question/image" });
+  }
 
   const users = readJSON(USERS_FILE);
   const foundUser = users.find(u => u.email === email);
   if (!foundUser) return res.status(404).json({ ok: false, error: "User not found" });
 
-  const record = { question, email, subject, time: new Date().toISOString() };
+  let record = {
+    email,
+    subject,
+    question: question || '',
+    time: new Date().toISOString()
+  };
+
+  // ===== Handle image upload + email attachment =====
+  if (image) {
+    const matches = image.match(/^data:(image\/\w+);base64,(.+)$/);
+    if (matches) {
+      const mime = matches[1];
+      const data = matches[2];
+      const ext = mime.split('/')[1];
+      const filename = `${Date.now()}.${ext}`;
+      const savePath = path.join(publicPath, 'uploads');
+      if (!fs.existsSync(savePath)) fs.mkdirSync(savePath);
+      const filePath = path.join(savePath, filename);
+      fs.writeFileSync(filePath, Buffer.from(data, 'base64'));
+      record.image = filename;
+
+      await sgMail.send({
+        to: process.env.FROM_EMAIL,
+        from: process.env.FROM_EMAIL,
+        subject: `New Question Received (Subject: ${subject})`,
+        text: `Question from ${email}: ${question || '[image attached]'}\nTime: ${record.time}`,
+        attachments: [
+          {
+            content: data,
+            filename: filename,
+            type: mime,
+            disposition: "attachment"
+          }
+        ]
+      });
+    }
+  } else {
+    await sendEmail(process.env.FROM_EMAIL, `New Question Received (Subject: ${subject})`,
+      `Question from ${email}: ${question || '[image attached]'}\nTime: ${record.time}`
+    );
+  }
+
   fs.appendFileSync(LOG_FILE, JSON.stringify(record) + "\n");
-
-  await sendEmail(process.env.FROM_EMAIL, "New Question Received",
-    `Question from ${email} (Subject: ${subject}): ${question}\nTime: ${record.time}`
-  );
-
   res.json({ ok: true, message: "Question received" });
 });
 

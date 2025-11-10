@@ -275,6 +275,44 @@ footer {
 .chat-body .chat-window::-webkit-scrollbar-track {
   background: transparent;
 }
+.subjects-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  width: 100%;
+}
+
+.subjects-list li {
+  display: flex;             /* align emoji and text horizontally */
+  align-items: center;       /* vertically center */
+  gap: 10px;                 /* space between emoji and text */
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  background: rgba(0,0,0,0.05); /* light background */
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+.subjects-list li:hover {
+  background: rgba(34,197,94,0.2);  /* subtle hover */
+  transform: translateX(4px);
+}
+
+.subjects-list li.active {
+  background: #22c55e;
+  color: #fff;
+  font-weight: 600;
+}
+
+.subjects-list li .emoji {
+  width: 24px;           /* fixed width for all emojis */
+  text-align: center;    /* center emoji inside the box */
+  font-size: 18px;       /* consistent emoji size */
+}
+
 
 /* Sidebar layout */
 .sidebar {

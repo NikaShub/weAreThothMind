@@ -8,54 +8,30 @@
 <style>
 /* ===== RESET ===== */
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-
-body.chat-body {
-  height: 100vh;
-  display: flex;
-  overflow: hidden;
-  background: #1f2937;
-  color: #f9fafb;
-}
+body.chat-body { height: 100vh; display: flex; overflow: hidden; background: #1f2937; color: #f9fafb; }
 
 /* ===== SIDEBAR ===== */
 .sidebar {
-  position: fixed;
-  left: 0; top: 0;
-  width: 220px;
-  height: 100%;
+  position: fixed; left: 0; top: 0; width: 220px; height: 100%;
   background: linear-gradient(180deg,#111827,#1f2937);
-  color: #f9fafb;
-  display: flex;
-  flex-direction: column;
-  padding: 40px 20px;
-  box-shadow: 5px 0 20px rgba(0,0,0,0.5);
-  border-right: 1px solid #374151;
-  transition: all 0.3s;
+  color: #f9fafb; display: flex; flex-direction: column;
+  padding: 40px 20px; box-shadow: 5px 0 20px rgba(0,0,0,0.5);
+  border-right: 1px solid #374151; transition: all 0.3s;
 }
-
 .sidebar:hover { transform: scale(1.02); }
-
 .sidebar .logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 22px;
-  font-weight: 700;
-  margin-bottom: 50px;
-  cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 22px; font-weight: 700; margin-bottom: 50px; cursor: pointer;
 }
 .sidebar-logo { width: 36px; height: 36px; border-radius: 12px; filter: drop-shadow(0 0 5px #22c55e); }
-
 .subjects-section h3 {
-  font-size: 16px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid rgba(255,255,255,0.2);
-  padding-bottom: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 16px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.2);
+  padding-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
 }
-
 .subjects-list li {
+  display: flex;
+  align-items: center;  /* vertically center emoji and text */
+  gap: 8px;             /* spacing between emoji and text */
   padding: 12px 15px;
   margin-bottom: 8px;
   border-radius: 12px;
@@ -63,83 +39,43 @@ body.chat-body {
   background: rgba(255,255,255,0.05);
   transition: all 0.3s;
 }
-.subjects-list li:hover {
-  background: #22c55e20;
-  transform: translateX(6px);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-}
-.subjects-list li.active {
-  background: #22c55e;
-  color: #111827;
-  font-weight: 600;
-  box-shadow: 0 6px 20px #22c55e80;
-}
 
+.subjects-list li:hover { background: #22c55e20; transform: translateX(6px); box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+.subjects-list li.active {
+  background: #22c55e; color: #111827; font-weight: 600; box-shadow: 0 6px 20px #22c55e80;
+}
 .menu ul { list-style: none; padding: 0; margin-top: 30px; }
 .menu li {
-  padding: 12px 15px;
-  border-radius: 12px;
-  margin-bottom: 10px;
-  cursor: pointer;
-  transition: all 0.3s;
-  background: rgba(255,255,255,0.05);
+  padding: 12px 15px; border-radius: 12px; margin-bottom: 10px;
+  cursor: pointer; transition: all 0.3s; background: rgba(255,255,255,0.05);
 }
 .menu li:hover { background: #22c55e20; transform: translateX(5px); box-shadow: 0 4px 18px #22c55e80; }
-.menu li.active { background: #22c55e; color: #111827; font-weight: 600; box-shadow: 0 6px 20px #22c55e80; }
+.menu li.active {
+  background: #22c55e; color: #111827; font-weight: 600; box-shadow: 0 6px 20px #22c55e80;
+}
 
 /* ===== CHAT CONTAINER ===== */
 main.chat-container {
-  flex: 1;
-  margin-left: 220px;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  background: linear-gradient(160deg,#111827,#1f2937);
-  position: relative;
-  padding-top: 20px;
+  flex: 1; margin-left: 220px; display: flex; flex-direction: column;
+  height: 100vh; background: linear-gradient(160deg,#111827,#1f2937);
+  position: relative; padding-top: 20px;
 }
 
 /* ===== PROFILE DROPDOWN ===== */
 .profile-menu { position: absolute; top: 20px; right: 20px; z-index: 10; display: flex; align-items: center; gap: 10px; }
 .profile-avatar-wrapper { position: relative; width: 50px; height: 50px; }
-.profile-avatar {
-  width: 50px; height: 50px;
-  border-radius: 50%;
-  cursor: pointer;
-  border: 2px solid #22c55e;
-  box-shadow: 0 4px 12px #22c55e60;
-  transition: transform 0.3s, box-shadow 0.3s;
-}
+.profile-avatar { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 2px solid #22c55e; box-shadow: 0 4px 12px #22c55e60; transition: transform 0.3s, box-shadow 0.3s; }
 .profile-avatar:hover { transform: scale(1.1); box-shadow: 0 6px 18px #22c55e80; }
-
 .status-indicator {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  width: 14px;
-  height: 14px;
-  background: #22c55e;
-  border: 2px solid #1f2937;
-  border-radius: 50%;
-  box-shadow: 0 0 8px #22c55e;
-  animation: pulse 2s infinite;
+  position: absolute; bottom: 2px; right: 2px; width: 14px; height: 14px;
+  background: #22c55e; border: 2px solid #1f2937; border-radius: 50%;
+  box-shadow: 0 0 8px #22c55e; animation: pulse 2s infinite;
 }
-
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 8px #22c55e; }
-  50% { box-shadow: 0 0 16px #22c55e, 0 0 24px #22c55e80; }
-}
-
+@keyframes pulse { 0%,100%{box-shadow:0 0 8px #22c55e;} 50%{box-shadow:0 0 16px #22c55e,0 0 24px #22c55e80;} }
 .dropdown {
-  display: none;
-  position: absolute;
-  top: 60px; right: 0;
-  width: 260px;
-  background: #111827;
-  border-radius: 16px;
-  box-shadow: 0 8px 28px rgba(0,0,0,0.7);
-  padding: 20px;
-  animation: fadeIn 0.3s ease;
+  display: none; position: absolute; top: 60px; right: 0; width: 260px;
+  background: #111827; border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,0.7);
+  padding: 20px; animation: fadeIn 0.3s ease;
 }
 .dropdown.active { display: block; }
 .dropdown h3 { font-size: 17px; margin-bottom: 5px; color: #22c55e; }
@@ -148,130 +84,73 @@ main.chat-container {
 /* ===== PROFILE BUTTONS ===== */
 .profile-buttons { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 10px; }
 .profile-buttons .btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 500;
-  font-size: 13px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  border: none;
-  cursor: pointer;
-  transition: all 0.3s;
+  display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px;
+  padding: 8px 12px; border-radius: 12px; border: none; cursor: pointer; transition: all 0.3s;
 }
-.profile-buttons .btn.primary {
-  background: linear-gradient(90deg,#16a34a,#22c55e);
-  color: #fff;
-}
-.profile-buttons .btn.danger {
-  background: linear-gradient(90deg,#dc2626,#f87171);
-  color: #fff;
-}
-.profile-buttons .btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
-}
+.profile-buttons .btn.primary { background: linear-gradient(90deg,#16a34a,#22c55e); color: #fff; }
+.profile-buttons .btn.danger { background: linear-gradient(90deg,#dc2626,#f87171); color: #fff; }
+.profile-buttons .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+.profile-desc { font-size: 12px; color: #d1d5db; text-align: center; margin-top: 4px; }
 
-.profile-desc {
-  font-size: 12px;
-  color: #d1d5db;
-  text-align: center;
-  margin-top: 4px;
-}
-
-/* ===== GOLDEN LOGOUT BUTTON ===== */
+/* ===== LOGOUT BUTTON ===== */
 .logout-btn {
-  background: linear-gradient(90deg,#FFD700,#FFC107);
-  color: #111827;
-  font-weight: 600;
-  border-radius: 12px;
-  padding: 8px 14px;
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 4px 12px #FFD70060;
-  transition: 0.3s;
+  background: linear-gradient(90deg,#FFD700,#FFC107); color: #111827;
+  font-weight: 600; border-radius: 12px; padding: 8px 14px;
+  border: none; cursor: pointer; box-shadow: 0 4px 12px #FFD70060; transition: 0.3s;
 }
-.logout-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 18px #FFD70080;
-}
+.logout-btn:hover { transform: scale(1.05); box-shadow: 0 6px 18px #FFD70080; }
 
 /* ===== CHAT WINDOW ===== */
 .chat-window {
-  flex: 1;
-  padding: 20px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  scrollbar-width: thin;
-  scrollbar-color: #22c55e40 transparent;
+  flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 16px; scrollbar-width: thin; scrollbar-color: #22c55e40 transparent;
 }
 .chat-window::-webkit-scrollbar { width: 8px; }
 .chat-window::-webkit-scrollbar-thumb { background: #22c55e50; border-radius: 8px; }
-
 .msg {
-  max-width: 70%;
-  padding: 14px 20px;
-  border-radius: 20px;
-  line-height: 1.5;
-  position: relative;
-  animation: popIn 0.3s ease;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-  transition: all 0.3s;
+  max-width: 70%; padding: 14px 20px; border-radius: 20px;
+  line-height: 1.5; position: relative; animation: popIn 0.3s ease;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3); transition: all 0.3s;
 }
-.msg.you {
-  background: linear-gradient(135deg,#22c55e,#16a34a);
-  color: white;
-  align-self: flex-end;
-  border-bottom-right-radius: 6px;
+.msg.you { background: linear-gradient(135deg,#22c55e,#16a34a); color: white; align-self: flex-end; border-bottom-right-radius: 6px; }
+.msg.system { background: linear-gradient(135deg,#facc15,#fcd34d); color: #78350f; align-self: flex-start; border-bottom-left-radius: 6px; }
+.msg img.chat-img {
+  max-width: 100%; border-radius: 12px; margin-top: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4); cursor: pointer; transition: 0.3s;
 }
-.msg.system {
-  background: linear-gradient(135deg,#facc15,#fcd34d);
-  color: #78350f;
-  align-self: flex-start;
-  border-bottom-left-radius: 6px;
-}
-
+.msg img.chat-img:hover { transform: scale(1.02); }
 .msg:hover { transform: scale(1.02); box-shadow: 0 12px 28px rgba(0,0,0,0.4); }
-
 @keyframes popIn { from {opacity:0; transform:scale(0.95);} to {opacity:1; transform:scale(1);} }
 
 /* ===== INPUT BAR ===== */
 .chat-bar {
-  display: flex;
-  padding: 18px;
-  gap: 12px;
-  background: rgba(17,24,39,0.95);
-  backdrop-filter: blur(8px);
-  border-top: 1px solid #374151;
+  display: flex; padding: 18px; gap: 12px;
+  background: rgba(17,24,39,0.95); backdrop-filter: blur(8px);
+  border-top: 1px solid #374151; align-items: center;
 }
-
-.chat-bar input {
-  flex: 1;
-  padding: 14px 20px;
-  border-radius: 999px;
-  border: 2px solid #22c55e;
-  outline: none;
-  font-size: 16px;
-  background: #1f2937;
-  color: #f9fafb;
+.chat-bar input[type="text"] {
+  flex: 1; padding: 14px 20px; border-radius: 999px;
+  border: 2px solid #22c55e; outline: none; font-size: 16px;
+  background: #1f2937; color: #f9fafb;
 }
-.chat-bar input:focus {
-  border-color: #facc15;
-  box-shadow: 0 0 12px #facc2080;
-}
+.chat-bar input[type="text"]:focus { border-color: #facc15; box-shadow: 0 0 12px #facc2080; }
 .chat-bar button {
-  padding: 14px 28px;
-  border-radius: 999px;
-  border: none;
+  padding: 14px 22px; border-radius: 999px; border: none;
   background: linear-gradient(90deg,#22c55e,#16a34a);
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
+  color: white; font-weight: 600; cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.chat-bar button:hover { transform: translateY(-2px); box-shadow:0 6px 20px #22c55e80;}
+.chat-bar button:hover { transform: translateY(-2px); box-shadow:0 6px 20px #22c55e80; }
+#imagePreview {
+  display: none; max-height: 120px; border-radius: 12px;
+  margin-left: 10px; box-shadow: 0 0 10px rgba(34,197,94,0.4);
+}
+#uploadImageBtn {
+  background: none; border: 2px solid #22c55e;
+  color: #22c55e; border-radius: 999px; padding: 10px;
+  cursor: pointer; font-size: 18px; transition: 0.3s;
+}
+#uploadImageBtn:hover { background: #22c55e20; transform: scale(1.1); }
 </style>
 </head>
 <body class="chat-body">
@@ -282,7 +161,6 @@ main.chat-container {
     <img src="thothmind-icon.png" alt="logo" class="sidebar-logo">
     <span>ThothMind</span>
   </h2>
-
   <div class="subjects-section">
     <h3>Subjects</h3>
     <ul class="subjects-list">
@@ -293,20 +171,15 @@ main.chat-container {
       <li data-subject="Biology">🧬 Biology</li>
     </ul>
   </div>
-
   <nav class="menu">
-    <ul>
-      <li class="active">
-        <img src="chat.jpg" alt="Chat" style="width:22px; height:22px; vertical-align:middle; margin-right:8px; border-radius:4px;">
-        Chat
-      </li>
-    </ul>
+    <ul><li class="active">
+      <img src="chat.jpg" alt="Chat" style="width:22px;height:22px;vertical-align:middle;margin-right:8px;border-radius:4px;"> Chat
+    </li></ul>
   </nav>
 </aside>
 
 <!-- Main chat -->
 <main class="chat-container">
-
   <div class="profile-menu">
     <button class="logout-btn" onclick="logoutUser()">Log Out</button>
     <div class="profile-avatar-wrapper">
@@ -328,21 +201,32 @@ main.chat-container {
   <div id="chat" class="chat-window"></div>
 
   <form class="chat-bar" onsubmit="return false;">
-    <input id="input" placeholder="Ask your question..." autocomplete="off" />
-    <button id="send">Send</button>
+    <!-- Set button types to avoid accidental form submit -->
+    <button id="uploadImageBtn" type="button" title="Attach image">
+  <img src="download (1).png" alt="Upload" style="width:24px;height:24px;">
+</button>
+
+    <input type="file" id="imageInput" accept="image/*" style="display:none;">
+    <input id="input" type="text" placeholder="Ask your question..." autocomplete="off" />
+    <button id="send" type="button">Send</button>
+    <img id="imagePreview" />
   </form>
 </main>
 
 <script>
-// ===== CHAT LOGIC =====
+/* ===== INITIAL SETUP ===== */
 const chat = document.getElementById('chat');
 const input = document.getElementById('input');
 const sendBtn = document.getElementById('send');
+const uploadBtn = document.getElementById('uploadImageBtn');
+const imageInput = document.getElementById('imageInput');
+const imagePreview = document.getElementById('imagePreview');
 
-let userEmail = localStorage.getItem('userEmail');
+let userEmail = localStorage.getItem('userEmail'); // ensure backend expects this
 let nickname = localStorage.getItem('nickname') || 'User';
 const subjects = document.querySelectorAll('.subjects-list li');
 let selectedSubject = localStorage.getItem('selectedSubject') || 'General';
+let selectedImage = null;
 
 subjects.forEach(li=>{
   if(li.dataset.subject===selectedSubject) li.classList.add('active');
@@ -355,102 +239,179 @@ subjects.forEach(li=>{
   });
 });
 
-if(!userEmail) alert('Please sign in!');
+if(!userEmail) {
+  // don't block execution; but warn
+  console.warn('No userEmail in localStorage — email field will be empty in the saved message.');
+  // optionally alert('Please sign in!'); 
+}
 
-function addMessage(kind,text){
+/* ===== CHAT FUNCTIONS ===== */
+function addMessage(kind,text,isImage=false){
   const d=document.createElement('div');
   d.className='msg '+(kind==='you'?'you':'system');
-  d.innerHTML=`<strong>${kind==='you'?'You':'ThothMind'}:</strong> ${text}`;
+  if(isImage) {
+    d.innerHTML=`<strong>${kind==='you'?'You':'ThothMind'}:</strong><br><img src="${text}" class="chat-img" alt="attached image">`;
+  } else {
+    d.innerHTML=`<strong>${kind==='you'?'You':'ThothMind'}:</strong> ${text}`;
+  }
   chat.appendChild(d);
   chat.scrollTop=chat.scrollHeight;
 }
 
+/* Send the message + image (if any). Robust JSON handling */
 async function sendQuestion(){
   const q=input.value.trim();
-  if(!q) return;
-  addMessage('you',q);
+  if(!q && !selectedImage) return;
+
+  if(q) addMessage('you',q);
+  if(selectedImage) addMessage('you',selectedImage,true);
+
+  // clear input & preview immediately for UX
   input.value='';
+  imagePreview.style.display='none';
   addMessage('system','Sending...');
+
+  const payload = {
+    question: q || null,
+    email: userEmail || null,
+    subject: selectedSubject || null,
+    image: selectedImage || null
+  };
+
   try{
-    const res=await fetch('/api/question',{
+    const res = await fetch('/api/question',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({question:q,email:userEmail,subject:selectedSubject})
+      body:JSON.stringify(payload)
     });
-    const json=await res.json();
-    const last=chat.querySelectorAll('.msg.system');
+
+    // handle non-JSON gracefully
+    const ct = res.headers.get('content-type') || '';
+    let json = null;
+    if(ct.includes('application/json')) {
+      json = await res.json();
+    } else {
+      // if server returned HTML (e.g. 404 page) or plain text
+      const text = await res.text();
+      throw new Error(`Server returned non-JSON response (${res.status}): ${text.substring(0,200)}`);
+    }
+
+    // remove last system "Sending..." message
+    const last = chat.querySelectorAll('.msg.system');
     if(last.length) last[last.length-1].remove();
-    if(res.ok && json.ok) addMessage('system','✅ Sent. You will get an answer soon.');
-    else addMessage('system','⚠️ Failed: '+(json.error||'unknown'));
+
+    if(res.ok && json && json.ok) {
+      addMessage('system','✅ Question submitted! A tutor will get back to you soon.');
+    } else {
+      const errMsg = (json && json.error) ? json.error : 'unknown';
+      addMessage('system','⚠️ Failed: '+errMsg);
+    }
   }catch(err){
-    const last=chat.querySelectorAll('.msg.system');
+    // remove the "Sending..." system message
+    const last = chat.querySelectorAll('.msg.system');
     if(last.length) last[last.length-1].remove();
+    console.error(err);
     addMessage('system','Network error: '+err.message);
+  } finally {
+    selectedImage=null;
   }
 }
 
+/* ===== UI EVENTS ===== */
 sendBtn.addEventListener('click', sendQuestion);
 input.addEventListener('keydown', e=>{ if(e.key==='Enter') sendQuestion(); });
 
-addMessage('system',`Welcome ${nickname}! You're in the <b>${selectedSubject}</b> tutoring room — ask your question to get started.`);
+addMessage('system',`Welcome ${nickname}! You're in the <b>${selectedSubject}</b> tutoring room — firstly select subject and ask your question or attach an image.`);
 
-// ===== PROFILE AVATAR LOGIC =====
-const avatarBtn = document.getElementById('avatarButton');
-const dropdown = document.getElementById('dropdownMenu');
-const uploadInput = document.getElementById('uploadPic');
-const changeBtn = document.getElementById('changePicBtn');
-const removeBtn = document.getElementById('removePicBtn');
-const profileKey = 'profilePic_' + userEmail;
+/* ===== IMAGE UPLOAD ===== */
+/* Click on 📷 only opens file picker. Buttons have type="button" so they don't submit the form. */
+uploadBtn.addEventListener('click',()=> imageInput.click());
 
-document.getElementById('profileNickname').textContent = nickname;
-document.getElementById('profileEmail').textContent = userEmail;
-
-avatarBtn.src = localStorage.getItem(profileKey) || 'default.jpg';
-
-avatarBtn.addEventListener('click', ()=> dropdown.classList.toggle('active'));
-changeBtn.addEventListener('click', ()=> uploadInput.click());
-
-uploadInput.addEventListener('change', ()=>{
-  const file = uploadInput.files[0];
+imageInput.addEventListener('change',()=>{
+  const file=imageInput.files[0];
   if(!file) return;
-  const reader = new FileReader();
-  reader.onload = ()=>{
-    avatarBtn.src = reader.result;
-    localStorage.setItem(profileKey, reader.result);
+  if(!file.type.startsWith('image/')) {
+    alert('Please select an image file.');
+    imageInput.value = '';
+    return;
+  }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    selectedImage = reader.result; // base64 data url
+    imagePreview.src = selectedImage;
+    imagePreview.style.display = 'block';
   };
   reader.readAsDataURL(file);
 });
 
-removeBtn.addEventListener('click', ()=>{
+/* ===== PROFILE LOGIC ===== */
+const avatarBtn=document.getElementById('avatarButton');
+const dropdown=document.getElementById('dropdownMenu');
+const uploadInput=document.getElementById('uploadPic');
+const changeBtn=document.getElementById('changePicBtn');
+const removeBtn=document.getElementById('removePicBtn');
+const profileKey='profilePic_'+userEmail;
+
+document.getElementById('profileNickname').textContent = nickname;
+document.getElementById('profileEmail').textContent = userEmail || '';
+// fallback if avatarButton not found — keep code robust
+if(avatarBtn){
+  avatarBtn.src = localStorage.getItem(profileKey) || 'default.jpg';
+  avatarBtn.addEventListener('click',()=> dropdown.classList.toggle('active'));
+}
+changeBtn.addEventListener('click',()=> uploadInput.click());
+uploadInput.addEventListener('change',()=>{
+  const file=uploadInput.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    if(avatarBtn) avatarBtn.src=reader.result;
+    localStorage.setItem(profileKey,reader.result);
+  };
+  reader.readAsDataURL(file);
+});
+removeBtn.addEventListener('click',()=>{
   localStorage.removeItem(profileKey);
-  avatarBtn.src = 'default.jpg';
+  if(avatarBtn) avatarBtn.src='default.jpg';
   alert('✅ Profile picture removed!');
 });
-
-window.addEventListener('click', e=>{
-  if(!dropdown.contains(e.target) && e.target!==avatarBtn) dropdown.classList.remove('active');
+window.addEventListener('click',e=>{
+  if(!dropdown.contains(e.target) && e.target !== avatarBtn) dropdown.classList.remove('active');
 });
 
-// ===== LOGOUT FUNCTION =====
-function logoutUser() {
-  fetch('/api/deleteChats', { method: 'POST', body: JSON.stringify({ all: true }), headers: {'Content-Type': 'application/json'} })
-    .finally(() => {
-      localStorage.clear();
-      alert('Logged out successfully!');
-      window.location.href = 'home.html';
-    });
-}
-
-// ===== DELETE CHAT FILES ON EXIT =====
-window.addEventListener('beforeunload', () => {
-  fetch('/api/deleteChats', {
-    method: 'POST',
-    body: JSON.stringify({ all: true }),
-    headers: { 'Content-Type': 'application/json' },
-    keepalive: true
+/* ===== LOGOUT ===== */
+function logoutUser(){
+  fetch('/api/deleteChats',{
+    method:'POST',
+    body:JSON.stringify({all:true}),
+    headers:{'Content-Type':'application/json'}
+  }).finally(()=>{
+    localStorage.clear();
+    alert('Logged out successfully!');
+    window.location.href='home.html';
   });
-});
-</script>
+}
+<ul class="subjects-list">
+  <li data-subject="Mathematics"><span class="emoji">📐</span>Mathematics</li>
+  <li data-subject="Physics"><span class="emoji">⚛️</span>Physics</li>
+  <li data-subject="Chemistry"><span class="emoji">🧪</span>Chemistry</li>
+  <li data-subject="Computer Science"><span class="emoji">💻</span>Computer Science</li>
+  <li data-subject="Biology"><span class="emoji">🧬</span>Biology</li>
+</ul>
 
+
+/* ===== DELETE CHAT FILES ON EXIT ===== */
+window.addEventListener('beforeunload',()=>{
+  navigator.sendBeacon && navigator.sendBeacon('/api/deleteChats', JSON.stringify({all:true}));
+  // fallback:
+  fetch('/api/deleteChats',{
+    method:'POST',
+    body:JSON.stringify({all:true}),
+    headers:{'Content-Type':'application/json'},
+    keepalive:true
+  }).catch(()=>{});
+});
+
+</script>
 </body>
 </html>
