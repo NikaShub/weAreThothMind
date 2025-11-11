@@ -71,16 +71,15 @@ body.landing {
   padding: 80px 20px;
   background: #f9fafb;
 }
-
-.feature {
-  background: white;
-  padding: 30px;
-  border-radius: 16px;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
-  flex: 1;
-  max-width: 280px;
-  text-align: center;
-  transition: transform 0.2s ease;
+.features {
+  display: flex;
+  justify-content: center; /* centers horizontally */
+  align-items: center;
+  gap: 40px;
+  padding: 50px 20px;
+  background: #fff;
+  color: #222;
+  flex-wrap: wrap;
 }
 .feature:hover {
   transform: translateY(-6px);

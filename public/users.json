@@ -30,5 +30,13 @@
     "trialUsed": false,
     "subscribed": false,
     "verified": true
+  },
+  {
+    "email": "nikashubitidze06@gmail.com",
+    "nickname": "nikusha",
+    "passwordHash": "$2b$10$nn2fIDq3q/P6vX3tKcVp0.2uP/Gr945BTo6/Xw0MY7R5Ligy8qFh.",
+    "trialUsed": false,
+    "subscribed": false,
+    "verified": false
   }
 ]
