@@ -25,8 +25,16 @@
   },
   {
     "email": "zmurd24@freeuni.edu.ge",
-    "nickname": "zukagamer",
-    "passwordHash": "$2b$10$jGfvzTQnCSw.kI2O0lFQ7.doekq6TOTYzwuw76cghL3ZSz9k6X7Nm",
+    "nickname": "bla",
+    "passwordHash": "$2b$10$oz4nZCcfDhz74E48aKMnxutH7.HS6TOdUIOOHWU/.JShBIS8i8Zgu",
+    "trialUsed": false,
+    "subscribed": false,
+    "verified": true
+  },
+  {
+    "email": "murdalashviliz@gmail.com",
+    "nickname": "bla",
+    "passwordHash": "$2b$10$QiMygfirVYdlVKqICjtzrOkSHGw49RdJZFECglRNYYAk5PzbliY6i",
     "trialUsed": false,
     "subscribed": false,
     "verified": true
