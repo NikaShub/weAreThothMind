@@ -202,216 +202,245 @@ main.chat-container {
 
   <form class="chat-bar" onsubmit="return false;">
     <!-- Set button types to avoid accidental form submit -->
-    <button id="uploadImageBtn" type="button" title="Attach image">
-  <img src="download (1).png" alt="Upload" style="width:24px;height:24px;">
-</button>
-
-    <input type="file" id="imageInput" accept="image/*" style="display:none;">
     <input id="input" type="text" placeholder="Ask your question..." autocomplete="off" />
-    <button id="send" type="button">Send</button>
-    <img id="imagePreview" />
+    <button id="send" type="button">Send</button>
   </form>
 </main>
-
 <script>
 /* ===== INITIAL SETUP ===== */
 const chat = document.getElementById('chat');
 const input = document.getElementById('input');
 const sendBtn = document.getElementById('send');
-const uploadBtn = document.getElementById('uploadImageBtn');
-const imageInput = document.getElementById('imageInput');
-const imagePreview = document.getElementById('imagePreview');
+// uploadBtn, imageInput, and imagePreview have been removed.
 
-let userEmail = localStorage.getItem('userEmail'); // ensure backend expects this
+let userEmail = localStorage.getItem('userEmail'); 
 let nickname = localStorage.getItem('nickname') || 'User';
 const subjects = document.querySelectorAll('.subjects-list li');
 let selectedSubject = localStorage.getItem('selectedSubject') || 'General';
-let selectedImage = null;
 
 subjects.forEach(li=>{
-  if(li.dataset.subject===selectedSubject) li.classList.add('active');
-  li.addEventListener('click',()=>{
-    subjects.forEach(x=>x.classList.remove('active'));
-    li.classList.add('active');
-    selectedSubject=li.dataset.subject;
-    localStorage.setItem('selectedSubject',selectedSubject);
-    addMessage('system',`📚 Subject set to <b>${selectedSubject}</b>. You can now ask ${selectedSubject} questions.`);
-  });
+  if(li.dataset.subject===selectedSubject) li.classList.add('active');
+  li.addEventListener('click',()=>{
+    subjects.forEach(x=>x.classList.remove('active'));
+    li.classList.add('active');
+    selectedSubject=li.dataset.subject;
+    localStorage.setItem('selectedSubject',selectedSubject);
+    addMessage('system',`📚 Subject set to <b>${selectedSubject}</b>. You can now ask ${selectedSubject} questions.`);
+  });
 });
 
 if(!userEmail) {
-  // don't block execution; but warn
-  console.warn('No userEmail in localStorage — email field will be empty in the saved message.');
-  // optionally alert('Please sign in!'); 
+  console.warn('No userEmail in localStorage.');
+  // You can optionally redirect to login:
+  // window.location.href = 'home.html';
 }
 
 /* ===== CHAT FUNCTIONS ===== */
 function addMessage(kind,text,isImage=false){
-  const d=document.createElement('div');
-  d.className='msg '+(kind==='you'?'you':'system');
-  if(isImage) {
-    d.innerHTML=`<strong>${kind==='you'?'You':'ThothMind'}:</strong><br><img src="${text}" class="chat-img" alt="attached image">`;
-  } else {
-    d.innerHTML=`<strong>${kind==='you'?'You':'ThothMind'}:</strong> ${text}`;
-  }
-  chat.appendChild(d);
-  chat.scrollTop=chat.scrollHeight;
+  const d=document.createElement('div');
+  d.className='msg '+(kind==='you'?'you':'system');
+  if(isImage) {
+    d.innerHTML=`<strong>${kind==='you'?'You':'ThothMind'}:</strong><br><img src="${text}" class="chat-img" alt="attached image">`;
+  } else {
+    d.innerHTML=`<strong>${kind==='you'?'You':'ThothMind'}:</strong> ${text}`;
+  }
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
 }
 
-/* Send the message + image (if any). Robust JSON handling */
+/* Send the message (TEXT ONLY) */
 async function sendQuestion(){
-  const q=input.value.trim();
-  if(!q && !selectedImage) return;
+  const q = input.value.trim();
+  if(!q) return; 
 
-  if(q) addMessage('you',q);
-  if(selectedImage) addMessage('you',selectedImage,true);
+  addMessage('you', q);
+  input.value='';
+  addMessage('system','Sending...');
 
-  // clear input & preview immediately for UX
-  input.value='';
-  imagePreview.style.display='none';
-  addMessage('system','Sending...');
+  const payload = {
+    question: q, 
+    email: userEmail || null,
+    subject: selectedSubject || null
+  };
 
-  const payload = {
-    question: q || null,
-    email: userEmail || null,
-    subject: selectedSubject || null,
-    image: selectedImage || null
-  };
+  try{
+    const res = await fetch('/api/question',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
 
-  try{
-    const res = await fetch('/api/question',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(payload)
-    });
+    const ct = res.headers.get('content-type') || '';
+    let json = null;
+    if(ct.includes('application/json')) {
+      json = await res.json();
+    } else {
+      const text = await res.text();
+      throw new Error(`Server returned non-JSON response (${res.status}): ${text.substring(0,200)}`);
+    }
 
-    // handle non-JSON gracefully
-    const ct = res.headers.get('content-type') || '';
-    let json = null;
-    if(ct.includes('application/json')) {
-      json = await res.json();
-    } else {
-      // if server returned HTML (e.g. 404 page) or plain text
-      const text = await res.text();
-      throw new Error(`Server returned non-JSON response (${res.status}): ${text.substring(0,200)}`);
-    }
+    const last = chat.querySelectorAll('.msg.system');
+    if(last.length) last[last.length-1].remove();
 
-    // remove last system "Sending..." message
-    const last = chat.querySelectorAll('.msg.system');
-    if(last.length) last[last.length-1].remove();
-
-    if(res.ok && json && json.ok) {
-      addMessage('system','✅ Question submitted! A tutor will get back to you soon.');
-    } else {
-      const errMsg = (json && json.error) ? json.error : 'unknown';
-      addMessage('system','⚠️ Failed: '+errMsg);
-    }
-  }catch(err){
-    // remove the "Sending..." system message
-    const last = chat.querySelectorAll('.msg.system');
-    if(last.length) last[last.length-1].remove();
-    console.error(err);
-    addMessage('system','Network error: '+err.message);
-  } finally {
-    selectedImage=null;
-  }
+    if(res.ok && json && json.ok) {
+      addMessage('system', json.message); // Show the server's reply
+    } else {
+      const errMsg = (json && json.error) ? json.error : 'unknown';
+      addMessage('system','⚠️ Failed: '+errMsg);
+    }
+  }catch(err){
+    const last = chat.querySelectorAll('.msg.system');
+    if(last.length) last[last.length-1].remove();
+    console.error(err);
+    addMessage('system','Network error: '+err.message);
+  } 
 }
 
 /* ===== UI EVENTS ===== */
 sendBtn.addEventListener('click', sendQuestion);
 input.addEventListener('keydown', e=>{ if(e.key==='Enter') sendQuestion(); });
 
-addMessage('system',`Welcome ${nickname}! You're in the <b>${selectedSubject}</b> tutoring room — firstly select subject and ask your question or attach an image.`);
+// New welcome message (without "attach image")
+addMessage('system',`Welcome ${nickname}! You're in the <b>${selectedSubject}</b> tutoring room — please select a subject and ask your question.`);
 
-/* ===== IMAGE UPLOAD ===== */
-/* Click on 📷 only opens file picker. Buttons have type="button" so they don't submit the form. */
-uploadBtn.addEventListener('click',()=> imageInput.click());
 
-imageInput.addEventListener('change',()=>{
-  const file=imageInput.files[0];
-  if(!file) return;
-  if(!file.type.startsWith('image/')) {
-    alert('Please select an image file.');
-    imageInput.value = '';
-    return;
-  }
-  const reader=new FileReader();
-  reader.onload=()=>{
-    selectedImage = reader.result; // base64 data url
-    imagePreview.src = selectedImage;
-    imagePreview.style.display = 'block';
-  };
-  reader.readAsDataURL(file);
-});
+/* ===== (REMOVED) IMAGE UPLOAD BLOCK ===== */
 
-/* ===== PROFILE LOGIC ===== */
-const avatarBtn=document.getElementById('avatarButton');
-const dropdown=document.getElementById('dropdownMenu');
-const uploadInput=document.getElementById('uploadPic');
-const changeBtn=document.getElementById('changePicBtn');
-const removeBtn=document.getElementById('removePicBtn');
-const profileKey='profilePic_'+userEmail;
+
+/**
+ * Reads a file and converts it into a Base64 data URL string.
+  * This is for the PROFILE AVATAR.
+ */
+function convertFileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        if (file.size > 5 * 1024 * 1024) { // 5MB limit
+            return reject(new Error('File is too large. Max 5MB.'));
+        }
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+    });
+}
+
+/* ===== PROFILE LOGIC (Connects to Server) ===== */
+const avatarBtn = document.getElementById('avatarButton');
+const dropdown = document.getElementById('dropdownMenu');
+const uploadInput = document.getElementById('uploadPic');
+const changeBtn = document.getElementById('changePicBtn');
+const removeBtn = document.getElementById('removePicBtn');
 
 document.getElementById('profileNickname').textContent = nickname;
 document.getElementById('profileEmail').textContent = userEmail || '';
-// fallback if avatarButton not found — keep code robust
-if(avatarBtn){
-  avatarBtn.src = localStorage.getItem(profileKey) || 'default.jpg';
-  avatarBtn.addEventListener('click',()=> dropdown.classList.toggle('active'));
+
+// 1. Load avatar from localStorage (saved during login)
+const savedAvatar = localStorage.getItem('userAvatar');
+if (avatarBtn) {
+    if (savedAvatar) {
+        avatarBtn.src = savedAvatar;
+    } else {
+        avatarBtn.src = 'default.jpg';
+    }
+    avatarBtn.addEventListener('click', () => dropdown.classList.toggle('active'));
 }
-changeBtn.addEventListener('click',()=> uploadInput.click());
-uploadInput.addEventListener('change',()=>{
-  const file=uploadInput.files[0];
-  if(!file) return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    if(avatarBtn) avatarBtn.src=reader.result;
-    localStorage.setItem(profileKey,reader.result);
-  };
-  reader.readAsDataURL(file);
+
+// 2. Listen for "Change Picture" button
+changeBtn.addEventListener('click', () => uploadInput.click());
+
+// 3. Listen for when a new file is chosen
+uploadInput.addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!userEmail) { alert('Error: You are not logged in.'); return; }
+
+    try {
+        const avatarData = await convertFileToBase64(file);
+        const response = await fetch('/api/avatar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: userEmail, avatarData: avatarData })
+        });
+        if (response.ok) {
+            if (avatarBtn) avatarBtn.src = avatarData;
+            localStorage.setItem('userAvatar', avatarData);
+            dropdown.classList.remove('active');
+        } else {
+            const error = await response.json();
+            alert(`Error saving avatar: ${error.message}`);
+        }
+    } catch (err) { alert(`Failed to update avatar: ${err.message}`); }
 });
-removeBtn.addEventListener('click',()=>{
-  localStorage.removeItem(profileKey);
-  if(avatarBtn) avatarBtn.src='default.jpg';
-  alert('✅ Profile picture removed!');
+
+// 4. Listen for "Remove Picture" button
+removeBtn.addEventListener('click', async () => {
+    if (!userEmail) { alert('Error: You are not logged in.'); return; }
+    try {
+        const response = await fetch('/api/avatar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: userEmail, avatarData: null })
+        });
+        if (response.ok) {
+            if (avatarBtn) avatarBtn.src = 'default.jpg';
+            localStorage.removeItem('userAvatar');
+            alert('✅ Profile picture removed!');
+            dropdown.classList.remove('active'); 
+        } else {
+            const error = await response.json();
+            alert(`Error removing avatar: ${error.message}`);
+        }
+    } catch (err) { alert(`Failed to remove avatar: ${err.message}`); }
 });
-window.addEventListener('click',e=>{
-  if(!dropdown.contains(e.target) && e.target !== avatarBtn) dropdown.classList.remove('active');
+
+// 5. Listen to close dropdown
+window.addEventListener('click', e => {
+    if (dropdown && !dropdown.contains(e.target) && e.target !== avatarBtn) {
+        dropdown.classList.remove('active');
+    }
 });
+
+/* ===== CHECK FOR TUTOR REPLIES (POLLING) ===== */
+setInterval(async () => {
+    if (!userEmail) return; // Don't check if not logged in
+    
+    try {
+        const res = await fetch(`/api/check-for-reply?email=${userEmail}`);
+        if (!res.ok) return;
+
+        const data = await res.json();
+        
+        if (data.message) {
+            // We got a reply! Show it in the chat.
+            addMessage('system', data.message);
+        }
+    } catch (err) {
+        // console.error('Polling error:', err); // It's okay to hide this
+    }
+}, 10000); // Check every 10 seconds
 
 /* ===== LOGOUT ===== */
 function logoutUser(){
-  fetch('/api/deleteChats',{
-    method:'POST',
-    body:JSON.stringify({all:true}),
-    headers:{'Content-Type':'application/json'}
-  }).finally(()=>{
-    localStorage.clear();
-    alert('Logged out successfully!');
-    window.location.href='home.html';
-  });
+  fetch('/api/deleteChats',{
+    method:'POST',
+    body:JSON.stringify({all:true}),
+    headers:{'Content-Type':'application/json'}
+  }).finally(()=>{
+    localStorage.clear();
+    alert('Logged out successfully!');
+    window.location.href='home.html';
+  });
 }
-// <ul class="subjects-list">
-//   <li data-subject="Mathematics"><span class="emoji">📐</span>Mathematics</li>
-//   <li data-subject="Physics"><span class="emoji">⚛️</span>Physics</li>
-//   <li data-subject="Chemistry"><span class="emoji">🧪</span>Chemistry</li>
-//   <li data-subject="Computer Science"><span class="emoji">💻</span>Computer Science</li>
-//   <li data-subject="Biology"><span class="emoji">🧬</span>Biology</li>
-// </ul>
-
 
 /* ===== DELETE CHAT FILES ON EXIT ===== */
 window.addEventListener('beforeunload',()=>{
-  navigator.sendBeacon && navigator.sendBeacon('/api/deleteChats', JSON.stringify({all:true}));
-  // fallback:
-  fetch('/api/deleteChats',{
-    method:'POST',
-    body:JSON.stringify({all:true}),
-    headers:{'Content-Type':'application/json'},
-    keepalive:true
-  }).catch(()=>{});
+  navigator.sendBeacon && navigator.sendBeacon('/api/deleteChats', JSON.stringify({all:true}));
+  fetch('/api/deleteChats',{
+    method:'POST',
+    body:JSON.stringify({all:true}),
+    headers:{'Content-Type':'application/json'},
+    keepalive:true
+  }).catch(()=>{});
 });
-
 </script>
 </body>
 </html>

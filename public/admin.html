@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Dashboard</title>
+    <style>
+        body { font-family: sans-serif; background: #333; color: white; padding: 20px; }
+        h1 { border-bottom: 2px solid #22c55e; }
+        .question-card { background: #444; border: 1px solid #555; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .question-card h3 { margin: 0; }
+        .question-card p { background: #555; padding: 10px; border-radius: 5px; }
+        button { padding: 10px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .accept-btn { background: #22c55e; color: white; }
+        .reject-btn { background: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+    <h1>ThothMind Admin - Pending Questions</h1>
+    <div id="question-list">
+        </div>
+
+    <script>
+    // This runs when you load the page
+    document.addEventListener('DOMContentLoaded', loadQuestions);
+
+    async function loadQuestions() {
+        const list = document.getElementById('question-list');
+        list.innerHTML = "Loading questions...";
+        
+        try {
+            const res = await fetch('/api/get-pending-questions');
+            const questions = await res.json();
+            
+            if (questions.length === 0) {
+                list.innerHTML = "<h3>No pending questions.</h3>";
+                return;
+            }
+
+            list.innerHTML = ""; // Clear "Loading..."
+            questions.forEach(q => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                // THIS IS THE HTML FIX: We add 'event' to the function call
+                card.innerHTML = `
+                    <h3>${q.subject} - from ${q.studentNickname} (${q.studentEmail})</h3>
+                    <small>${new Date(q.time).toLocaleString()}</small>
+                    <p>${q.questionText}</p>
+                    <button class="accept-btn" onclick="handleQuestion(event, '${q.id}', 'accept')">Accept & Send Meet Link</button>
+                    <button class="reject-btn" onclick="handleQuestion(event, '${q.id}', 'reject')">Reject</button>
+                    <div class="meet-link-container" style="margin-top: 10px;"></div>
+                `;
+                list.appendChild(card);
+            });
+        } catch (err) {
+            list.innerHTML = `<h3 style="color: red;">Error loading questions: ${err.message}</h3>`;
+        }
+    }
+
+    // THIS IS THE JAVASCRIPT FIX: We add 'event' to the function definition
+    async function handleQuestion(event, id, action) {
+        // This confirm box will now correctly use the 'action' ("accept" or "reject")
+        if (!confirm(`Are you sure you want to '${action}' this question?`)) {
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/handle-question?id=${id}&action=${action}`);
+            const data = await res.json();
+            
+            if (res.ok) {
+                // Find the question card this button is in
+                const button = event.target; // Get the button that was clicked
+                const card = button.closest('.question-card');
+                const linkContainer = card.querySelector('.meet-link-container');
+                
+                // Check if the server sent you a meet link
+                if (data.meetLink) {
+                    // Display the link directly on the page
+                    linkContainer.innerHTML = `
+                        <strong style="color: #22c55e;">Success!</strong> Student notified.
+                        <a href="${data.meetLink}" target="_blank" style="color: #facc15; font-weight: bold; display: block; margin-top: 5px;">
+                            Click Here to Join Meet
+                        </a>
+                    `;
+                    // Remove the buttons
+                    card.querySelector('.accept-btn').remove();
+                    card.querySelector('.reject-btn').remove();
+
+                } else {
+                    // This means you clicked "Reject"
+                    alert("Success! The student was notified.");
+                    loadQuestions(); // Refresh the list
+                }
+            } else {
+                // THIS IS THE CORRECTED LINE:
+                alert('Error: ' + data.message);
+            }
+        } catch (err) {
+            alert('Server error: ' + err.message);
+        }
+    }
+</script>
+</body>
+</html>

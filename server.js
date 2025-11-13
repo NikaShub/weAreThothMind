@@ -11,17 +11,26 @@ import crypto from 'crypto'; // verification tokens
 import fetch from 'node-fetch';
 import dotenv from 'dotenv';
 dotenv.config();
+const app = express();
+const PORT = process.env.PORT || 3000;
 
 // ========================
 // 2️⃣ Configurations
 // ========================
-const app = express();
-const PORT = process.env.PORT || 5000;
 const publicPath = path.join(process.cwd(), "public");
-const USERS_FILE = path.join(publicPath, "users.json");
-const LOG_FILE = path.join(publicPath, "questions.log");
-const CHAT_FILE = path.join(publicPath, "chat.json");
-const VERIFICATION_FILE = path.join(publicPath, "verificationTokens.json");
+const DATA_PATH = path.join(process.cwd(), "data"); // <-- ADD THIS
+
+// --- Create data directory if it doesn't exist ---
+if (!fs.existsSync(DATA_PATH)) {
+    fs.mkdirSync(DATA_PATH);
+}
+// --------------------------------------------------
+
+const USERS_FILE = path.join(DATA_PATH, "users.json"); // <-- CHANGED
+const LOG_FILE = path.join(DATA_PATH, "questions.log"); // <-- CHANGED
+const CHAT_FILE = path.join(DATA_PATH, "chat.json"); // <-- CHANGED
+const VERIFICATION_FILE = path.join(DATA_PATH, "verificationTokens.json"); // <-- CHANGED
+const PENDING_QUESTIONS_FILE = path.join(DATA_PATH, "pending_questions.json");
 
 // Setup SendGrid
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
@@ -104,6 +113,43 @@ async function queryAI(text) {
 }
 
 // ========================
+// Update User Avatar (WITH DEBUGGING)
+// ========================
+app.post("/api/avatar", (req, res) => {
+  console.log("\n--- NEW AVATAR REQUEST ---");
+  const { email, avatarData } = req.body; 
+
+  console.log("Email received from frontend:", email);
+
+  // This check is updated to allow 'null' but not 'undefined'
+  if (!email || avatarData === undefined) {
+    console.error("❌ FAILURE: Email or data is missing.");
+    return res.status(400).json({ message: "Email and avatar data are required." });
+  }
+
+  const users = readJSON(USERS_FILE);
+  console.log(`Loading ${users.length} users from ${USERS_FILE}`);
+  
+  const foundUser = users.find(u => u.email === email);
+
+  if (!foundUser) {
+    console.error("❌ FAILURE: User not found in users.json with that email.");
+    return res.status(404).json({ message: "User not found." });
+  }
+  
+  console.log("✅ SUCCESS: Found user:", foundUser.nickname);
+
+  // This saves the new avatar (or null if it's being removed)
+  foundUser.avatar = avatarData;
+
+  writeJSON(USERS_FILE, users); // Save the updated users file
+  console.log("✅ SUCCESS: Data written to users.json!");
+
+  res.json({ message: "Avatar updated successfully." });
+  console.log("--- REQUEST FINISHED ---\n");
+});
+
+// ========================
 // 5️⃣ Routes
 // ========================
 
@@ -149,27 +195,41 @@ app.get("/verify/:token", (req, res) => {
   const tokens = readTokens();
   const record = tokens[token];
 
-  if (!record) return res.redirect('/verify.html?error=1');
+  // --- Define paths to your HTML files ---
+  const verifyInvalidPath = path.join(publicPath, 'verify_invalid.html');
+  const verifyExpiredPath = path.join(publicPath, 'verify_expired.html');
+  const verifySuccessPath = path.join(publicPath, 'verify_success.html');
+
+  if (!record) {
+    // Token is not found (invalid)
+   return res.sendFile(verifyInvalidPath);
+  }
 
   const createdAt = new Date(record.createdAt);
   const now = new Date();
   if ((now - createdAt) / 1000 / 60 > 60) {
-    delete tokens[token];
-    writeTokens(tokens);
-    return res.redirect('/verify.html?error=1');
+    // Token is expired
+   delete tokens[token];
+   writeTokens(tokens);
+    return res.sendFile(verifyExpiredPath);
   }
 
   const email = record.email;
   const users = readJSON(USERS_FILE);
   const foundUser = users.find(u => u.email === email);
-  if (!foundUser) return res.redirect('/verify.html?error=1');
+  if (!foundUser) {
+    // User doesn't exist (also invalid)
+    return res.sendFile(verifyInvalidPath);
+  }
 
+  // SUCCESS!
   foundUser.verified = true;
   writeJSON(USERS_FILE, users);
   delete tokens[token];
   writeTokens(tokens);
 
-  res.redirect('/verify.html?verified=1');
+  // Send the success page
+  res.sendFile(verifySuccessPath);
 });
 
 // ========================
@@ -211,7 +271,11 @@ app.post("/login", async (req, res) => {
   const match = await bcrypt.compare(password, foundUser.passwordHash);
   if (!match) return res.status(400).json({ message: "Incorrect password" });
 
-  res.json({ nickname: foundUser.nickname, trialUsed: foundUser.trialUsed });
+  res.json({ 
+    nickname: foundUser.nickname, 
+    trialUsed: foundUser.trialUsed,
+    avatar: foundUser.avatar || null // Sends the saved avatar
+  });
 });
 
 // ========================
@@ -237,64 +301,136 @@ app.post("/trial", (req, res) => {
   res.json({ ok: true, message: "Free trial started!", nickname: user.nickname });
 });
 
-// ========================
-// Receive questions (with optional image)
+/// ========================
+// Receive questions (sends to admin queue)
 // ========================
 app.post("/api/question", async (req, res) => {
-  const { question, email, subject, image } = req.body;
+  const { question, email, subject } = req.body;
 
-  if (!email || (!question && !image)) {
-    return res.status(400).json({ ok: false, error: "Missing email or question/image" });
-  }
+  if (!email || !question) {
+    return res.status(400).json({ ok: false, error: "Missing email or question" });
+  }
 
-  const users = readJSON(USERS_FILE);
-  const foundUser = users.find(u => u.email === email);
-  if (!foundUser) return res.status(404).json({ ok: false, error: "User not found" });
+  const users = readJSON(USERS_FILE);
+  const foundUser = users.find(u => u.email === email);
+  if (!foundUser) return res.status(404).json({ ok: false, error: "User not found" });
+  if (!foundUser.verified) {
+    return res.status(403).json({ ok: false, error: "Please verify your email." });
+  }
 
-  let record = {
-    email,
-    subject,
-    question: question || '',
+  // 1. Create a unique ID for this question
+  const questionId = crypto.randomUUID();
+  const newQuestion = {
+    id: questionId,
+    studentEmail: email,
+    studentNickname: foundUser.nickname,
+    subject: subject,
+    questionText: question,
+    status: "pending", // <-- New status
     time: new Date().toISOString()
   };
 
-  // ===== Handle image upload + email attachment =====
-  if (image) {
-    const matches = image.match(/^data:(image\/\w+);base64,(.+)$/);
-    if (matches) {
-      const mime = matches[1];
-      const data = matches[2];
-      const ext = mime.split('/')[1];
-      const filename = `${Date.now()}.${ext}`;
-      const savePath = path.join(publicPath, 'uploads');
-      if (!fs.existsSync(savePath)) fs.mkdirSync(savePath);
-      const filePath = path.join(savePath, filename);
-      fs.writeFileSync(filePath, Buffer.from(data, 'base64'));
-      record.image = filename;
+  // 2. Save the question to our new "database"
+  const allQuestions = readJSON(PENDING_QUESTIONS_FILE);
+  allQuestions.push(newQuestion);
+  writeJSON(PENDING_QUESTIONS_FILE, allQuestions);
+  
+  // 3. (Optional) Send a simple email to yourself to let you know
+  sendEmail(process.env.FROM_EMAIL, "New ThothMind Question", `A new question is in the queue. Go to your admin dashboard to review it.`);
 
-      await sgMail.send({
-        to: process.env.FROM_EMAIL,
-        from: process.env.FROM_EMAIL,
-        subject: `New Question Received (Subject: ${subject})`,
-        text: `Question from ${email}: ${question || '[image attached]'}\nTime: ${record.time}`,
-        attachments: [
-          {
-            content: data,
-            filename: filename,
-            type: mime,
-            disposition: "attachment"
-          }
-        ]
-      });
-    }
-  } else {
-    await sendEmail(process.env.FROM_EMAIL, `New Question Received (Subject: ${subject})`,
-      `Question from ${email}: ${question || '[image attached]'}\nTime: ${record.time}`
-    );
+  // 4. Respond to the student in the chat
+  res.json({ ok: true, message: "Question received! A tutor is reviewing it now and will send a Meet link to this chat if it is accepted." });
+});
+
+// ========================
+// ADMIN: Get all pending questions
+// ========================
+app.get("/api/get-pending-questions", (req, res) => {
+    const allQuestions = readJSON(PENDING_QUESTIONS_FILE);
+    const pending = allQuestions.filter(q => q.status === 'pending');
+    res.json(pending.reverse()); // Show newest first
+});
+
+// ========================
+// ADMIN: Accept or Reject a question
+// ========================
+app.get("/api/handle-question", (req, res) => {
+  const { id, action } = req.query; // action is 'accept' or 'reject'
+
+  if (!id || !action) {
+    return res.status(400).json({ message: "Missing ID or action." });
   }
 
-  fs.appendFileSync(LOG_FILE, JSON.stringify(record) + "\n");
-  res.json({ ok: true, message: "Question received" });
+  const allQuestions = readJSON(PENDING_QUESTIONS_FILE);
+  const questionIndex = allQuestions.findIndex(q => q.id === id);
+
+  if (questionIndex === -1) {
+    return res.status(404).json({ message: "Question not found." });
+  }
+  
+  // Update the status
+  allQuestions[questionIndex].status = (action === 'accept') ? 'accepted' : 'rejected';
+  writeJSON(PENDING_QUESTIONS_FILE, allQuestions);
+
+  // Send back the correct response
+  if (allQuestions[questionIndex].status === 'accepted') {
+    // If you accepted, send back the Meet link
+    res.json({ 
+      message: "accepted", 
+      meetLink: process.env.GOOGLE_MEET_LINK 
+    });
+  } else {
+    // If you rejected, just send a simple message
+    res.json({ 
+      message: "rejected", 
+      meetLink: null 
+    });
+  }
+}); // This is the end of your route
+
+// ========================
+// STUDENT: Check for a reply
+// ========================
+app.get("/api/check-for-reply", (req, res) => {
+  const { email } = req.query;
+  if (!email) {
+    return res.status(400).json({ message: "No email provided." });
+  }
+
+  const allQuestions = readJSON(PENDING_QUESTIONS_FILE);
+  // Find a question for this user that is 'accepted' or 'rejected'
+  const replyIndex = allQuestions.findIndex(q => 
+      q.studentEmail === email && 
+      (q.status === 'accepted' || q.status === 'rejected')
+  );
+
+  if (replyIndex === -1) {
+    // No reply yet
+    return res.json({});
+  }
+
+  const repliedQuestion = allQuestions[replyIndex];
+  let replyMessage = "";
+
+  if (repliedQuestion.status === 'accepted') {
+    const meetLink = process.env.GOOGLE_MEET_LINK;
+    replyMessage = `Your question about "${repliedQuestion.subject}" was accepted! Your tutor is ready. 
+                    <br><br> 
+                    <a href="${meetLink}" target="_blank" style="padding: 10px 15px; background-color: #22c55e; color: white; text-decoration: none; border-radius: 5px;">
+                        Click here to join the Google Meet
+                    </a>`;
+  }
+
+  if (repliedQuestion.status === 'rejected') {
+    replyMessage = `We're sorry, your question about "${repliedQuestion.subject}" was not accepted at this time. Please try rephrasing or ask a different question.`;
+  }
+  
+  // IMPORTANT: We've delivered this message. Change status so we don't send it again.
+  allQuestions[replyIndex].status = "delivered";
+  writeJSON(PENDING_QUESTIONS_FILE, allQuestions);
+
+  // Send the reply message to the student
+  res.json({ message: replyMessage });
 });
 
 // ========================

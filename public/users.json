@@ -46,5 +46,13 @@
     "trialUsed": false,
     "subscribed": false,
     "verified": false
+  },
+  {
+    "email": "shubitidzen813@gmail.com",
+    "nickname": "nikushaas",
+    "passwordHash": "$2b$10$ebtU7ImH46xwGvdfb424Rere8I1HVq7gLr05tEwtq8aom.sWXl9by",
+    "trialUsed": false,
+    "subscribed": false,
+    "verified": false
   }
 ]

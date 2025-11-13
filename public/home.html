@@ -329,7 +329,22 @@
         body:JSON.stringify({email,nickname:nick,password:pass})
       });
       const json=await res.json();
-      if(res.ok){ setCurrentUser(email,nick); closeModal('signup'); alert('✅ Registration successful! Check your email to verify.'); }
+      if(res.ok){
+        // We replace setCurrentUser so we can add the avatar
+        localStorage.setItem('userEmail', email);
+        localStorage.setItem('nickname', json.nickname);
+        
+        // This saves your avatar when you log in
+        if (json.avatar) {
+            localStorage.setItem('userAvatar', json.avatar); 
+        } else {
+            localStorage.removeItem('userAvatar'); 
+        }
+
+        closeModal('signin'); 
+        // This correctly sends you to your chat page
+        window.location.href='index.html'; 
+      }
       else alert('⚠️ '+json.message);
     }catch(err){ alert('Network error: '+err.message); }
   }
@@ -346,7 +361,22 @@
         body:JSON.stringify({email,password:pass})
       });
       const json=await res.json();
-      if(res.ok){ setCurrentUser(email,json.nickname); closeModal('signin'); window.location.href='index.html'; }
+      if(res.ok){
+    // We replace setCurrentUser so we can add the avatar
+    localStorage.setItem('userEmail', email);
+    localStorage.setItem('nickname', json.nickname);
+    
+    // This is the new part that saves the avatar
+    if (json.avatar) {
+        localStorage.setItem('userAvatar', json.avatar); 
+    } else {
+        localStorage.removeItem('userAvatar'); 
+    }
+
+    closeModal('signin'); 
+    // Redirect to your main app page, NOT index.html
+    window.location.href='index.html'; 
+}
       else alert('⚠️ '+json.message);
     }catch(err){ alert('Network error: '+err.message); }
   }
