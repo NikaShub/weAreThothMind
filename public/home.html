@@ -330,20 +330,17 @@
       });
       const json=await res.json();
       if(res.ok){
-        // We replace setCurrentUser so we can add the avatar
-        localStorage.setItem('userEmail', email);
-        localStorage.setItem('nickname', json.nickname);
-        
-        // This saves your avatar when you log in
-        if (json.avatar) {
-            localStorage.setItem('userAvatar', json.avatar); 
-        } else {
-            localStorage.removeItem('userAvatar'); 
-        }
-
-        closeModal('signin'); 
-        // This correctly sends you to your chat page
-        window.location.href='index.html'; 
+        // DO NOT log the user in.
+        // DO NOT redirect.
+        
+        // 1. Close the "Sign Up" modal
+        closeModal('signup');
+        
+        // 2. Show a success message
+        alert('✅ Registration successful! Check your email to verify. You can now log in.');
+        
+        // 3. (Optional) Automatically open the "Sign In" modal
+        openModal('signin');
       }
       else alert('⚠️ '+json.message);
     }catch(err){ alert('Network error: '+err.message); }

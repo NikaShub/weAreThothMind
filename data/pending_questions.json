@@ -124,5 +124,32 @@
     "questionText": "adada",
     "status": "delivered",
     "time": "2025-11-13T10:02:42.038Z"
+  },
+  {
+    "id": "4cb78d2f-c740-4fab-99a8-3bb1b0bacca2",
+    "studentEmail": "thothmind.tutors@gmail.com",
+    "studentNickname": "dsads",
+    "subject": "General",
+    "questionText": "hii",
+    "status": "rejected",
+    "time": "2025-11-13T13:24:56.019Z"
+  },
+  {
+    "id": "9f09e7a7-e291-463f-8f7b-6f3315f8561a",
+    "studentEmail": "shubossss87@gmail.com",
+    "studentNickname": "nikasds",
+    "subject": "General",
+    "questionText": "nikassad",
+    "status": "delivered",
+    "time": "2025-11-13T13:32:45.660Z"
+  },
+  {
+    "id": "3f44927f-3afa-4705-b535-302b404e35cc",
+    "studentEmail": "shubossss87@gmail.com",
+    "studentNickname": "nikasds",
+    "subject": "General",
+    "questionText": "y - 2x + 2",
+    "status": "delivered",
+    "time": "2025-11-13T13:33:57.412Z"
   }
 ]
