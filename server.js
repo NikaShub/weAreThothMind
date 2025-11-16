@@ -562,64 +562,6 @@ app.post("/api/deleteChats", async (req, res) => {
   }
 });
 
-// ========================
-// ⚠️ ONE-TIME DATABASE FIX ROUTE ⚠️
-// ========================
-app.get("/api/fix-database", async (req, res) => {
-  try {
-    // --- DROP OLD TABLES FIRST to ensure a fresh start ---
-    await query(`DROP TABLE IF EXISTS verification_tokens CASCADE;`);
-    await query(`DROP TABLE IF EXISTS chat_history CASCADE;`);
-    await query(`DROP TABLE IF EXISTS questions CASCADE;`);
-    await query(`DROP TABLE IF EXISTS users CASCADE;`);
-    console.log("✅ Old tables dropped.");
-
-    // --- RE-CREATE ALL TABLES ---
-    await query(`
-      CREATE TABLE users (
-        email TEXT PRIMARY KEY,
-        nickname TEXT,
-        passwordHash TEXT,
-        trialUsed BOOLEAN DEFAULT false,
-        subscribed BOOLEAN DEFAULT false,
-        verified BOOLEAN DEFAULT false,
-        avatar TEXT
-      );
-    `);
-    await query(`
-      CREATE TABLE verification_tokens (
-        email TEXT PRIMARY KEY,
-        token TEXT,
-        createdAt TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-    await query(`
-      CREATE TABLE questions (
-        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-        studentEmail TEXT,
-        studentNickname TEXT,
-        subject TEXT,
-        questionText TEXT,
-        status TEXT DEFAULT 'pending',
-        time TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-    await query(`
-      CREATE TABLE chat_history (
-        id SERIAL PRIMARY KEY,
-        kind TEXT,
-        text TEXT,
-        time TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-    
-    res.status(200).send("✅ Database tables DROPPED and RE-CREATED successfully!");
-
-  } catch (err) {
-    console.error("Database fix error:", err);
-    res.status(500).send("❌ Error fixing database.");
-  }
-});
 
 // ========================
 // Start Server
