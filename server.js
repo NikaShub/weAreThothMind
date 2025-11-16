@@ -179,7 +179,7 @@ app.post("/register", async (req, res) => {
   tokens[token] = { email, createdAt: new Date().toISOString() };
   writeTokens(tokens);
 
-  const verifyLink = `http://localhost:${PORT}/verify/${token}`;
+  const verifyLink = `${process.env.BASE_URL}/verify/${token}`;
   await sendEmail(email, "Verify your ThothMind account",
     `Hi ${nickname},\n\nClick this link to verify your email (valid 1 hour):\n${verifyLink}`
   );
