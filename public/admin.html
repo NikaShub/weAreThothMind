@@ -43,12 +43,12 @@
                 card.className = 'question-card';
                 // THIS IS THE HTML FIX: We add 'event' to the function call
                 card.innerHTML = `
-                    <h3>${q.subject} - from ${q.studentNickname} (${q.studentEmail})</h3>
-                    <small>${new Date(q.time).toLocaleString()}</small>
-                    <p>${q.questionText}</p>
-                    <button class="accept-btn" onclick="handleQuestion(event, '${q.id}', 'accept')">Accept & Send Meet Link</button>
-                    <button class="reject-btn" onclick="handleQuestion(event, '${q.id}', 'reject')">Reject</button>
-                    <div class="meet-link-container" style="margin-top: 10px;"></div>
+                <h3>${q.subject} - from ${q.studentnickname} (${q.studentemail})</h3>
+                <small>${new Date(q.time).toLocaleString()}</small>
+                <p>${q.questiontext}</p>
+                <button class="accept-btn" onclick="handleQuestion(event, '${q.id}', 'accept')">Accept & Send Meet Link</button>
+                <button class="reject-btn" onclick="handleQuestion(event, '${q.id}', 'reject')">Reject</button>
+                <div class="meet-link-container" style="margin-top: 10px;"></div>
                 `;
                 list.appendChild(card);
             });

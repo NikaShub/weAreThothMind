@@ -168,7 +168,7 @@ app.get("/verify/:token", async (req, res) => {
     await query(`UPDATE users SET verified = true WHERE email = $1`, [email]);
     await query(`DELETE FROM verification_tokens WHERE token = $1`, [token]);
 
-    res.sendFile(verifySuccessPath);
+    res.redirect('/');
 
   } catch (err) {
     console.error("Verification error:", err);
