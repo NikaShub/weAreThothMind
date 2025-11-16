@@ -1,15 +1,14 @@
 {
-  "name": "milion",
+  "name": "thothmind",
   "version": "1.0.0",
   "type": "module",
-  "description": "",
-  "main": "Node.js",
+  "description": "ThothMind Web Service",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
+  "author": "Nutsa Bobokhidze",
   "license": "ISC",
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -19,13 +18,12 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
-    "fs": "^0.0.1-security",
     "multer": "^2.0.2",
     "node-fetch": "^2.7.0",
     "nodemailer": "^7.0.7",
     "openai": "^6.5.0",
     "path": "^0.12.7",
-    "pg": "^8.16.3",
-    "stripe": "^18.5.0"
+    "stripe": "^18.5.0",
+    "pg": "^8.12.0"
   }
 }

@@ -1,9 +1,7 @@
-// This is your new file: db.js
 import pg from 'pg';
 
 const { Pool } = pg;
 
-// This pool uses the DATABASE_URL you set in Render
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: {

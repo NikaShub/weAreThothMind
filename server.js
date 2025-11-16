@@ -11,9 +11,9 @@ import fetch from 'node-fetch';
 import dotenv from 'dotenv';
 import { query } from './db.js'; // <-- DATABASE IMPORT
 
-dotenv.config(); // <-- Only call once
+dotenv.config();
 const app = express();
-const PORT = process.env.PORT || 5000; // <-- Use 5000 for Render
+const PORT = process.env.PORT || 5000;
 
 // ========================
 // 2️⃣ Configurations
@@ -43,106 +43,50 @@ async function sendEmail(to, subject, text) {
     console.log("✅ Email sent to", to);
   } catch (err) {
     console.error("❌ Error sending email:", err.message);
+    // Throw error so the catch block in the route can handle it
+    throw new Error('Email sending failed'); 
   }
 }
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 async function queryAI(text) {
-  if (OPENAI_API_KEY) {
-    try {
-      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${OPENAI_API_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: "gpt-3.5-turbo",
-          messages: [
-            { role: "system", content: "You are ThothMind AI, helpful educational assistant." },
-            { role: "user", content: text }
-          ],
-          temperature: 0.7,
-          max_tokens: 500
-        })
-      });
-      if (resp.ok) {
-        const result = await resp.json();
-        return result.choices?.[0]?.message?.content || "🤖 AI replied with empty content";
-      } else {
-        console.warn("OpenAI API error:", await resp.text());
-      }
-    } catch (e) {
-      console.error("OpenAI request failed:", e.message);
-    }
+  if (!OPENAI_API_KEY) {
+    console.warn("OPENAI_API_KEY not set. Using offline fallback.");
+    return "🤖 ThothMind AI (offline) here! I can't access OpenAI right now.";
   }
-  const lower = text.toLowerCase();
-  if (lower.includes("hello") || lower.includes("hi")) return "Hello! 👋 I'm ThothMind AI (offline mode).";
-  if (lower.includes("help")) return "I can give study tips, explain concepts, or provide guidance. (Offline mode)";
+  
+  try {
+    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${OPENAI_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "gpt-3.5-turbo",
+        messages: [
+          { role: "system", content: "You are ThothMind AI, helpful educational assistant." },
+          { role: "user", content: text }
+        ],
+        temperature: 0.7,
+        max_tokens: 500
+      })
+    });
+    if (resp.ok) {
+      const result = await resp.json();
+      return result.choices?.[0]?.message?.content || "🤖 AI replied with empty content";
+    } else {
+      console.warn("OpenAI API error:", await resp.text());
+    }
+  } catch (e) {
+    console.error("OpenAI request failed:", e.message);
+  }
   return "🤖 ThothMind AI (offline) here! I can't access OpenAI right now.";
 }
 
 // ========================
 // 5️⃣ Routes
 // ========================
-
-// ========================
-// ⚠️ ONE-TIME DATABASE SETUP ROUTE ⚠️
-// ========================
-app.get("/api/setup-database", async (req, res) => {
-  try {
-    // Create the users table
-    await query(`
-      CREATE TABLE IF NOT EXISTS users (
-        email TEXT PRIMARY KEY,
-        nickname TEXT,
-        passwordHash TEXT,
-        trialUsed BOOLEAN DEFAULT false,
-        subscribed BOOLEAN DEFAULT false,
-        verified BOOLEAN DEFAULT false,
-        avatar TEXT
-      );
-    `);
-
-    // Create the verification tokens table
-    await query(`
-      CREATE TABLE IF NOT EXISTS verification_tokens (
-        email TEXT PRIMARY KEY,
-        token TEXT,
-        createdAt TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-
-    // Create the questions table
-    await query(`
-      CREATE TABLE IF NOT EXISTS questions (
-        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-        studentEmail TEXT,
-        studentNickname TEXT,
-        subject TEXT,
-        questionText TEXT,
-        status TEXT DEFAULT 'pending',
-        time TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-
-    // Create the chat history table
-    await query(`
-      CREATE TABLE IF NOT EXISTS chat_history (
-        id SERIAL PRIMARY KEY,
-        kind TEXT,
-        text TEXT,
-        time TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
-    
-    res.status(200).send("✅ Database tables created successfully!");
-
-  } catch (err) {
-    console.error("Database setup error:", err);
-    res.status(500).send("❌ Error setting up database.");
-  }
-});
 
 // ========================
 // Landing page
@@ -171,14 +115,13 @@ app.post("/register", async (req, res) => {
 
     const token = crypto.randomBytes(20).toString("hex");
     
-    // Save token, replacing any old one for this email
     await query(
       `INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW())
        ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`,
       [email, token]
     );
 
-    const verifyLink = `${process.env.BASE_URL}/verify/${token}`; // <-- Uses BASE_URL
+    const verifyLink = `${process.env.BASE_URL}/verify/${token}`;
     await sendEmail(email, "Verify your ThothMind account",
       `Hi ${nickname},\n\nClick this link to verify your email (valid 1 hour):\n${verifyLink}`
     );
@@ -256,14 +199,13 @@ app.post("/resend-verification", async (req, res) => {
 
     const token = crypto.randomBytes(20).toString("hex");
     
-    // Update or insert new token
     await query(
       `INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW())
        ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`,
       [email, token]
     );
 
-    const verifyLink = `${process.env.BASE_URL}/verify/${token}`; // Uses BASE_URL
+    const verifyLink = `${process.env.BASE_URL}/verify/${token}`;
     await sendEmail(email, "Verify your ThothMind account",
       `Hi ${foundUser.nickname},\n\nClick this link to verify your email (valid 1 hour):\n${verifyLink}`
     );
@@ -310,7 +252,7 @@ app.post("/login", async (req, res) => {
       avatar: foundUser.avatar || null
     });
 
-  } catch (err) {
+  } catch (err){
     console.error("Login error:", err);
     res.status(500).json({ message: "Server error during login." });
   }
@@ -328,17 +270,14 @@ app.post("/trial", async (req, res) => {
     let user = userResult.rows[0];
 
     if (!user) {
-      // New user, grant trial
       await query(
         `INSERT INTO users (email, nickname, trialUsed, verified) VALUES ($1, $2, true, true)`,
         [email, nickname]
       );
       res.json({ ok: true, message: "Free trial started!", nickname: nickname });
     } else if (user.trialused) {
-      // Existing user, trial already used
       return res.status(400).json({ message: "Free trial already used" });
     } else {
-      // Existing user, update to use trial
       await query(`UPDATE users SET trialUsed = true WHERE email = $1`, [email]);
       res.json({ ok: true, message: "Free trial started!", nickname: nickname });
     }
@@ -367,7 +306,6 @@ app.post("/api/avatar", async (req, res) => {
     if (result.rowCount === 0) {
       return res.status(404).json({ message: "User not found." });
     }
-
     res.json({ message: "Avatar updated successfully." });
   
   } catch (err) {
@@ -561,7 +499,6 @@ app.post("/api/deleteChats", async (req, res) => {
     res.status(500).json({ ok: false, error: "Failed to clear chat" });
   }
 });
-
 
 // ========================
 // Start Server
