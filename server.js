@@ -10,6 +10,8 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto'; // verification tokens
 import fetch from 'node-fetch';
 import dotenv from 'dotenv';
+import { query } from './db.js'; // <-- ADD THIS
+dotenv.config();
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -75,6 +77,39 @@ async function sendEmail(to, subject, text) {
     console.error("❌ Error sending email:", err);
   }
 }
+
+// ADD THIS TEMPORARY ROUTE
+app.get("/api/setup-database", async (req, res) => {
+  try {
+    // Create the users table
+    await query(`
+      CREATE TABLE IF NOT EXISTS users (
+        email TEXT PRIMARY KEY,
+        nickname TEXT,
+        passwordHash TEXT,
+        trialUsed BOOLEAN DEFAULT false,
+        subscribed BOOLEAN DEFAULT false,
+        verified BOOLEAN DEFAULT false,
+        avatar TEXT
+      );
+    `);
+
+    // Create the verification tokens table
+    await query(`
+      CREATE TABLE IF NOT EXISTS verification_tokens (
+        token TEXT PRIMARY KEY,
+        email TEXT,
+        createdAt TIMESTAMPTZ DEFAULT NOW()
+      );
+    `);
+    
+    res.status(200).send("Database tables created successfully!");
+
+  } catch (err) {
+    console.error("Database setup error:", err);
+    res.status(500).send("Error setting up database.");
+  }
+});
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 async function queryAI(text) {
