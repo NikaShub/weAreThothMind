@@ -78,39 +78,68 @@ async function sendEmail(to, subject, text) {
   }
 }
 
-// ADD THIS TEMPORARY ROUTE
-app.get("/api/setup-database", async (req, res) => {
-  try {
-    // Create the users table
-    await query(`
-      CREATE TABLE IF NOT EXISTS users (
-        email TEXT PRIMARY KEY,
-        nickname TEXT,
-        passwordHash TEXT,
-        trialUsed BOOLEAN DEFAULT false,
-        subscribed BOOLEAN DEFAULT false,
-        verified BOOLEAN DEFAULT false,
-        avatar TEXT
-      );
-    `);
+// Add these to your /api/setup-database route
+await query(`
+  CREATE TABLE IF NOT EXISTS questions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    studentEmail TEXT,
+    studentNickname TEXT,
+    subject TEXT,
+    questionText TEXT,
+    status TEXT DEFAULT 'pending',
+    time TIMESTAMPTZ DEFAULT NOW()
+  );
+`);
 
-    // Create the verification tokens table
-    await query(`
-      CREATE TABLE IF NOT EXISTS verification_tokens (
-        token TEXT PRIMARY KEY,
-        email TEXT,
-        createdAt TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
+await query(`
+  CREATE TABLE IF NOT EXISTS chat_history (
+    id SERIAL PRIMARY KEY,
+    kind TEXT,
+    text TEXT,
+    time TIMESTAMPTZ DEFAULT NOW()
+  );
+`);
+// ========================
+// Registration with verification (DATABASE VERSION)
+// ========================
+app.post("/register", async (req, res) => {
+  const { email, nickname, password } = req.body;
+  if (!email || !nickname || !password)
+    return res.status(400).json({ message: "Email, nickname & password required" });
+
+  try {
+    const hashed = await bcrypt.hash(password, 10);
     
-    res.status(200).send("Database tables created successfully!");
+    // This SQL query replaces "readJSON", "findIndex", "splice", "push", "writeJSON"
+    // It safely inserts a new user or updates an existing one
+    await query(
+      `INSERT INTO users (email, nickname, passwordHash, verified)
+       VALUES ($1, $2, $3, false)
+       ON CONFLICT (email) DO UPDATE SET
+       nickname = $2, passwordHash = $3, verified = false`,
+      [email, nickname, hashed]
+    );
+
+    // Now, save the token to the database
+    const token = crypto.randomBytes(20).toString("hex");
+    await query(
+      `INSERT INTO verification_tokens (token, email) VALUES ($1, $2)`,
+      [token, email]
+    );
+
+    // Send the email (this part is the same!)
+    const verifyLink = `${process.env.BASE_URL}/verify/${token}`; // <-- Uses BASE_URL
+    await sendEmail(email, "Verify your ThothMind account",
+      `Hi ${nickname},\n\nClick this link to verify your email (valid 1 hour):\n${verifyLink}`
+    );
+
+    res.json({ message: "Registration successful! Check your email to verify.", nickname });
 
   } catch (err) {
-    console.error("Database setup error:", err);
-    res.status(500).send("Error setting up database.");
+    console.error("Registration error:", err);
+    res.status(500).json({ message: "Server error during registration." });
   }
 });
-
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 async function queryAI(text) {
   if (OPENAI_API_KEY) {
@@ -221,52 +250,63 @@ app.post("/register", async (req, res) => {
 
   res.json({ message: "Registration successful! Check your email to verify.", nickname });
 });
-
 // ========================
-// Email verification endpoint
+// Email verification endpoint (DATABASE VERSION)
 // ========================
-app.get("/verify/:token", (req, res) => {
-  const token = req.params.token;
-  const tokens = readTokens();
-  const record = tokens[token];
+app.get("/verify/:token", async (req, res) => {
+  const { token } = req.params;
 
   // --- Define paths to your HTML files ---
   const verifyInvalidPath = path.join(publicPath, 'verify_invalid.html');
   const verifyExpiredPath = path.join(publicPath, 'verify_expired.html');
   const verifySuccessPath = path.join(publicPath, 'verify_success.html');
 
-  if (!record) {
-    // Token is not found (invalid)
-   return res.sendFile(verifyInvalidPath);
+  try {
+    // 1. Find the token in the database
+    const tokenResult = await query(
+      `SELECT email, createdAt FROM verification_tokens WHERE token = $1`,
+      [token]
+    );
+
+    const record = tokenResult.rows[0];
+
+    // 2. Check if the token is valid
+    if (!record) {
+      // Token is not found (invalid)
+      return res.sendFile(verifyInvalidPath);
+    }
+
+    // 3. Check if the token is expired (e.g., older than 1 hour)
+    const createdAt = new Date(record.createdAt);
+    const now = new Date();
+    const ageInMinutes = (now - createdAt) / 1000 / 60;
+
+    if (ageInMinutes > 60) {
+      // Token is expired, delete it
+      await query(`DELETE FROM verification_tokens WHERE token = $1`, [token]);
+      return res.sendFile(verifyExpiredPath);
+    }
+
+    // 4. SUCCESS! Token is valid and not expired
+    const email = record.email;
+    
+    // Update the user's status to "verified" in the users table
+    await query(
+      `UPDATE users SET verified = true WHERE email = $1`,
+      [email]
+    );
+
+    // 5. Delete the token (it's been used)
+    await query(`DELETE FROM verification_tokens WHERE token = $1`, [token]);
+
+    // Send the success page
+    res.sendFile(verifySuccessPath);
+
+  } catch (err) {
+    console.error("Verification error:", err);
+    res.status(500).sendFile(verifyInvalidPath); // Send invalid page on any db error
   }
-
-  const createdAt = new Date(record.createdAt);
-  const now = new Date();
-  if ((now - createdAt) / 1000 / 60 > 60) {
-    // Token is expired
-   delete tokens[token];
-   writeTokens(tokens);
-    return res.sendFile(verifyExpiredPath);
-  }
-
-  const email = record.email;
-  const users = readJSON(USERS_FILE);
-  const foundUser = users.find(u => u.email === email);
-  if (!foundUser) {
-    // User doesn't exist (also invalid)
-    return res.sendFile(verifyInvalidPath);
-  }
-
-  // SUCCESS!
-  foundUser.verified = true;
-  writeJSON(USERS_FILE, users);
-  delete tokens[token];
-  writeTokens(tokens);
-
-  // Send the success page
-  res.sendFile(verifySuccessPath);
 });
-
 // ========================
 // Resend verification
 // ========================
@@ -290,29 +330,52 @@ app.post("/resend-verification", async (req, res) => {
 
   res.json({ message: "Verification email resent. Check your inbox." });
 });
-
 // ========================
-// Login
+// Login (DATABASE VERSION)
 // ========================
 app.post("/login", async (req, res) => {
   const { email, password } = req.body;
-  if (!email || !password) return res.status(400).json({ message: "Email & password required" });
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email & password required" });
+  }
 
-  const users = readJSON(USERS_FILE);
-  const foundUser = users.find(u => u.email === email);
-  if (!foundUser) return res.status(400).json({ message: "User not found" });
-  if (!foundUser.verified) return res.status(400).json({ message: "Email not verified. Check your inbox." });
+  try {
+    // 1. Find the user in the database
+    const userResult = await query(
+      `SELECT * FROM users WHERE email = $1`,
+      [email]
+    );
+    
+    const foundUser = userResult.rows[0];
 
-  const match = await bcrypt.compare(password, foundUser.passwordHash);
-  if (!match) return res.status(400).json({ message: "Incorrect password" });
+    // 2. Check if user exists
+    if (!foundUser) {
+      return res.status(400).json({ message: "User not found" });
+    }
 
-  res.json({ 
-    nickname: foundUser.nickname, 
-    trialUsed: foundUser.trialUsed,
-    avatar: foundUser.avatar || null // Sends the saved avatar
-  });
+    // 3. Check if they are verified
+    if (!foundUser.verified) {
+      return res.status(400).json({ message: "Email not verified. Check your inbox." });
+    }
+
+    // 4. Check their password
+    const match = await bcrypt.compare(password, foundUser.passwordhash);
+    if (!match) {
+      return res.status(400).json({ message: "Incorrect password" });
+    }
+
+    // 5. SUCCESS! Send back their data
+    res.json({
+      nickname: foundUser.nickname,
+      trialUsed: foundUser.trialused,
+      avatar: foundUser.avatar || null // 'avatar' column from your db
+    });
+
+  } catch (err) {
+    console.error("Login error:", err);
+    res.status(500).json({ message: "Server error during login." });
+  }
 });
-
 // ========================
 // Free trial
 // ========================
