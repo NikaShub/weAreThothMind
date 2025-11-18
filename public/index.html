@@ -164,17 +164,21 @@ main.chat-container {
   <div class="subjects-section">
     <h3>Subjects</h3>
     <ul class="subjects-list">
-      <li data-subject="Mathematics">📐 Mathematics</li>
-      <li data-subject="Physics">⚛️ Physics</li>
-      
-      <li data-subject="Computer Science">💻 Computer Science</li>
-      
+      <li data-subject="Mathematics"><span id="sub-math">📐 Mathematics</span></li>
+      <li data-subject="Physics"><span id="sub-phys">⚛️ Physics</span></li>
+      <li data-subject="Computer Science"><span id="sub-cs">💻 Computer Science</span></li>
     </ul>
   </div>
   <nav class="menu">
-    <ul><li class="active">
-      <img src="chat.jpg" alt="Chat" style="width:22px;height:22px;vertical-align:middle;margin-right:8px;border-radius:4px;"> Chat
-    </li></ul>
+    <ul>
+      <li class="active">
+        <img src="chat.jpg" alt="Chat" style="width:22px;height:22px;vertical-align:middle;margin-right:8px;border-radius:4px;"> 
+        <span id="txt-chat">Chat</span>
+      </li>
+      <li onclick="toggleLanguage()" style="background: rgba(255,255,255,0.1); margin-top:20px;">
+        🌎 <span id="txt-lang">English / ქართული</span>
+      </li>
+    </ul>
   </nav>
 </aside>
 
@@ -203,7 +207,8 @@ main.chat-container {
   <form class="chat-bar" onsubmit="return false;">
     <!-- Set button types to avoid accidental form submit -->
     <input id="input" type="text" placeholder="Ask your question..." autocomplete="off" />
-    <button id="send" type="button">Send</button>
+    <button id="send">Send</button>
+    <button class="logout-btn" onclick="logoutUser()" id="btn-logout">Log Out</button>
   </form>
 </main>
 <script>
@@ -228,6 +233,80 @@ subjects.forEach(li=>{
     addMessage('system',`📚 Subject set to <b>${selectedSubject}</b>. You can now ask ${selectedSubject} questions.`);
   });
 });
+
+// ==========================================
+//  LANGUAGE TOGGLE LOGIC (DASHBOARD)
+// ==========================================
+const dashTranslations = {
+  en: {
+    "sub-math": "📐 Mathematics",
+    "sub-phys": "⚛️ Physics",
+    "sub-cs": "💻 Computer Science",
+    "txt-chat": "Chat",
+    "btn-logout": "Log Out",
+    "input-placeholder": "Ask your question...",
+    "send-btn": "Send",
+    "txt-lang": "ქართული",
+    // NEW LINES FOR PROFILE
+    "btn-change-pic": "🖼️ Change Picture",
+    "btn-remove-pic": "❌ Remove Picture",
+    "profile-desc": "Change your avatar or remove it to reset to default."
+  },
+  ka: {
+    "sub-math": "📐 მათემატიკა",
+    "sub-phys": "⚛️ ფიზიკა",
+    "sub-cs": "💻 კომპიუტერული მეცნიერება",
+    "txt-chat": "ჩატი",
+    "btn-logout": "გასვლა",
+    "input-placeholder": "დასვი შენი შეკითხვა...",
+    "send-btn": "გაგზავნა",
+    "txt-lang": "English",
+    // NEW LINES FOR PROFILE
+    "btn-change-pic": "🖼️ სურათის შეცვლა",
+    "btn-remove-pic": "❌ სურათის წაშლა",
+    "profile-desc": "შეცვალეთ ავატარი ან წაშალეთ რომ დაუბრუნდეთ საწყისს."
+  }
+};
+
+let currentLang = localStorage.getItem('thothLang') || 'en';
+
+function applyLanguage() {
+  const t = dashTranslations[currentLang];
+  
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if(el) {
+        // If the element has child nodes (like the emoji in subject), we might overwrite it.
+        // Better to check innerHTML or just replace text content carefully.
+        // For this simple case, simple replacement works if the ID is on the text span.
+        el.innerText = text; 
+    }
+  };
+
+  setText("sub-math", t["sub-math"]);
+  setText("sub-phys", t["sub-phys"]);
+  setText("sub-cs", t["sub-cs"]);
+  setText("txt-chat", t["txt-chat"]);
+  setText("btn-logout", t["btn-logout"]);
+  setText("send", t["send-btn"]);
+  setText("txt-lang", t["txt-lang"]);
+  setText("changePicBtn", t["btn-change-pic"]);
+  setText("removePicBtn", t["btn-remove-pic"]);
+// You will need to add id="profileDesc" to the <p> tag in the HTML to translate the description
+
+  // Handle Input Placeholder
+  const inputEl = document.getElementById("input");
+  if(inputEl) inputEl.placeholder = t["input-placeholder"];
+}
+
+function toggleLanguage() {
+  currentLang = currentLang === 'en' ? 'ka' : 'en';
+  localStorage.setItem('thothLang', currentLang);
+  applyLanguage();
+}
+
+// Run on load
+applyLanguage();
 
 if(!userEmail) {
   console.warn('No userEmail in localStorage.');

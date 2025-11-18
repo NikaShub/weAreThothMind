@@ -250,8 +250,11 @@
 <nav>
   <div class="nav-logo" onclick="window.location.href='home.html'">ThothMind</div>
   <div class="nav-buttons">
-    <button class="nav-btn" onclick="openModal('signin')">Sign In</button>
-    <button class="nav-btn" onclick="openModal('signup')">Sign Up</button>
+    <button class="nav-btn" id="langBtn" onclick="toggleLanguage()" style="background: transparent; border: 2px solid #22c55e; color:#22c55e;">
+      GE / EN
+    </button>
+    <button class="nav-btn" id="btn-signin" onclick="openModal('signin')">Sign In</button>
+    <button class="nav-btn" id="btn-signup" onclick="openModal('signup')">Sign Up</button>
   </div>
 </nav>
 
@@ -262,19 +265,19 @@
 
   <div class="hero-content">
     <img src="thothmind-icon.png" alt="logo" class="logo-img">
-    <h1>Ask. Learn. Grow.</h1>
-    <p>Instant tutoring & AI-powered learning — made for curious minds.</p>
+    <h1 id="hero-title">Ask. Learn. Grow.</h1>
+    <p id="hero-desc">Instant tutoring & AI-powered learning — made for curious minds.</p>
   </div>
 </section>
 
 <section class="features">
   <div class="feature">
-    <h3>📚 Connect with Expert Tutors</h3>
-    <p>Get one-on-one guidance from real human tutors, available 24/7. Receive the quickest feedback to your questions and grasp concepts faster than ever.</p>
+    <h3 id="feat-1-title">📚 Connect with Expert Tutors</h3>
+    <p id="feat-1-desc">Get one-on-one guidance from real human tutors, available 24/7. Receive the quickest feedback to your questions and grasp concepts faster than ever.</p>
   </div>
   <div class="feature">
-    <h3>💳 Affordable & Transparent</h3>
-    <p>Only $2.50 per 10-minute session. No hidden fees — pay as you go and decide when to continue learning with ThothMind.</p>
+    <h3 id="feat-2-title">💳 Affordable & Transparent</h3>
+    <p id="feat-2-desc">Only $2.50 per 10-minute session. No hidden fees — pay as you go and decide when to continue learning with ThothMind.</p>
   </div>
 </section>
 
@@ -315,6 +318,66 @@
     localStorage.setItem('userEmail',email);
     localStorage.setItem('nickname',nickname);
   }
+  // ==========================================
+//  LANGUAGE TOGGLE LOGIC (HOME)
+// ==========================================
+const translations = {
+  en: {
+    "btn-signin": "Sign In",
+    "btn-signup": "Sign Up",
+    "hero-title": "Ask. Learn. Grow.",
+    "hero-desc": "Instant tutoring & AI-powered learning — made for curious minds.",
+    "feat-1-title": "📚 Connect with Expert Tutors",
+    "feat-1-desc": "Get one-on-one guidance from real human tutors, available 24/7. Receive the quickest feedback.",
+    "feat-2-title": "💳 Affordable & Transparent",
+    "feat-2-desc": "Only $2.50 per 10-minute session. No hidden fees — pay as you go.",
+    "langBtn": "ქართული" // Shows the language you can switch TO
+  },
+  ka: {
+    "btn-signin": "შესვლა",
+    "btn-signup": "რეგისტრაცია",
+    "hero-title": "იკითხე. ისწავლე. განვითარდი.",
+    "hero-desc": "მყისიერი ტუტორინგი და AI სწავლება — ცნობისმოყვარე გონებისთვის.",
+    "feat-1-title": "📚 დაუკავშირდი ექსპერტ ტუტორებს",
+    "feat-1-desc": "მიიღეთ ინდივიდუალური დახმარება რეალური ტუტორებისგან 24/7-ზე.",
+    "feat-2-title": "💳 ხელმისაწვდომი და გამჭვირვალე",
+    "feat-2-desc": "მხოლოდ $2.50 ყოველ 10 წუთში. ფარული გადასახადების გარეშე.",
+    "langBtn": "English"
+  }
+};
+
+// Check saved language or default to English
+let currentLang = localStorage.getItem('thothLang') || 'en';
+
+// Apply language on load
+function applyLanguage() {
+  const t = translations[currentLang];
+  
+  // Helper to safely set text if element exists
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if(el) el.innerText = text;
+  };
+
+  setText("btn-signin", t["btn-signin"]);
+  setText("btn-signup", t["btn-signup"]);
+  setText("hero-title", t["hero-title"]);
+  setText("hero-desc", t["hero-desc"]);
+  setText("feat-1-title", t["feat-1-title"]);
+  setText("feat-1-desc", t["feat-1-desc"]);
+  setText("feat-2-title", t["feat-2-title"]);
+  setText("feat-2-desc", t["feat-2-desc"]);
+  setText("langBtn", t["langBtn"]);
+}
+
+function toggleLanguage() {
+  currentLang = currentLang === 'en' ? 'ka' : 'en';
+  localStorage.setItem('thothLang', currentLang); // Save choice
+  applyLanguage();
+}
+
+// Run immediately
+applyLanguage();
 
   async function registerUser(){
     const email=document.getElementById('signupEmail').value.trim();
