@@ -100,6 +100,22 @@ main.chat-container {
 }
 .logout-btn:hover { transform: scale(1.05); box-shadow: 0 6px 18px #FFD70080; }
 
+/* Add this inside your <style> tag, near the .logout-btn styles */
+.lang-btn-top {
+  background: transparent;
+  border: 2px solid #22c55e; /* Green border to match theme */
+  color: #22c55e;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.lang-btn-top:hover {
+  background: rgba(34, 197, 94, 0.1);
+  transform: scale(1.05);
+}
+
 /* ===== CHAT WINDOW ===== */
 .chat-window {
   flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column;
@@ -162,7 +178,7 @@ main.chat-container {
     <span>ThothMind</span>
   </a>
   <div class="subjects-section">
-    <h3>Subjects</h3>
+    <h3 id="header-subjects">Subjects</h3>
     <ul class="subjects-list">
       <li data-subject="Mathematics"><span id="sub-math">📐 Mathematics</span></li>
       <li data-subject="Physics"><span id="sub-phys">⚛️ Physics</span></li>
@@ -175,21 +191,22 @@ main.chat-container {
         <img src="chat.jpg" alt="Chat" style="width:22px;height:22px;vertical-align:middle;margin-right:8px;border-radius:4px;"> 
         <span id="txt-chat">Chat</span>
       </li>
-      <li onclick="toggleLanguage()" style="background: rgba(255,255,255,0.1); margin-top:20px;">
-        🌎 <span id="txt-lang">English / ქართული</span>
-      </li>
     </ul>
   </nav>
 </aside>
 
-<!-- Main chat -->
 <main class="chat-container">
+  
   <div class="profile-menu">
-    <button class="logout-btn" onclick="logoutUser()">Log Out</button>
+    <button class="lang-btn-top" onclick="toggleLanguage()" id="topLangBtn">English</button>
+    
+    <button class="logout-btn" onclick="logoutUser()" id="btn-logout-top">Log Out</button>
+    
     <div class="profile-avatar-wrapper">
       <img id="avatarButton" src="default.jpg" alt="Profile" class="profile-avatar">
       <div class="status-indicator"></div>
     </div>
+
     <div id="dropdownMenu" class="dropdown">
       <h3 id="profileNickname">Nickname</h3>
       <p id="profileEmail">email@example.com</p>
@@ -200,326 +217,339 @@ main.chat-container {
       </div>
       <p class="profile-desc">Change your avatar or remove it to reset to default.</p>
     </div>
-  </div>
 
-  <div id="chat" class="chat-window"></div>
+  </div> <div id="chat" class="chat-window"></div>
 
   <form class="chat-bar" onsubmit="return false;">
-    <!-- Set button types to avoid accidental form submit -->
     <input id="input" type="text" placeholder="Ask your question..." autocomplete="off" />
-    <button id="send">Send</button>
-    <button class="logout-btn" onclick="logoutUser()" id="btn-logout">Log Out</button>
+    <button id="send">Send</button>
   </form>
 </main>
-<script>
-/* ===== INITIAL SETUP ===== */
-const chat = document.getElementById('chat');
-const input = document.getElementById('input');
-const sendBtn = document.getElementById('send');
-// uploadBtn, imageInput, and imagePreview have been removed.
+  <script>
+  /* ===== INITIAL SETUP ===== */
+  const chat = document.getElementById('chat');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('send');
 
-let userEmail = localStorage.getItem('userEmail'); 
-let nickname = localStorage.getItem('nickname') || 'User';
-const subjects = document.querySelectorAll('.subjects-list li');
-let selectedSubject = localStorage.getItem('selectedSubject') || 'General';
+  let userEmail = localStorage.getItem('userEmail'); 
+  let nickname = localStorage.getItem('nickname') || 'User';
+  const subjects = document.querySelectorAll('.subjects-list li');
+  let selectedSubject = localStorage.getItem('selectedSubject') || 'General'; // Default is English Key
 
-subjects.forEach(li=>{
-  if(li.dataset.subject===selectedSubject) li.classList.add('active');
-  li.addEventListener('click',()=>{
-    subjects.forEach(x=>x.classList.remove('active'));
-    li.classList.add('active');
-    selectedSubject=li.dataset.subject;
-    localStorage.setItem('selectedSubject',selectedSubject);
-    addMessage('system',`📚 Subject set to <b>${selectedSubject}</b>. You can now ask ${selectedSubject} questions.`);
-  });
-});
-
-// ==========================================
+  // ==========================================
+  //  LANGUAGE TOGGLE LOGIC (DASHBOARD)
+  // ==========================================
+  // ==========================================
 //  LANGUAGE TOGGLE LOGIC (DASHBOARD)
 // ==========================================
 const dashTranslations = {
   en: {
+    "header-subjects": "Subjects",
     "sub-math": "📐 Mathematics",
     "sub-phys": "⚛️ Physics",
     "sub-cs": "💻 Computer Science",
     "txt-chat": "Chat",
     "btn-logout": "Log Out",
+    "btn-logout-top": "Log Out",
     "input-placeholder": "Ask your question...",
     "send-btn": "Send",
     "txt-lang": "ქართული",
-    // NEW LINES FOR PROFILE
     "btn-change-pic": "🖼️ Change Picture",
     "btn-remove-pic": "❌ Remove Picture",
-    "profile-desc": "Change your avatar or remove it to reset to default."
+    "profile-desc": "Change your avatar or remove it to reset to default.",
+    
+    // Chat Specifics
+    "chat-you": "You",
+    "welcome-part-1": "Welcome",
+    "welcome-part-2": "You're in the",
+    "welcome-part-3": "tutoring room — please select a subject and ask your question.",
+    
+    // NEW: Dedicated Subject Switch Message
+    "subject-switched": "You are in the {sub} room. Ask your question."
   },
   ka: {
+    "header-subjects": "საგნები",
     "sub-math": "📐 მათემატიკა",
     "sub-phys": "⚛️ ფიზიკა",
     "sub-cs": "💻 კომპიუტერული მეცნიერება",
     "txt-chat": "ჩატი",
     "btn-logout": "გასვლა",
+    "btn-logout-top": "გასვლა",
     "input-placeholder": "დასვი შენი შეკითხვა...",
     "send-btn": "გაგზავნა",
     "txt-lang": "English",
-    // NEW LINES FOR PROFILE
     "btn-change-pic": "🖼️ სურათის შეცვლა",
     "btn-remove-pic": "❌ სურათის წაშლა",
-    "profile-desc": "შეცვალეთ ავატარი ან წაშალეთ რომ დაუბრუნდეთ საწყისს."
+    "profile-desc": "შეცვალეთ ავატარი ან წაშალეთ რომ დაუბრუნდეთ საწყისს.",
+    
+    // Chat Specifics
+    "chat-you": "შენ",
+    "welcome-part-1": "მოგესალმებით",
+    "welcome-part-2": "თქვენ იმყოფებით",
+    "welcome-part-3": "ოთახში — აირჩიეთ საგანი და დასვით შეკითხვა.",
+    
+    // NEW: Dedicated Subject Switch Message
+    "subject-switched": "თქვენ ხართ {sub} ოთახში. დასვით შეკითხვა."
   }
 };
 
-let currentLang = localStorage.getItem('thothLang') || 'en';
+// Map Subject Keys 
+const subjectNames = {
+  "Mathematics": { en: "Mathematics", ka: "მათემატიკის" }, // "Matematikis" (Of Math)
+  "Physics": { en: "Physics", ka: "ფიზიკის" },             // "Fizikis" (Of Physics)
+  "Computer Science": { en: "Computer Science", ka: "კომპიუტერული მეცნიერების" }, 
+  "General": { en: "General", ka: "მთავარ" }
+};
 
-function applyLanguage() {
+
+  let currentLang = localStorage.getItem('thothLang') || 'en';
+
+  function applyLanguage() {
   const t = dashTranslations[currentLang];
   
   const setText = (id, text) => {
     const el = document.getElementById(id);
-    if(el) {
-        // If the element has child nodes (like the emoji in subject), we might overwrite it.
-        // Better to check innerHTML or just replace text content carefully.
-        // For this simple case, simple replacement works if the ID is on the text span.
-        el.innerText = text; 
-    }
+    if(el) el.innerText = text;
   };
 
+  setText("header-subjects", t["header-subjects"]);
   setText("sub-math", t["sub-math"]);
   setText("sub-phys", t["sub-phys"]);
   setText("sub-cs", t["sub-cs"]);
   setText("txt-chat", t["txt-chat"]);
   setText("btn-logout", t["btn-logout"]);
+  setText("btn-logout-top", t["btn-logout-top"]);
   setText("send", t["send-btn"]);
-  setText("txt-lang", t["txt-lang"]);
+  
+  // UPDATED LINE: Target the new top button
+  setText("topLangBtn", t["txt-lang"]);
+  
+  // Profile
   setText("changePicBtn", t["btn-change-pic"]);
   setText("removePicBtn", t["btn-remove-pic"]);
-// You will need to add id="profileDesc" to the <p> tag in the HTML to translate the description
+  const profDesc = document.querySelector('.profile-desc');
+  if(profDesc) profDesc.innerText = t["profile-desc"];
 
-  // Handle Input Placeholder
+  // Input Placeholder
   const inputEl = document.getElementById("input");
   if(inputEl) inputEl.placeholder = t["input-placeholder"];
 }
 
-function toggleLanguage() {
-  currentLang = currentLang === 'en' ? 'ka' : 'en';
-  localStorage.setItem('thothLang', currentLang);
-  applyLanguage();
-}
-
-// Run on load
-applyLanguage();
-
-if(!userEmail) {
-  console.warn('No userEmail in localStorage.');
-  // You can optionally redirect to login:
-  // window.location.href = 'home.html';
-}
-
-/* ===== CHAT FUNCTIONS ===== */
-function addMessage(kind,text,isImage=false){
-  const d=document.createElement('div');
-  d.className='msg '+(kind==='you'?'you':'system');
-  if(isImage) {
-    d.innerHTML=`<strong>${kind==='you'?'You':'ThothMind'}:</strong><br><img src="${text}" class="chat-img" alt="attached image">`;
-  } else {
-    d.innerHTML=`<strong>${kind==='you'?'You':'ThothMind'}:</strong> ${text}`;
-  }
-  chat.appendChild(d);
-  chat.scrollTop=chat.scrollHeight;
-}
-
-/* Send the message (TEXT ONLY) */
-async function sendQuestion(){
-  const q = input.value.trim();
-  if(!q) return; 
-
-  addMessage('you', q);
-  input.value='';
-  addMessage('system','Sending...');
-
-  const payload = {
-    question: q, 
-    email: userEmail || null,
-    subject: selectedSubject || null
-  };
-
-  try{
-    const res = await fetch('/api/question',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(payload)
-    });
-
-    const ct = res.headers.get('content-type') || '';
-    let json = null;
-    if(ct.includes('application/json')) {
-      json = await res.json();
-    } else {
-      const text = await res.text();
-      throw new Error(`Server returned non-JSON response (${res.status}): ${text.substring(0,200)}`);
-    }
-
-    const last = chat.querySelectorAll('.msg.system');
-    if(last.length) last[last.length-1].remove();
-
-    if(res.ok && json && json.ok) {
-      addMessage('system', json.message); // Show the server's reply
-    } else {
-      const errMsg = (json && json.error) ? json.error : 'unknown';
-      addMessage('system','⚠️ Failed: '+errMsg);
-    }
-  }catch(err){
-    const last = chat.querySelectorAll('.msg.system');
-    if(last.length) last[last.length-1].remove();
-    console.error(err);
-    addMessage('system','Network error: '+err.message);
-  } 
-}
-
-/* ===== UI EVENTS ===== */
-sendBtn.addEventListener('click', sendQuestion);
-input.addEventListener('keydown', e=>{ if(e.key==='Enter') sendQuestion(); });
-
-// New welcome message (without "attach image")
-addMessage('system',`Welcome ${nickname}! You're in the <b>${selectedSubject}</b> tutoring room — please select a subject and ask your question.`);
-
-
-/* ===== (REMOVED) IMAGE UPLOAD BLOCK ===== */
-
-
-/**
- * Reads a file and converts it into a Base64 data URL string.
-  * This is for the PROFILE AVATAR.
- */
-function convertFileToBase64(file) {
-    return new Promise((resolve, reject) => {
-        if (file.size > 5 * 1024 * 1024) { // 5MB limit
-            return reject(new Error('File is too large. Max 5MB.'));
-        }
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = error => reject(error);
-    });
-}
-
-/* ===== PROFILE LOGIC (Connects to Server) ===== */
-const avatarBtn = document.getElementById('avatarButton');
-const dropdown = document.getElementById('dropdownMenu');
-const uploadInput = document.getElementById('uploadPic');
-const changeBtn = document.getElementById('changePicBtn');
-const removeBtn = document.getElementById('removePicBtn');
-
-document.getElementById('profileNickname').textContent = nickname;
-document.getElementById('profileEmail').textContent = userEmail || '';
-
-// 1. Load avatar from localStorage (saved during login)
-const savedAvatar = localStorage.getItem('userAvatar');
-if (avatarBtn) {
-    if (savedAvatar) {
-        avatarBtn.src = savedAvatar;
-    } else {
-        avatarBtn.src = 'default.jpg';
-    }
-    avatarBtn.addEventListener('click', () => dropdown.classList.toggle('active'));
-}
-
-// 2. Listen for "Change Picture" button
-changeBtn.addEventListener('click', () => uploadInput.click());
-
-// 3. Listen for when a new file is chosen
-uploadInput.addEventListener('change', async (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    if (!userEmail) { alert('Error: You are not logged in.'); return; }
-
-    try {
-        const avatarData = await convertFileToBase64(file);
-        const response = await fetch('/api/avatar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: userEmail, avatarData: avatarData })
-        });
-        if (response.ok) {
-            if (avatarBtn) avatarBtn.src = avatarData;
-            localStorage.setItem('userAvatar', avatarData);
-            dropdown.classList.remove('active');
-        } else {
-            const error = await response.json();
-            alert(`Error saving avatar: ${error.message}`);
-        }
-    } catch (err) { alert(`Failed to update avatar: ${err.message}`); }
-});
-
-// 4. Listen for "Remove Picture" button
-removeBtn.addEventListener('click', async () => {
-    if (!userEmail) { alert('Error: You are not logged in.'); return; }
-    try {
-        const response = await fetch('/api/avatar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: userEmail, avatarData: null })
-        });
-        if (response.ok) {
-            if (avatarBtn) avatarBtn.src = 'default.jpg';
-            localStorage.removeItem('userAvatar');
-            alert('✅ Profile picture removed!');
-            dropdown.classList.remove('active'); 
-        } else {
-            const error = await response.json();
-            alert(`Error removing avatar: ${error.message}`);
-        }
-    } catch (err) { alert(`Failed to remove avatar: ${err.message}`); }
-});
-
-// 5. Listen to close dropdown
-window.addEventListener('click', e => {
-    if (dropdown && !dropdown.contains(e.target) && e.target !== avatarBtn) {
-        dropdown.classList.remove('active');
-    }
-});
-
-/* ===== CHECK FOR TUTOR REPLIES (POLLING) ===== */
-setInterval(async () => {
-    if (!userEmail) return; // Don't check if not logged in
+  function toggleLanguage() {
+    currentLang = currentLang === 'en' ? 'ka' : 'en';
+    localStorage.setItem('thothLang', currentLang);
     
-    try {
-        const res = await fetch(`/api/check-for-reply?email=${userEmail}`);
-        if (!res.ok) return;
+    // IMPORTANT: We reload the page so the Welcome Message regenerates in the correct language
+    location.reload(); 
+  }
 
-        const data = await res.json();
-        
-        if (data.message) {
-            // We got a reply! Show it in the chat.
-            addMessage('system', data.message);
-        }
-    } catch (err) {
-        // console.error('Polling error:', err); // It's okay to hide this
-    }
-}, 10000); // Check every 10 seconds
+  // Apply translations immediately
+  applyLanguage();
 
-/* ===== LOGOUT ===== */
-function logoutUser(){
-  fetch('/api/deleteChats',{
-    method:'POST',
-    body:JSON.stringify({all:true}),
-    headers:{'Content-Type':'application/json'}
-  }).finally(()=>{
-    localStorage.clear();
-    alert('Logged out successfully!');
-    window.location.href='home.html';
-  });
-}
+  if(!userEmail) {
+    console.warn('No userEmail in localStorage.');
+  }
 
-/* ===== DELETE CHAT FILES ON EXIT ===== */
-window.addEventListener('beforeunload',()=>{
-  navigator.sendBeacon && navigator.sendBeacon('/api/deleteChats', JSON.stringify({all:true}));
-  fetch('/api/deleteChats',{
-    method:'POST',
-    body:JSON.stringify({all:true}),
-    headers:{'Content-Type':'application/json'},
-    keepalive:true
-  }).catch(()=>{});
+  // Setup Subjects Click Logic
+subjects.forEach(li=>{
+  // Set active class on load
+  if(li.dataset.subject===selectedSubject) li.classList.add('active');
+  
+  li.addEventListener('click',()=>{
+    // 1. Visual Update
+    subjects.forEach(x=>x.classList.remove('active'));
+    li.classList.add('active');
+    
+    // 2. Update Data
+    selectedSubject = li.dataset.subject;
+    localStorage.setItem('selectedSubject', selectedSubject);
+    
+    // 3. Generate Clean Message
+    const t = dashTranslations[currentLang];
+    const subName = subjectNames[selectedSubject][currentLang];
+    
+    // Grab the template and replace "{sub}" with the actual subject name
+    const message = t["subject-switched"].replace("{sub}", `<b>${subName}</b>`);
+    
+    addMessage('system', `📚 ${message}`);
+  });
 });
+
+  /* ===== CHAT FUNCTIONS ===== */
+  function addMessage(kind,text,isImage=false){
+    const d=document.createElement('div');
+    d.className='msg '+(kind==='you'?'you':'system');
+    
+    // Translate "You" or keep "ThothMind"
+    const t = dashTranslations[currentLang];
+    const label = kind === 'you' ? t["chat-you"] : 'ThothMind';
+
+    if(isImage) {
+      d.innerHTML=`<strong>${label}:</strong><br><img src="${text}" class="chat-img" alt="attached image">`;
+    } else {
+      d.innerHTML=`<strong>${label}:</strong> ${text}`;
+    }
+    chat.appendChild(d);
+    chat.scrollTop=chat.scrollHeight;
+  }
+
+  /* Send the message */
+  async function sendQuestion(){
+    const q = input.value.trim();
+    if(!q) return; 
+
+    addMessage('you', q);
+    input.value='';
+    // Note: "Sending..." stays in English or you can add it to dictionary if you want
+    addMessage('system','...'); 
+
+    const payload = {
+      question: q, 
+      email: userEmail || null,
+      subject: selectedSubject || null
+    };
+
+    try{
+      const res = await fetch('/api/question',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(payload)
+      });
+
+      const ct = res.headers.get('content-type') || '';
+      let json = null;
+      if(ct.includes('application/json')) {
+        json = await res.json();
+      } else {
+        const text = await res.text();
+        throw new Error(`Server error`);
+      }
+
+      const last = chat.querySelectorAll('.msg.system');
+      if(last.length) last[last.length-1].remove(); // remove "..."
+
+      if(res.ok && json && json.ok) {
+        addMessage('system', json.message);
+      } else {
+        addMessage('system','⚠️ Failed: ' + (json.error || 'unknown'));
+      }
+    }catch(err){
+      const last = chat.querySelectorAll('.msg.system');
+      if(last.length) last[last.length-1].remove();
+      addMessage('system','Network error');
+    } 
+  }
+
+  /* ===== UI EVENTS ===== */
+  sendBtn.addEventListener('click', sendQuestion);
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') sendQuestion(); });
+
+  // ==========================================
+  //  GENERATE WELCOME MESSAGE
+  // ==========================================
+  const t = dashTranslations[currentLang];
+  // Get translated subject name
+  const subName = subjectNames[selectedSubject] ? subjectNames[selectedSubject][currentLang] : selectedSubject;
+
+  addMessage('system',`${t["welcome-part-1"]} ${nickname}! ${t["welcome-part-2"]} <b>${subName}</b> ${t["welcome-part-3"]}`);
+
+  /* ===== PROFILE LOGIC ===== */
+  function convertFileToBase64(file) {
+      return new Promise((resolve, reject) => {
+          if (file.size > 5 * 1024 * 1024) return reject(new Error('File too large'));
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = error => reject(error);
+      });
+  }
+
+  const avatarBtn = document.getElementById('avatarButton');
+  const dropdown = document.getElementById('dropdownMenu');
+  const uploadInput = document.getElementById('uploadPic');
+  const changeBtn = document.getElementById('changePicBtn');
+  const removeBtn = document.getElementById('removePicBtn');
+
+  document.getElementById('profileNickname').textContent = nickname;
+  document.getElementById('profileEmail').textContent = userEmail || '';
+
+  const savedAvatar = localStorage.getItem('userAvatar');
+  if (avatarBtn) {
+      if (savedAvatar) avatarBtn.src = savedAvatar;
+      else avatarBtn.src = 'default.jpg';
+      avatarBtn.addEventListener('click', () => dropdown.classList.toggle('active'));
+  }
+
+  changeBtn.addEventListener('click', () => uploadInput.click());
+
+  uploadInput.addEventListener('change', async (event) => {
+      const file = event.target.files[0];
+      if (!file || !userEmail) return;
+      try {
+          const avatarData = await convertFileToBase64(file);
+          const response = await fetch('/api/avatar', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: userEmail, avatarData: avatarData })
+          });
+          if (response.ok) {
+              if (avatarBtn) avatarBtn.src = avatarData;
+              localStorage.setItem('userAvatar', avatarData);
+              dropdown.classList.remove('active');
+          }
+      } catch (err) { alert('Error uploading'); }
+  });
+
+  removeBtn.addEventListener('click', async () => {
+      if (!userEmail) return;
+      try {
+          const response = await fetch('/api/avatar', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: userEmail, avatarData: null })
+          });
+          if (response.ok) {
+              if (avatarBtn) avatarBtn.src = 'default.jpg';
+              localStorage.removeItem('userAvatar');
+              dropdown.classList.remove('active'); 
+          }
+      } catch (err) { alert('Error removing'); }
+  });
+
+  window.addEventListener('click', e => {
+      if (dropdown && !dropdown.contains(e.target) && e.target !== avatarBtn) {
+          dropdown.classList.remove('active');
+      }
+  });
+
+  /* ===== CHECK REPLIES ===== */
+  setInterval(async () => {
+      if (!userEmail) return;
+      try {
+          const res = await fetch(`/api/check-for-reply?email=${userEmail}`);
+          if (res.ok) {
+              const data = await res.json();
+              if (data.message) addMessage('system', data.message);
+          }
+      } catch (err) {}
+  }, 10000);
+
+  /* ===== LOGOUT ===== */
+  function logoutUser(){
+    fetch('/api/deleteChats',{
+      method:'POST',
+      body:JSON.stringify({all:true}),
+      headers:{'Content-Type':'application/json'}
+    }).finally(()=>{
+      localStorage.clear();
+      window.location.href='home.html';
+    });
+  }
+
+  window.addEventListener('beforeunload',()=>{
+    navigator.sendBeacon && navigator.sendBeacon('/api/deleteChats', JSON.stringify({all:true}));
+  });
+
 </script>
 </body>
 </html>
