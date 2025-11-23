@@ -311,13 +311,22 @@ app.post("/api/question", async (req, res) => {
 // --- ADMIN: Login ---
 app.post("/api/admin-login", (req, res) => {
   const { email, password } = req.body;
+
+  // DEBUGGING: Print what was sent vs. what is expected
+  console.log("--------------------------------");
+  console.log("Login Attempt:");
+  console.log("Sent Email:", email);
+  console.log("Expected Email:", process.env.ADMIN_EMAIL);
+  console.log("Sent Password:", password); 
+  console.log("Expected Password:", process.env.ADMIN_PASSWORD);
+  console.log("--------------------------------");
+
   if (email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
     res.json({ success: true, key: process.env.ADMIN_PASSWORD }); 
   } else {
     res.status(401).json({ success: false, message: "Invalid credentials" });
   }
 });
-
 // --- ADMIN: Get Pending Questions (Secured) ---
 app.get("/api/get-pending-questions", requireAdmin, async (req, res) => {
   try {
