@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-  
   <link rel="icon" type="image/png" href="thothmind-icon.png?v=1">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,105 +28,69 @@
       padding: 12px 40px;
       z-index: 100;
       transition: background 0.3s ease, box-shadow 0.3s ease;
+      box-sizing: border-box; 
     }
     nav:hover { background: rgba(255,255,255,1); box-shadow: 0 4px 18px rgba(0,0,0,0.15); }
 
-   .nav-logo {
+    .nav-logo {
       font-size: 1.9rem;
       font-weight: 900;
       cursor: pointer;
-      
-      /* New specific green color */
       color: #387C2B; 
-      
-      /* Removing the old rainbow gradient settings */
       background: none;
       -webkit-text-fill-color: initial;
-      
       transition: transform 0.2s ease;
+      /* NEW: Align icon and text */
+      display: flex;
+      align-items: center;
     }
     
+    /* NEW: Style for the navbar logo icon */
+    .nav-logo-icon {
+      height: 40px; /* Adjust height to fit navbar */
+      width: auto;
+      margin-right: 12px; /* Space between icon and text */
+    }
+
     .nav-logo:hover { transform: scale(1.08); }
     .nav-buttons {
       display: flex;
       gap: 16px;
-      margin-right: 60px;
     }
-    /* --- NAVIGATION BUTTONS --- */
+    
     .nav-btn {
       width: 120px;
       height: 44px;
       border-radius: 12px;
       border: none;
-      
-      /* NEW LEAF GREEN BACKGROUND */
       background: #387C2B; 
-      
       color: white;
       font-weight: 600;
       cursor: pointer;
       font-size: 1rem;
-      
-      /* Matching Green Shadow */
       box-shadow: 0 4px 14px rgba(56, 124, 43, 0.4); 
-      
       transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
     }
 
     .nav-btn:hover {
       transform: scale(1.08);
       box-shadow: 0 6px 20px rgba(56, 124, 43, 0.6);
-      /* Slightly darker green on hover */
       background: #2d6423; 
-    }
-
-    /* --- POPUP MODAL BUTTONS --- */
-    .modal-content button {
-      margin-top: 14px;
-      
-      /* NEW LEAF GREEN BACKGROUND */
-      background: #387C2B;
-      
-      border: none;
-      padding: 14px 24px;
-      border-radius: 12px;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.25s ease;
-      width: 150px;
-    }
-    
-    .modal-content button:hover {
-      transform: scale(1.04);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
-      background: #2d6423;
     }
 
     /* --- HERO SECTION --- */
     .hero {
       position: relative;
-      min-height: 65vh;
+      min-height: 60vh;
       display:flex;
       align-items:center;
       justify-content:center;
       text-align:center;
-      padding-top:80px;
+      padding-top:100px; 
+      padding-bottom: 40px;
       overflow: hidden;
       color: white;
     }
-    .hero img.hero-slide {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0;
-      transition: opacity 1s ease-in-out;
-      z-index: -2;
-    }
-    .hero img.hero-slide.active { opacity: 1; }
-
     .hero-content { position: relative; z-index: 1; }
 
     .hero h1 {
@@ -140,55 +103,116 @@
       font-size: 1.35rem;
       font-weight: 600;
       color: #138a2d; /* darker green */
-      text-shadow: 0 0 6px #000000, 0 0 12px #000000;
       letter-spacing: 0.3px;
       margin-top: 10px;
       line-height: 1.6;
       font-style: italic;
       transition: transform 0.4s ease, text-shadow 0.4s ease;
     }
-    .hero p:hover {
-      transform: scale(1.03);
-      text-shadow: 0 0 10px #000000, 0 0 16px #000000;
-    }
+    .hero p:hover { transform: scale(1.03); }
 
-    /* --- FEATURES --- */
-    .features {
-      display:flex;
-      justify-content:center;
-      gap:24px;
-      padding:50px 20px;
-      background:#fff;
-      color:#222;
+    /* --- PROCESS STEPS SECTION --- */
+    .process-section {
+      padding: 60px 20px;
+      background: #ffffff;
+      text-align: center;
+    }
+    
+    .process-container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 1200px;
+      margin: 0 auto;
       flex-wrap: wrap;
     }
-    .feature {
+
+    /* The Step Card */
+    .step-card {
       background: #fefce8;
-      padding:22px;
-      border-radius:16px;
-      max-width:280px;
-      box-shadow:0 6px 20px rgba(0,0,0,0.08);
-      flex: 1 1 260px;
-      transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
-      cursor: pointer;
+      border: 2px solid #eef2ff;
+      border-radius: 20px;
+      padding: 25px 15px;
+      width: 220px;
+      min-height: 260px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
       position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 2;
+      
+      /* KEY CHANGE: Make it look clickable */
+      cursor: pointer; 
     }
-    .feature::before {
-      content:"";
-      position:absolute;
-      top:0; left:0;
-      width:100%; height:100%;
-      border-radius:16px;
-      background: linear-gradient(135deg, #fde68a, #34d399, #60a5fa);
-      opacity:0;
-      transition: opacity 0.35s ease;
-      z-index:0;
+
+    .step-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 30px rgba(56, 124, 43, 0.25); /* Stronger shadow on hover */
+      border-color: #387C2B;
     }
-    .feature:hover::before { opacity:0.15; }
-    .feature:hover { transform: translateY(-8px); box-shadow: 0 14px 28px rgba(0,0,0,0.18); }
-    .feature h3, .feature p { position: relative; z-index:1; }
-    .feature h3 { margin-bottom: 12px; font-size: 1.3rem; }
-    .feature p { font-size: 0.96rem; line-height: 1.6; }
+
+    /* Icon Circle */
+    .step-icon {
+      width: 70px;
+      height: 70px;
+      background: #e0f2fe;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      border: 3px solid #387C2B;
+    }
+    
+    .step-icon svg {
+      width: 35px;
+      height: 35px;
+      fill: #387C2B;
+    }
+
+    .step-card h3 {
+      font-size: 1.25rem;
+      color: #111;
+      margin: 0 0 10px 0;
+      font-weight: 800;
+    }
+
+    .step-card p {
+      font-size: 0.95rem;
+      color: #555;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* The Arrow between cards */
+    .step-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 260px; 
+      color: #cbd5e1;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    /* Responsive Design for Steps */
+    @media (max-width: 900px) {
+      .process-container {
+        flex-direction: column;
+        align-items: center;
+      }
+      .step-arrow {
+        height: 60px; 
+        transform: rotate(90deg); 
+      }
+      .nav-buttons { margin-right: 0; }
+      nav { padding: 12px 15px; }
+      .nav-btn { width: auto; padding: 0 15px; }
+    }
+
 
     /* --- FOOTER --- */
     footer {
@@ -204,7 +228,7 @@
     .modal {
       display: none;
       position: fixed;
-      z-index: 100;
+      z-index: 200;
       left: 0; top: 0;
       width: 100%; height: 100%;
       background-color: rgba(0, 0, 0, 0.65);
@@ -247,11 +271,8 @@
 
     .modal-content button {
       margin-top: 14px;
-      
-      /* FORCE SOLID GREEN */
       background: #387C2B !important; 
       background-image: none !important;
-      
       border: none;
       padding: 14px 24px;
       border-radius: 12px;
@@ -265,7 +286,7 @@
     .modal-content button:hover {
       transform: scale(1.04);
       box-shadow: 0 6px 20px rgba(0,0,0,0.25);
-      background: #2d6423 !important; /* Darker green on hover */
+      background: #2d6423 !important; 
     }
 
     .close-btn {
@@ -291,7 +312,9 @@
 <body>
 
 <nav>
-  <div class="nav-logo" onclick="window.location.href='home.html'">ThothMind</div>
+  <div class="nav-logo" onclick="window.location.href='home.html'">
+    ThothMind
+  </div>
   <div class="nav-buttons">
     <button class="nav-btn" id="langBtn" onclick="toggleLanguage()" style="background: transparent; border: 2px solid #387C2B; color:#387C2B;">
       GE / EN
@@ -302,36 +325,60 @@
 </nav>
 
 <section class="hero">
-  <img src="rotate1.jpg" class="hero-slide active">
-  <img src="rotate2.jpg" class="hero-slide">
-  <img src="rotate3.jpg" class="hero-slide">
-
   <div class="hero-content">
     <img src="thothmind-icon.png" alt="logo" class="logo-img">
     <h1 id="hero-title">Ask. Learn. Grow.</h1>
+    <div style="text-align: center; margin-top: 20px; margin-bottom: 40px; padding: 0 20px;">
+    
+    <h3 id="hero-subtitle" style="color: #28a745; font-size: 1.5rem; font-weight: 600; margin-bottom: 15px;">
+        Instant tutoring — made for curious minds.
+    </h3>
+</div>
   </div>
 </section>
 
-<section class="features">
-  <div class="feature">
-    <h3 id="feat-1-title">📚 Connect with Expert Tutors</h3>
-    <p id="feat-1-desc">Get one-on-one guidance from real human tutors, available 24/7. Receive the quickest feedback to your questions.</p>
-  </div>
+<section class="process-section">
+    <div class="process-container">
+        
+        <div class="step-card" onclick="openModal('signup')">
+            <div class="step-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </div>
+            <h3 id="step-1-title">1. Register</h3>
+            <p id="step-1-desc">Create your account to get started immediately.</p>
+        </div>
 
-  <div class="feature">
-    <h3 id="feat-2-title">💳 Affordable & Transparent</h3>
-    <p id="feat-2-desc">Only $2.50 per 10-minute session. No hidden fees — pay as you go and decide when to continue learning.</p>
-  </div>
+        <div class="step-arrow">➜</div>
 
-  <div class="feature">
-    <h3 id="feat-3-title">⚡ Lightning Fast Answers</h3>
-    <p id="feat-3-desc">Don't lose momentum. Get connected to a tutor and receive detailed answers in typically 5-10 minutes.</p>
-  </div>
+        <div class="step-card" onclick="openModal('signup')">
+            <div class="step-icon">
+                <svg viewBox="0 0 24 24"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg>
+            </div>
+            <h3 id="step-2-title">2. Ask Question</h3>
+            <p id="step-2-desc">Send your question and details to our system.</p>
+        </div>
 
-  <div class="feature">
-    <h3 id="feat-4-title">🔄 Interactive Feedback</h3>
-    <p id="feat-4-desc">It's not just an answer key. We engage in a real-time dialogue to ensure you understand the 'why' behind the solution.</p>
-  </div>
+        <div class="step-arrow">➜</div>
+
+        <div class="step-card" onclick="openModal('signup')">
+            <div class="step-icon">
+                <svg viewBox="0 0 24 24"><path d="M20 17.17V5c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v13h16v-.83zM10 7h8v2h-8V7zm0 4h8v2h-8v-2zM7 7h2v2H7V7zm0 4h2v2H7v-2zm-3 8v2h16v-2H4z"/></svg>
+            </div>
+            <h3 id="step-3-title">3. Learn</h3>
+            <p id="step-3-desc">A teacher provides a detailed explanation and answer.</p>
+        </div>
+
+        <div class="step-arrow">➜</div>
+
+        <div class="step-card" onclick="openModal('signup')">
+            <div class="step-icon">
+                <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+            </div>
+            <h3 id="step-4-title">4. Feedback</h3>
+            <p id="step-4-desc">Engage in interactive dialogue to ensure full understanding.</p>
+        </div>
+
+    </div>
 </section>
 
 <div id="signupModal" class="modal">
@@ -376,67 +423,57 @@
     localStorage.setItem('nickname',nickname);
   }
 // ==========================================
-//  LANGUAGE TOGGLE LOGIC (UPDATED)
+//  LANGUAGE TOGGLE LOGIC
 // ==========================================
 const translations = {
   en: {
-    // Nav & Hero
     "btn-signin": "Sign In",
     "btn-signup": "Sign Up",
-    "hero-title": "Ask. Learn. Grow.",
-    "hero-desc": "Instant tutoring & AI-powered learning — made for curious minds.",
+    "hero-title": "Ask. Learn. Grow",
+    "hero-subtitle": "Instant tutoring & AI-powered learning",
+    "hero-text": "Get personalized help from expert tutors in STEM subjects. Learn smarter, faster, and achieve your academic goals with confidence.",
     
-    // Feature Boxes
-    "feat-1-title": "📚 Connect with Expert Tutors",
-    "feat-1-desc": "Get one-on-one guidance from real human tutors, available 24/7. Receive the quickest feedback.",
-    "feat-2-title": "💳 Affordable & Transparent",
-    "feat-2-desc": "Only $2.50 per 10-minute session. No hidden fees — pay as you go.",
-    "feat-3-title": "⚡ Lightning Fast Answers",
-    "feat-3-desc": "Don't lose momentum. Get connected and receive answers in typically 5-10 minutes.",
-    "feat-4-title": "🔄 Interactive Feedback",
-    "feat-4-desc": "It's not just an answer key. We engage in dialogue to ensure you understand the 'why'.",
+    "step-1-title": "1. Register",
+    "step-1-desc": "Create your account to get started immediately.",
+    "step-2-title": "2. Ask Question",
+    "step-2-desc": "Send your question and details to our system.",
+    "step-3-title": "3. Learn",
+    "step-3-desc": "A teacher provides a detailed explanation and answer.",
+    "step-4-title": "4. Feedback",
+    "step-4-desc": "Engage in interactive dialogue to ensure full understanding.",
 
-    // MODALS (New Additions)
     "signin-title": "Welcome Back",
     "signup-title": "Create Account",
     "btn-signin-submit": "Sign In",
     "btn-signup-submit": "Sign Up",
-    
-    // Placeholders
     "ph-email": "Enter your email",
     "ph-pass": "Enter your password",
     "ph-nick": "Choose a nickname",
-
     "langBtn": "ქართული"
   },
   ka: {
-    // Nav & Hero
     "btn-signin": "შესვლა",
     "btn-signup": "რეგისტრაცია",
     "hero-title": "შეგვეკითხე. ისწავლე. განვითარდი.",
-    "hero-desc": "მყისიერი სწავლება — ცნობისმოყვარე გონებისთვის.",
+    "hero-subtitle": "უსწრაფესი სწავლება და ხელოვნური ინტელექტით გაძლიერებული სწავლა",
+    "hero-text": "მიიღეთ პერსონალიზებული დახმარება ექსპერტი რეპეტიტორებისგან STEM საგნებში. ისწავლეთ უფრო ჭკვიანურად და სწრაფად.",
 
-    // Feature Boxes
-    "feat-1-title": "📚 დაუკავშირდი ექსპერტებს",
-    "feat-1-desc": "მიიღეთ ინდივიდუალური დახმარება რეალური მასწავლებლებისგან 24/7-ზე.",
-    "feat-2-title": "💳 ხელმისაწვდომი",
-    "feat-2-desc": "მხოლოდ $2.50 ყოველ 10 წუთში. არანაირი დამატებითი გადასახადები.",
-    "feat-3-title": "⚡ უსწრაფესი პასუხები",
-    "feat-3-desc": "არ დაკარგოთ დრო. მიიღეთ დეტალური პასუხები დაახლოებით 5-10 წუთში.",
-    "feat-4-title": "🔄 ინტერაქტიული უკუკავშირი",
-    "feat-4-desc": "ეს არ არის მხოლოდ პასუხები. ჩვენ ვხსნით საკითხს დიალოგის რეჟიმში.",
+    "step-1-title": "1. რეგისტრაცია",
+    "step-1-desc": "შექმენით თქვენი ანგარიში და დაიწყეთ.",
+    "step-2-title": "2. დასვით კითხვა",
+    "step-2-desc": "გამოაგზავნეთ თქვენი კითხვა სისტემაში.",
+    "step-3-title": "3. ისწავლეთ",
+    "step-3-desc": "მიიღეთ პასუხი და განმარტება მასწავლებლისგან.",
+    "step-4-title": "4. უკუკავშირი",
+    "step-4-desc": "გაარკვიეთ დეტალები ინტერაქტიულ დიალოგში.",
 
-    // MODALS (New Additions)
     "signin-title": "მოგესალმებით",
     "signup-title": "ანგარიშის შექმნა",
     "btn-signin-submit": "შესვლა",
     "btn-signup-submit": "რეგისტრაცია",
-
-    // Placeholders
     "ph-email": "შეიყვანეთ ელ-ფოსტა",
     "ph-pass": "შეიყვანეთ პაროლი",
     "ph-nick": "აირჩიეთ მეტსახელი",
-
     "langBtn": "English"
   }
 };
@@ -451,29 +488,27 @@ function applyLanguage() {
     if(el) el.innerText = text;
   };
 
-  // Main Text Updates
   setText("btn-signin", t["btn-signin"]);
   setText("btn-signup", t["btn-signup"]);
   setText("hero-title", t["hero-title"]);
-  setText("hero-desc", t["hero-desc"]);
-  setText("feat-1-title", t["feat-1-title"]);
-  setText("feat-1-desc", t["feat-1-desc"]);
-  setText("feat-2-title", t["feat-2-title"]);
-  setText("feat-2-desc", t["feat-2-desc"]);
-  setText("feat-3-title", t["feat-3-title"]);
-  setText("feat-3-desc", t["feat-3-desc"]);
-  setText("feat-4-title", t["feat-4-title"]);
-  setText("feat-4-desc", t["feat-4-desc"]);
-  setText("langBtn", t["langBtn"]);
+  setText("hero-subtitle", t["hero-subtitle"]);
+  setText("hero-text", t["hero-text"]);
+  
+  setText("step-1-title", t["step-1-title"]);
+  setText("step-1-desc", t["step-1-desc"]);
+  setText("step-2-title", t["step-2-title"]);
+  setText("step-2-desc", t["step-2-desc"]);
+  setText("step-3-title", t["step-3-title"]);
+  setText("step-3-desc", t["step-3-desc"]);
+  setText("step-4-title", t["step-4-title"]);
+  setText("step-4-desc", t["step-4-desc"]);
 
-  // --- NEW: MODAL UPDATES ---
+  setText("langBtn", t["langBtn"]);
   setText("signin-title", t["signin-title"]);
   setText("signup-title", t["signup-title"]);
   setText("btn-signin-submit", t["btn-signin-submit"]);
   setText("btn-signup-submit", t["btn-signup-submit"]);
 
-  // --- NEW: INPUT PLACEHOLDERS ---
-  // We have to target input fields differently (using .placeholder instead of .innerText)
   if(document.getElementById('signinEmail')) document.getElementById('signinEmail').placeholder = t["ph-email"];
   if(document.getElementById('signinPass'))  document.getElementById('signinPass').placeholder = t["ph-pass"];
   
@@ -484,11 +519,10 @@ function applyLanguage() {
 
 function toggleLanguage() {
   currentLang = currentLang === 'en' ? 'ka' : 'en';
-  localStorage.setItem('thothLang', currentLang); // Save choice
+  localStorage.setItem('thothLang', currentLang); 
   applyLanguage();
 }
 
-// Run immediately
 applyLanguage();
 
   async function registerUser(){
@@ -505,18 +539,10 @@ applyLanguage();
       });
       const json=await res.json();
       if(res.ok){
-        // DO NOT log the user in.
-        // DO NOT redirect.
-        
-        // 1. Close the "Sign Up" modal
-        closeModal('signup');
-        
-        // 2. Show a success message
-        alert('✅ Registration successful! Check your email to verify. You can now log in.');
-        
-        // 3. (Optional) Automatically open the "Sign In" modal
+        closeModal('signup');
+        alert('✅ Registration successful! Check your email to verify. You can now log in.');
         openModal('signin');
-      }
+      }
       else alert('⚠️ '+json.message);
     }catch(err){ alert('Network error: '+err.message); }
   }
@@ -534,27 +560,19 @@ applyLanguage();
       });
       const json=await res.json();
       if(res.ok){
-    // We replace setCurrentUser so we can add the avatar
-    localStorage.setItem('userEmail', email);
-    localStorage.setItem('nickname', json.nickname);
-    
-    // This is the new part that saves the avatar
-    if (json.avatar) {
-        localStorage.setItem('userAvatar', json.avatar); 
-    } else {
-        localStorage.removeItem('userAvatar'); 
+        localStorage.setItem('userEmail', email);
+        localStorage.setItem('nickname', json.nickname);
+        if (json.avatar) {
+            localStorage.setItem('userAvatar', json.avatar); 
+        } else {
+            localStorage.removeItem('userAvatar'); 
+        }
+        closeModal('signin'); 
+        window.location.href='index.html'; 
     }
-
-    closeModal('signin'); 
-    // Redirect to your main app page, NOT index.html
-    window.location.href='index.html'; 
-}
       else alert('⚠️ '+json.message);
     }catch(err){ alert('Network error: '+err.message); }
   }
-
-  const slides=document.querySelectorAll('.hero-slide'); let current=0;
-  setInterval(()=>{ slides[current].classList.remove('active'); current=(current+1)%slides.length; slides[current].classList.add('active'); },5000);
 
   document.addEventListener('keydown', function(e){
     if(e.key!=='Enter') return;
