@@ -28,10 +28,12 @@ body.chat-body { height: 100vh; display: flex; overflow: hidden; background: #1f
   font-size: 16px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.2);
   padding-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
 }
+
+/* LIST STYLE */
 .subjects-list li {
   display: flex;
-  align-items: center;  /* vertically center emoji and text */
-  gap: 8px;             /* spacing between emoji and text */
+  align-items: center;  
+  gap: 8px;             
   padding: 12px 15px;
   margin-bottom: 8px;
   border-radius: 12px;
@@ -39,39 +41,72 @@ body.chat-body { height: 100vh; display: flex; overflow: hidden; background: #1f
   background: rgba(255,255,255,0.05);
   transition: all 0.3s;
 }
-
 .subjects-list li:hover { background: #22c55e20; transform: translateX(6px); box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+
+/* ACTIVE COLOR (Dark Text on Green) */
 .subjects-list li.active {
-  background: #22c55e; color: #111827; font-weight: 600; box-shadow: 0 6px 20px #22c55e80;
+  background: #22c55e; 
+  color: #111827; 
+  font-weight: 600; 
+  box-shadow: 0 6px 20px #22c55e80;
 }
+
 .menu ul { list-style: none; padding: 0; margin-top: 30px; }
 .menu li {
   padding: 12px 15px; border-radius: 12px; margin-bottom: 10px;
   cursor: pointer; transition: all 0.3s; background: rgba(255,255,255,0.05);
+  display: flex; align-items: center;
 }
 .menu li:hover { background: #22c55e20; transform: translateX(5px); box-shadow: 0 4px 18px #22c55e80; }
 .menu li.active {
-  background: #22c55e; color: #111827; font-weight: 600; box-shadow: 0 6px 20px #22c55e80;
+  background: #22c55e; 
+  color: #111827; 
+  font-weight: 600; 
+  box-shadow: 0 6px 20px #22c55e80;
 }
 
 /* ===== CHAT CONTAINER ===== */
 main.chat-container {
   flex: 1; margin-left: 220px; display: flex; flex-direction: column;
   height: 100vh; background: linear-gradient(160deg,#111827,#1f2937);
-  position: relative; padding-top: 20px;
+  position: relative; padding-top: 0; 
 }
 
-/* ===== PROFILE DROPDOWN ===== */
-.profile-menu { position: absolute; top: 20px; right: 20px; z-index: 10; display: flex; align-items: center; gap: 10px; }
+/* ===== WELCOME HEADER ===== */
+.welcome-header {
+  padding: 25px 30px;
+  background: rgba(17, 24, 39, 0.6); 
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #374151;
+  margin-top: 0; 
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 80px;
+}
+.welcome-text-container h2 {
+  font-size: 18px; font-weight: 600; color: #22c55e; margin: 0;
+}
+.welcome-text-container span {
+  color: #9ca3af; font-size: 14px; margin-left: 10px; font-weight: 400;
+}
+
+/* ===== PROFILE & BUTTONS ===== */
+.profile-menu { 
+  position: absolute; top: 15px; right: 20px; z-index: 10; 
+  display: flex; align-items: center; gap: 10px; 
+}
 .profile-avatar-wrapper { position: relative; width: 50px; height: 50px; }
 .profile-avatar { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 2px solid #22c55e; box-shadow: 0 4px 12px #22c55e60; transition: transform 0.3s, box-shadow 0.3s; }
-.profile-avatar:hover { transform: scale(1.1); box-shadow: 0 6px 18px #22c55e80; }
+.profile-avatar:hover { transform: scale(1.1); }
 .status-indicator {
   position: absolute; bottom: 2px; right: 2px; width: 14px; height: 14px;
   background: #22c55e; border: 2px solid #1f2937; border-radius: 50%;
   box-shadow: 0 0 8px #22c55e; animation: pulse 2s infinite;
 }
 @keyframes pulse { 0%,100%{box-shadow:0 0 8px #22c55e;} 50%{box-shadow:0 0 16px #22c55e,0 0 24px #22c55e80;} }
+
 .dropdown {
   display: none; position: absolute; top: 60px; right: 0; width: 260px;
   background: #111827; border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,0.7);
@@ -81,40 +116,29 @@ main.chat-container {
 .dropdown h3 { font-size: 17px; margin-bottom: 5px; color: #22c55e; }
 .dropdown p { font-size: 13px; margin-bottom: 12px; color: #d1d5db; }
 
-/* ===== PROFILE BUTTONS ===== */
 .profile-buttons { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 10px; }
 .profile-buttons .btn {
   display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px;
   padding: 8px 12px; border-radius: 12px; border: none; cursor: pointer; transition: all 0.3s;
+  width: 100%; justify-content: center;
 }
 .profile-buttons .btn.primary { background: linear-gradient(90deg,#16a34a,#22c55e); color: #fff; }
 .profile-buttons .btn.danger { background: linear-gradient(90deg,#dc2626,#f87171); color: #fff; }
 .profile-buttons .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
 .profile-desc { font-size: 12px; color: #d1d5db; text-align: center; margin-top: 4px; }
 
-/* ===== LOGOUT BUTTON ===== */
 .logout-btn {
   background: linear-gradient(90deg,#FFD700,#FFC107); color: #111827;
   font-weight: 600; border-radius: 12px; padding: 8px 14px;
   border: none; cursor: pointer; box-shadow: 0 4px 12px #FFD70060; transition: 0.3s;
 }
-.logout-btn:hover { transform: scale(1.05); box-shadow: 0 6px 18px #FFD70080; }
+.logout-btn:hover { transform: scale(1.05); }
 
-/* Add this inside your <style> tag, near the .logout-btn styles */
 .lang-btn-top {
-  background: transparent;
-  border: 2px solid #22c55e; /* Green border to match theme */
-  color: #22c55e;
-  font-weight: 600;
-  border-radius: 12px;
-  padding: 8px 14px;
-  cursor: pointer;
-  transition: 0.3s;
+  background: transparent; border: 2px solid #22c55e; color: #22c55e;
+  font-weight: 600; border-radius: 12px; padding: 8px 14px; cursor: pointer; transition: 0.3s;
 }
-.lang-btn-top:hover {
-  background: rgba(34, 197, 94, 0.1);
-  transform: scale(1.05);
-}
+.lang-btn-top:hover { background: rgba(34, 197, 94, 0.1); transform: scale(1.05); }
 
 /* ===== CHAT WINDOW ===== */
 .chat-window {
@@ -134,7 +158,6 @@ main.chat-container {
   max-width: 100%; border-radius: 12px; margin-top: 8px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.4); cursor: pointer; transition: 0.3s;
 }
-.msg img.chat-img:hover { transform: scale(1.02); }
 .msg:hover { transform: scale(1.02); box-shadow: 0 12px 28px rgba(0,0,0,0.4); }
 @keyframes popIn { from {opacity:0; transform:scale(0.95);} to {opacity:1; transform:scale(1);} }
 
@@ -157,21 +180,10 @@ main.chat-container {
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .chat-bar button:hover { transform: translateY(-2px); box-shadow:0 6px 20px #22c55e80; }
-#imagePreview {
-  display: none; max-height: 120px; border-radius: 12px;
-  margin-left: 10px; box-shadow: 0 0 10px rgba(34,197,94,0.4);
-}
-#uploadImageBtn {
-  background: none; border: 2px solid #22c55e;
-  color: #22c55e; border-radius: 999px; padding: 10px;
-  cursor: pointer; font-size: 18px; transition: 0.3s;
-}
-#uploadImageBtn:hover { background: #22c55e20; transform: scale(1.1); }
 </style>
 </head>
 <body class="chat-body">
 
-<!-- Sidebar -->
 <aside class="sidebar">
   <a href="home.html" class="logo" style="text-decoration:none; color:inherit;">
     <img src="thothmind-icon.png" alt="logo" class="sidebar-logo">
@@ -198,7 +210,6 @@ main.chat-container {
   
   <div class="profile-menu">
     <button class="lang-btn-top" onclick="toggleLanguage()" id="topLangBtn">English</button>
-    
     <button class="logout-btn" onclick="logoutUser()" id="btn-logout-top">Log Out</button>
     
     <div class="profile-avatar-wrapper">
@@ -216,15 +227,22 @@ main.chat-container {
       </div>
       <p class="profile-desc">Change your avatar or remove it to reset to default.</p>
     </div>
+  </div> 
 
-  </div> <div id="chat" class="chat-window"></div>
+  <div class="welcome-header">
+      <div class="welcome-text-container" id="welcome-text">
+        <h2>Loading...</h2>
+      </div>
+  </div>
+
+  <div id="chat" class="chat-window"></div>
 
   <form class="chat-bar" onsubmit="return false;">
     <input id="input" type="text" placeholder="Ask your question..." autocomplete="off" />
     <button id="send">Send</button>
   </form>
 </main>
-  <script>
+<script>
   /* ===== INITIAL SETUP ===== */
   const chat = document.getElementById('chat');
   const input = document.getElementById('input');
@@ -233,153 +251,131 @@ main.chat-container {
   let userEmail = localStorage.getItem('userEmail'); 
   let nickname = localStorage.getItem('nickname') || 'User';
   const subjects = document.querySelectorAll('.subjects-list li');
-  let selectedSubject = localStorage.getItem('selectedSubject') || 'General'; // Default is English Key
+  let selectedSubject = localStorage.getItem('selectedSubject') || 'Mathematics'; 
 
   // ==========================================
-  //  LANGUAGE TOGGLE LOGIC (DASHBOARD)
+  //  LANGUAGE TOGGLE LOGIC
   // ==========================================
-  // ==========================================
-//  LANGUAGE TOGGLE LOGIC (DASHBOARD)
-// ==========================================
-const dashTranslations = {
-  en: {
-    "header-subjects": "Subjects",
-    "sub-math": "📐 Mathematics",
-    "sub-phys": "⚛️ Physics",
-    "sub-cs": "💻 Computer Science",
-    "txt-chat": "Chat",
-    "btn-logout": "Log Out",
-    "btn-logout-top": "Log Out",
-    "input-placeholder": "Ask your question...",
-    "send-btn": "Send",
-    "txt-lang": "ქართული",
-    "btn-change-pic": "🖼️ Change Picture",
-    "btn-remove-pic": "❌ Remove Picture",
-    "profile-desc": "Change your avatar or remove it to reset to default.",
-    
-    // Chat Specifics
-    "chat-you": "You",
-    "welcome-part-1": "Welcome",
-    "welcome-part-2": "You're in the",
-    "welcome-part-3": "tutoring room — please select a subject and ask your question.",
-    
-    // NEW: Dedicated Subject Switch Message
-    "subject-switched": "You are in the {sub} room. Ask your question."
-  },
-  ka: {
-    "header-subjects": "საგნები",
-    "sub-math": "📐 მათემატიკა",
-    "sub-phys": "⚛️ ფიზიკა",
-    "sub-cs": "💻 კომპიუტერული მეცნიერება",
-    "txt-chat": "ჩატი",
-    "btn-logout": "გასვლა",
-    "btn-logout-top": "გასვლა",
-    "input-placeholder": "დასვი შენი შეკითხვა...",
-    "send-btn": "გაგზავნა",
-    "txt-lang": "English",
-    "btn-change-pic": "🖼️ სურათის შეცვლა",
-    "btn-remove-pic": "❌ სურათის წაშლა",
-    "profile-desc": "შეცვალეთ ავატარი ან წაშალეთ რომ დაუბრუნდეთ საწყისს.",
-    
-    // Chat Specifics
-    "chat-you": "შენ",
-    "welcome-part-1": "მოგესალმებით",
-    "welcome-part-2": "თქვენ იმყოფებით",
-    "welcome-part-3": "ოთახში — აირჩიეთ საგანი და დასვით შეკითხვა.",
-    
-    // NEW: Dedicated Subject Switch Message
-    "subject-switched": "თქვენ ხართ {sub} ოთახში. დასვით შეკითხვა."
-  }
-};
+  const dashTranslations = {
+    en: {
+      "header-subjects": "Subjects",
+      "sub-math": "📐 Mathematics",
+      "sub-cs": "💻 Computer Science",
+      "txt-chat": "Chat",
+      "btn-logout-top": "Log Out",
+      "input-placeholder": "Ask your question...",
+      "send-btn": "Send",
+      "txt-lang": "ქართული",
+      "btn-change-pic": "🖼️ Change Picture",
+      "btn-remove-pic": "❌ Remove Picture",
+      "profile-desc": "Change your avatar or remove it to reset to default.",
+      "chat-you": "You",
+      // WELCOME MESSAGE PARTS (ENGLISH)
+      "welcome-1": "Welcome to the", 
+      "welcome-2": "tutoring room! I'm here to help you understand concepts, solve problems, and master your subjects. Ask me anything, and I'll provide detailed explanations tailored to your learning needs."
+    },
+    ka: {
+      "header-subjects": "საგნები",
+      "sub-math": "📐 მათემატიკა",
+      "sub-cs": "💻 კომპიუტერული მეცნიერება",
+      "txt-chat": "ჩატი",
+      "btn-logout-top": "გასვლა",
+      "input-placeholder": "დასვი შენი შეკითხვა...",
+      "send-btn": "გაგზავნა",
+      "txt-lang": "English",
+      "btn-change-pic": "🖼️ სურათის შეცვლა",
+      "btn-remove-pic": "❌ სურათის წაშლა",
+      "profile-desc": "შეცვალეთ ავატარი ან წაშალეთ რომ დაუბრუნდეთ საწყისს.",
+      "chat-you": "შენ",
+      // WELCOME MESSAGE PARTS (GEORGIAN)
+      "welcome-1": "კეთილი იყოს თქვენი მობრძანება",
+      "welcome-2": "ოთახში! მე აქ ვარ დაგეხმაროთ საკითხების გაგებაში, ამოცანების ამოხსნაში და საგნის ათვისებაში. მკითხეთ ნებისმიერი რამ."
+    }
+  };
 
-// Map Subject Keys 
-const subjectNames = {
-  "Mathematics": { en: "Mathematics", ka: "მათემატიკის" }, // "Matematikis" (Of Math)
-  "Physics": { en: "Physics", ka: "ფიზიკის" },             // "Fizikis" (Of Physics)
-  "Computer Science": { en: "Computer Science", ka: "კომპიუტერული მეცნიერების" }, 
-  "General": { en: "General", ka: "მთავარ" }
-};
-
+  const subjectNames = {
+    "Mathematics": { en: "Mathematics", ka: "მათემატიკის" }, 
+    "Computer Science": { en: "Computer Science", ka: "კომპიუტერული მეცნიერების" }, 
+    "General": { en: "General", ka: "მთავარ" }
+  };
 
   let currentLang = localStorage.getItem('thothLang') || 'en';
 
   function applyLanguage() {
-  const t = dashTranslations[currentLang];
-  
-  const setText = (id, text) => {
-    const el = document.getElementById(id);
-    if(el) el.innerText = text;
-  };
+    const t = dashTranslations[currentLang];
+    
+    const setText = (id, text) => {
+      const el = document.getElementById(id);
+      if(el) el.innerText = text;
+    };
 
-  setText("header-subjects", t["header-subjects"]);
-  setText("sub-math", t["sub-math"]);
-  setText("sub-phys", t["sub-phys"]);
-  setText("sub-cs", t["sub-cs"]);
-  setText("txt-chat", t["txt-chat"]);
-  setText("btn-logout", t["btn-logout"]);
-  setText("btn-logout-top", t["btn-logout-top"]);
-  setText("send", t["send-btn"]);
-  
-  // UPDATED LINE: Target the new top button
-  setText("topLangBtn", t["txt-lang"]);
-  
-  // Profile
-  setText("changePicBtn", t["btn-change-pic"]);
-  setText("removePicBtn", t["btn-remove-pic"]);
-  const profDesc = document.querySelector('.profile-desc');
-  if(profDesc) profDesc.innerText = t["profile-desc"];
+    setText("header-subjects", t["header-subjects"]);
+    setText("sub-math", t["sub-math"]);
+    setText("sub-cs", t["sub-cs"]);
+    setText("txt-chat", t["txt-chat"]);
+    setText("btn-logout-top", t["btn-logout-top"]);
+    setText("send", t["send-btn"]);
+    setText("topLangBtn", t["txt-lang"]);
+    
+    setText("changePicBtn", t["btn-change-pic"]);
+    setText("removePicBtn", t["btn-remove-pic"]);
+    const profDesc = document.querySelector('.profile-desc');
+    if(profDesc) profDesc.innerText = t["profile-desc"];
 
-  // Input Placeholder
-  const inputEl = document.getElementById("input");
-  if(inputEl) inputEl.placeholder = t["input-placeholder"];
-}
+    const inputEl = document.getElementById("input");
+    if(inputEl) inputEl.placeholder = t["input-placeholder"];
+  }
 
   function toggleLanguage() {
     currentLang = currentLang === 'en' ? 'ka' : 'en';
     localStorage.setItem('thothLang', currentLang);
-    
-    // IMPORTANT: We reload the page so the Welcome Message regenerates in the correct language
     location.reload(); 
   }
 
   // Apply translations immediately
   applyLanguage();
 
-  if(!userEmail) {
-    console.warn('No userEmail in localStorage.');
-  }
+  // ==========================================
+  //  SUBJECT CLICK LOGIC (Clear + Welcome Msg)
+  // ==========================================
+  subjects.forEach(li=>{
+    if(li.dataset.subject===selectedSubject) li.classList.add('active');
+    
+    li.addEventListener('click', () => {
+      // 1. Handle Active State
+      subjects.forEach(x => x.classList.remove('active'));
+      li.classList.add('active');
+      selectedSubject = li.dataset.subject;
+      localStorage.setItem('selectedSubject', selectedSubject);
+      
+      updateWelcomeHeader();
 
-  // Setup Subjects Click Logic
-subjects.forEach(li=>{
-  // Set active class on load
-  if(li.dataset.subject===selectedSubject) li.classList.add('active');
-  
-  li.addEventListener('click',()=>{
-    // 1. Visual Update
-    subjects.forEach(x=>x.classList.remove('active'));
-    li.classList.add('active');
-    
-    // 2. Update Data
-    selectedSubject = li.dataset.subject;
-    localStorage.setItem('selectedSubject', selectedSubject);
-    
-    // 3. Generate Clean Message
-    const t = dashTranslations[currentLang];
-    const subName = subjectNames[selectedSubject][currentLang];
-    
-    // Grab the template and replace "{sub}" with the actual subject name
-    const message = t["subject-switched"].replace("{sub}", `<b>${subName}</b>`);
-    
-    addMessage('system', `📚 ${message}`);
+      // 2. CLEAR CHAT
+      chat.innerHTML = '';
+
+      // 3. SHOW WELCOME MESSAGE
+      triggerSubjectWelcome(selectedSubject);
+    });
   });
-});
+
+  /* ===== WELCOME HEADER UPDATE ===== */
+  function updateWelcomeHeader() {
+    const subName = subjectNames[selectedSubject] ? subjectNames[selectedSubject][currentLang] : selectedSubject;
+    const headerDiv = document.getElementById('welcome-text');
+
+    if (currentLang === 'en') {
+       headerDiv.innerHTML = `<h2>Hello ${nickname}!</h2><span>You are in the <b>${subName}</b> room.</span>`;
+    } else {
+       headerDiv.innerHTML = `<h2>გამარჯობა ${nickname}!</h2><span>თქვენ ხართ <b>${subName}</b> ოთახში.</span>`;
+    }
+  }
+  updateWelcomeHeader();
 
   /* ===== CHAT FUNCTIONS ===== */
-  function addMessage(kind,text,isImage=false){
+  function addMessage(kind, text, isImage=false){
     const d=document.createElement('div');
     d.className='msg '+(kind==='you'?'you':'system');
     
-    // Translate "You" or keep "ThothMind"
     const t = dashTranslations[currentLang];
     const label = kind === 'you' ? t["chat-you"] : 'ThothMind';
 
@@ -392,15 +388,31 @@ subjects.forEach(li=>{
     chat.scrollTop=chat.scrollHeight;
   }
 
-  /* Send the message */
+  // --- FUNCTION: Add the Welcome Message like the Screenshot ---
+  function triggerSubjectWelcome(subject) {
+    const t = dashTranslations[currentLang];
+    const subName = subjectNames[subject] ? subjectNames[subject][currentLang] : subject;
+    
+    // Construct the message
+    // "Welcome to the [Math] tutoring room! I'm here to help..."
+    const welcomeMsg = `${t["welcome-1"]} <b>${subName}</b> ${t["welcome-2"]}`;
+    addMessage('system', welcomeMsg);
+  }
+
+  // Trigger once on page load
+  triggerSubjectWelcome(selectedSubject);
+
   async function sendQuestion(){
     const q = input.value.trim();
     if(!q) return; 
 
     addMessage('you', q);
     input.value='';
-    // Note: "Sending..." stays in English or you can add it to dictionary if you want
-    addMessage('system','...'); 
+    const loading = document.createElement('div');
+    loading.className='msg system';
+    loading.innerHTML='...';
+    chat.appendChild(loading);
+    chat.scrollTop=chat.scrollHeight;
 
     const payload = {
       question: q, 
@@ -414,18 +426,8 @@ subjects.forEach(li=>{
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify(payload)
       });
-
-      const ct = res.headers.get('content-type') || '';
-      let json = null;
-      if(ct.includes('application/json')) {
-        json = await res.json();
-      } else {
-        const text = await res.text();
-        throw new Error(`Server error`);
-      }
-
-      const last = chat.querySelectorAll('.msg.system');
-      if(last.length) last[last.length-1].remove(); // remove "..."
+      const json = await res.json();
+      loading.remove();
 
       if(res.ok && json && json.ok) {
         addMessage('system', json.message);
@@ -433,26 +435,15 @@ subjects.forEach(li=>{
         addMessage('system','⚠️ Failed: ' + (json.error || 'unknown'));
       }
     }catch(err){
-      const last = chat.querySelectorAll('.msg.system');
-      if(last.length) last[last.length-1].remove();
+      loading.remove();
       addMessage('system','Network error');
     } 
   }
 
-  /* ===== UI EVENTS ===== */
   sendBtn.addEventListener('click', sendQuestion);
   input.addEventListener('keydown', e=>{ if(e.key==='Enter') sendQuestion(); });
 
-  // ==========================================
-  //  GENERATE WELCOME MESSAGE
-  // ==========================================
-  const t = dashTranslations[currentLang];
-  // Get translated subject name
-  const subName = subjectNames[selectedSubject] ? subjectNames[selectedSubject][currentLang] : selectedSubject;
-
-  addMessage('system',`${t["welcome-part-1"]} ${nickname}! ${t["welcome-part-2"]} <b>${subName}</b> ${t["welcome-part-3"]}`);
-
-  /* ===== PROFILE LOGIC ===== */
+  /* ===== PROFILE LOGIC (UNCHANGED) ===== */
   function convertFileToBase64(file) {
       return new Promise((resolve, reject) => {
           if (file.size > 5 * 1024 * 1024) return reject(new Error('File too large'));
@@ -474,8 +465,7 @@ subjects.forEach(li=>{
 
   const savedAvatar = localStorage.getItem('userAvatar');
   if (avatarBtn) {
-      if (savedAvatar) avatarBtn.src = savedAvatar;
-      else avatarBtn.src = 'default.jpg';
+      avatarBtn.src = savedAvatar ? savedAvatar : 'default.jpg';
       avatarBtn.addEventListener('click', () => dropdown.classList.toggle('active'));
   }
 
@@ -521,19 +511,6 @@ subjects.forEach(li=>{
       }
   });
 
-  /* ===== CHECK REPLIES ===== */
-  setInterval(async () => {
-      if (!userEmail) return;
-      try {
-          const res = await fetch(`/api/check-for-reply?email=${userEmail}`);
-          if (res.ok) {
-              const data = await res.json();
-              if (data.message) addMessage('system', data.message);
-          }
-      } catch (err) {}
-  }, 10000);
-
-  /* ===== LOGOUT ===== */
   function logoutUser(){
     fetch('/api/deleteChats',{
       method:'POST',
@@ -544,11 +521,6 @@ subjects.forEach(li=>{
       window.location.href='home.html';
     });
   }
-
-  window.addEventListener('beforeunload',()=>{
-    navigator.sendBeacon && navigator.sendBeacon('/api/deleteChats', JSON.stringify({all:true}));
-  });
-
 </script>
 </body>
 </html>
