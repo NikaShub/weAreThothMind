@@ -4,241 +4,258 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>ThothMind — Tutoring Dashboard</title>
-<link rel="icon" type="image/png" href="thothmind-icon.png">
+<link rel="icon" type="image/png" href="image_10.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ===== RESET ===== */
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-body.chat-body { height: 100vh; display: flex; overflow: hidden; background: #1f2937; color: #f9fafb; }
+/* ===== RESET & CORE ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+body.chat-body { 
+  height: 100vh; display: flex; overflow: hidden; 
+  background: #ffffff; color: #1f2937; 
+}
 
 /* ===== SIDEBAR ===== */
 .sidebar {
-  position: fixed; left: 0; top: 0; width: 220px; height: 100%;
-  background: linear-gradient(180deg,#111827,#1f2937);
-  color: #f9fafb; display: flex; flex-direction: column;
-  padding: 40px 20px; box-shadow: 5px 0 20px rgba(0,0,0,0.5);
-  border-right: 1px solid #374151; transition: all 0.3s;
+  position: fixed; left: 0; top: 0; width: 260px; height: 100%;
+  background: #ffffff; border-right: 1px solid #e5e7eb;
+  display: flex; flex-direction: column; padding: 30px 20px; z-index: 50;
 }
-.sidebar:hover { transform: scale(1.02); }
+
 .sidebar .logo {
-  display: flex; align-items: center; gap: 10px;
-  font-size: 22px; font-weight: 700; margin-bottom: 50px; cursor: pointer;
+  display: flex; align-items: center; gap: 15px;
+  font-size: 22px; font-weight: 700; color: #111827;
+  margin-bottom: 40px; cursor: pointer; padding-left: 5px;
 }
-.sidebar-logo { width: 36px; height: 36px; border-radius: 12px; filter: drop-shadow(0 0 5px #22c55e); }
-.subjects-section h3 {
-  font-size: 16px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.2);
-  padding-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+/* UPDATED: LOGO IS EVEN BIGGER NOW (60px) */
+.sidebar-logo-img { width: 60px; height: 60px; object-fit: contain; }
+
+/* HEADERS */
+.sidebar-section h3 {
+  font-size: 12px; font-weight: 600; color: #9ca3af;
+  margin-bottom: 16px; padding-left: 12px;
+  text-transform: uppercase; letter-spacing: 0.05em;
 }
 
-/* LIST STYLE */
-.subjects-list li {
-  display: flex;
-  align-items: center;  
-  gap: 8px;             
-  padding: 12px 15px;
-  margin-bottom: 8px;
-  border-radius: 12px;
-  cursor: pointer;
-  background: rgba(255,255,255,0.05);
-  transition: all 0.3s;
+/* LIST STYLES */
+.sidebar-list { list-style: none; padding: 0; }
+.sidebar-list li {
+  display: flex; align-items: center; gap: 12px;             
+  padding: 10px 12px; margin-bottom: 4px; border-radius: 8px;
+  cursor: pointer; color: #4b5563; font-weight: 500; font-size: 15px;
+  transition: all 0.2s ease;
 }
-.subjects-list li:hover { background: #22c55e20; transform: translateX(6px); box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+.sidebar-list li:hover { background: #f3f4f6; color: #111827; }
 
-/* ACTIVE COLOR (Dark Text on Green) */
-.subjects-list li.active {
-  background: #22c55e; 
-  color: #111827; 
-  font-weight: 600; 
-  box-shadow: 0 6px 20px #22c55e80;
+/* ACTIVE STATE (Blue) */
+.sidebar-list li.active {
+  background: #2563eb; color: white; font-weight: 600; 
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
-.menu ul { list-style: none; padding: 0; margin-top: 30px; }
-.menu li {
-  padding: 12px 15px; border-radius: 12px; margin-bottom: 10px;
-  cursor: pointer; transition: all 0.3s; background: rgba(255,255,255,0.05);
-  display: flex; align-items: center;
+/* Style for SVG icons in the sidebar list */
+.sidebar-list li svg {
+    flex-shrink: 0; color: #9ca3af; transition: color 0.2s;
 }
-.menu li:hover { background: #22c55e20; transform: translateX(5px); box-shadow: 0 4px 18px #22c55e80; }
-.menu li.active {
-  background: #22c55e; 
-  color: #111827; 
-  font-weight: 600; 
-  box-shadow: 0 6px 20px #22c55e80;
+.sidebar-list li:hover svg { color: #111827; }
+.sidebar-list li.active svg { color: white; }
+
+
+/* HISTORY SECTION STYLES (Placeholder) */
+.history-placeholder {
+  font-size: 13px; color: #9ca3af; padding-left: 12px; font-style: italic;
 }
 
-/* ===== CHAT CONTAINER ===== */
+/* ===== MAIN CONTENT AREA ===== */
 main.chat-container {
-  flex: 1; margin-left: 220px; display: flex; flex-direction: column;
-  height: 100vh; background: linear-gradient(160deg,#111827,#1f2937);
-  position: relative; padding-top: 0; 
+  flex: 1; margin-left: 260px; display: flex; flex-direction: column;
+  height: 100vh; background: #ffffff; position: relative;
 }
 
-/* ===== WELCOME HEADER ===== */
+/* ===== TOP NAV ===== */
 .welcome-header {
-  padding: 25px 30px;
-  background: rgba(17, 24, 39, 0.6); 
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid #374151;
-  margin-top: 0; 
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 80px;
+  padding: 15px 30px; background: rgba(255, 255, 255, 0.9);
+  display: flex; align-items: center; justify-content: flex-end;
+  height: 60px; z-index: 10;
 }
-.welcome-text-container h2 {
-  font-size: 18px; font-weight: 600; color: #22c55e; margin: 0;
-}
-.welcome-text-container span {
-  color: #9ca3af; font-size: 14px; margin-left: 10px; font-weight: 400;
-}
-
-/* ===== PROFILE & BUTTONS ===== */
-.profile-menu { 
-  position: absolute; top: 15px; right: 20px; z-index: 10; 
-  display: flex; align-items: center; gap: 10px; 
-}
-.profile-avatar-wrapper { position: relative; width: 50px; height: 50px; }
-.profile-avatar { width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 2px solid #22c55e; box-shadow: 0 4px 12px #22c55e60; transition: transform 0.3s, box-shadow 0.3s; }
-.profile-avatar:hover { transform: scale(1.1); }
-.status-indicator {
-  position: absolute; bottom: 2px; right: 2px; width: 14px; height: 14px;
-  background: #22c55e; border: 2px solid #1f2937; border-radius: 50%;
-  box-shadow: 0 0 8px #22c55e; animation: pulse 2s infinite;
-}
-@keyframes pulse { 0%,100%{box-shadow:0 0 8px #22c55e;} 50%{box-shadow:0 0 16px #22c55e,0 0 24px #22c55e80;} }
-
-.dropdown {
-  display: none; position: absolute; top: 60px; right: 0; width: 260px;
-  background: #111827; border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,0.7);
-  padding: 20px; animation: fadeIn 0.3s ease;
-}
-.dropdown.active { display: block; }
-.dropdown h3 { font-size: 17px; margin-bottom: 5px; color: #22c55e; }
-.dropdown p { font-size: 13px; margin-bottom: 12px; color: #d1d5db; }
-
-.profile-buttons { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 10px; }
-.profile-buttons .btn {
-  display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px;
-  padding: 8px 12px; border-radius: 12px; border: none; cursor: pointer; transition: all 0.3s;
-  width: 100%; justify-content: center;
-}
-.profile-buttons .btn.primary { background: linear-gradient(90deg,#16a34a,#22c55e); color: #fff; }
-.profile-buttons .btn.danger { background: linear-gradient(90deg,#dc2626,#f87171); color: #fff; }
-.profile-buttons .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
-.profile-desc { font-size: 12px; color: #d1d5db; text-align: center; margin-top: 4px; }
-
-.logout-btn {
-  background: linear-gradient(90deg,#FFD700,#FFC107); color: #111827;
-  font-weight: 600; border-radius: 12px; padding: 8px 14px;
-  border: none; cursor: pointer; box-shadow: 0 4px 12px #FFD70060; transition: 0.3s;
-}
-.logout-btn:hover { transform: scale(1.05); }
-
-.lang-btn-top {
-  background: transparent; border: 2px solid #22c55e; color: #22c55e;
-  font-weight: 600; border-radius: 12px; padding: 8px 14px; cursor: pointer; transition: 0.3s;
-}
-.lang-btn-top:hover { background: rgba(34, 197, 94, 0.1); transform: scale(1.05); }
 
 /* ===== CHAT WINDOW ===== */
 .chat-window {
-  flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column;
-  gap: 16px; scrollbar-width: thin; scrollbar-color: #22c55e40 transparent;
+  flex: 1; padding: 20px 40px; overflow-y: auto; 
+  display: flex; flex-direction: column; gap: 20px; position: relative;
 }
-.chat-window::-webkit-scrollbar { width: 8px; }
-.chat-window::-webkit-scrollbar-thumb { background: #22c55e50; border-radius: 8px; }
+.chat-window::-webkit-scrollbar { width: 6px; }
+.chat-window::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+
+/* ===== WELCOME SCREEN ===== */
+.welcome-screen-container {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; height: 100%; width: 100%;
+  position: absolute; top: 0; left: 0; padding: 40px; background: #ffffff;
+}
+.welcome-screen-container h1 {
+  font-size: 32px; font-weight: 700; color: #111827; margin-bottom: 16px; letter-spacing: -0.02em;
+}
+.welcome-screen-container h2 {
+  font-size: 18px; font-weight: 400; color: #4b5563; margin-bottom: 24px;
+}
+.welcome-screen-container h2 b { color: #2563eb; font-weight: 600; }
+.welcome-screen-container p {
+  color: #6b7280; font-size: 16px; line-height: 1.6; max-width: 650px; font-weight: 400;
+}
+.welcome-screen-container.hidden { display: none; }
+
+/* ===== MESSAGES ===== */
 .msg {
-  max-width: 70%; padding: 14px 20px; border-radius: 20px;
-  line-height: 1.5; position: relative; animation: popIn 0.3s ease;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.3); transition: all 0.3s;
+  max-width: 70%; padding: 12px 18px; border-radius: 12px;
+  font-size: 15px; line-height: 1.5; position: relative;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05); animation: fadeUp 0.3s ease;
 }
-.msg.you { background: linear-gradient(135deg,#22c55e,#16a34a); color: white; align-self: flex-end; border-bottom-right-radius: 6px; }
-.msg.system { background: linear-gradient(135deg,#facc15,#fcd34d); color: #78350f; align-self: flex-start; border-bottom-left-radius: 6px; }
-.msg img.chat-img {
-  max-width: 100%; border-radius: 12px; margin-top: 8px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.4); cursor: pointer; transition: 0.3s;
-}
-.msg:hover { transform: scale(1.02); box-shadow: 0 12px 28px rgba(0,0,0,0.4); }
-@keyframes popIn { from {opacity:0; transform:scale(0.95);} to {opacity:1; transform:scale(1);} }
+@keyframes fadeUp { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+
+.msg.you { background: #2563eb; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+.msg.system { background: #f3f4f6; color: #1f2937; align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg strong { display: block; font-size: 12px; margin-bottom: 4px; opacity: 0.8; }
+.msg img.chat-img { max-width: 100%; border-radius: 8px; margin-top: 8px; }
 
 /* ===== INPUT BAR ===== */
 .chat-bar {
-  display: flex; padding: 18px; gap: 12px;
-  background: rgba(17,24,39,0.95); backdrop-filter: blur(8px);
-  border-top: 1px solid #374151; align-items: center;
+  padding: 20px 40px 40px 40px; background: transparent;
+  display: flex; justify-content: center;
+}
+.input-wrapper {
+  display: flex; align-items: center; width: 100%; max-width: 800px;
+  background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 999px;
+  padding: 6px 8px 6px 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+.input-wrapper:focus-within {
+  background: #ffffff; border-color: #2563eb;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
 }
 .chat-bar input[type="text"] {
-  flex: 1; padding: 14px 20px; border-radius: 999px;
-  border: 2px solid #22c55e; outline: none; font-size: 16px;
-  background: #1f2937; color: #f9fafb;
+  flex: 1; background: transparent; border: none; outline: none;
+  color: #111827; font-size: 15px; padding: 8px 10px;
 }
-.chat-bar input[type="text"]:focus { border-color: #facc15; box-shadow: 0 0 12px #facc2080; }
-.chat-bar button {
-  padding: 14px 22px; border-radius: 999px; border: none;
-  background: linear-gradient(90deg,#22c55e,#16a34a);
-  color: white; font-weight: 600; cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+.chat-bar input[type="text"]::placeholder { color: #9ca3af; }
+
+/* ICONS */
+.icon-btn {
+  background: transparent; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  padding: 8px; border-radius: 50%; color: #9ca3af; transition: 0.2s;
 }
-.chat-bar button:hover { transform: translateY(-2px); box-shadow:0 6px 20px #22c55e80; }
+.icon-btn:hover { background: #e5e7eb; color: #4b5563; }
+.icon-btn.send-btn { color: #2563eb; }
+.icon-btn.send-btn:hover { background: #eff6ff; color: #1d4ed8; }
+
+/* ===== PROFILE & DROPDOWN ===== */
+.profile-menu { display: flex; align-items: center; gap: 15px; position: relative; }
+.profile-avatar { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; border: 1px solid #e5e7eb; }
+
+.lang-btn-top {
+  background: transparent; border: none; color: #6b7280; font-weight: 500; font-size: 14px; 
+  cursor: pointer; transition: color 0.2s;
+}
+.lang-btn-top:hover { color: #111827; }
+
+.dropdown {
+  display: none; position: absolute; top: 50px; right: 0; width: 240px;
+  background: white; border: 1px solid #e5e7eb; border-radius: 12px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  padding: 20px; animation: fadeIn 0.2s ease; z-index: 100;
+}
+.dropdown.active { display: block; }
+.dropdown h3 { font-size: 16px; margin-bottom: 2px; color: #111827; }
+.dropdown p { font-size: 13px; margin-bottom: 15px; color: #6b7280; }
+
+.profile-buttons .btn {
+  display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 13px;
+  padding: 8px 12px; border-radius: 6px; border: none; cursor: pointer; 
+  width: 100%; justify-content: center; margin-bottom: 8px;
+}
+.profile-buttons .btn.primary { background: #2563eb; color: white; }
+.profile-buttons .btn.danger { background: #fee2e2; color: #ef4444; }
+.profile-desc { font-size: 12px; color: #9ca3af; text-align: center; margin-top: 8px; }
+.logout-text-btn { background:transparent; border:none; width:100%; text-align:center; color:#ef4444; margin-top:10px; cursor:pointer; font-size:13px; font-weight:500;}
+
 </style>
 </head>
 <body class="chat-body">
 
 <aside class="sidebar">
-  <a href="home.html" class="logo" style="text-decoration:none; color:inherit;">
-    <img src="thothmind-icon.png" alt="logo" class="sidebar-logo">
+  <div class="logo">
+    <img src="image_10.png" alt="ThothMind Logo" class="sidebar-logo-img">
     <span>ThothMind</span>
-  </a>
-  <div class="subjects-section">
-    <h3 id="header-subjects">Subjects</h3>
-    <ul class="subjects-list">
-      <li data-subject="Computer Science"><span id="sub-cs">💻 Computer Science</span></li>
-    </ul>
   </div>
-  <nav class="menu">
-    <ul>
-      <li class="active">
-        <img src="chat.jpg" alt="Chat" style="width:22px;height:22px;vertical-align:middle;margin-right:8px;border-radius:4px;"> 
-        <span id="txt-chat">Chat</span>
+  
+  <div class="sidebar-section">
+    <h3 id="header-subjects">CS Rooms</h3>
+    <ul class="sidebar-list">
+      <li data-subject="Computer Science">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+        <span id="sub-cs">Computer Science</span>
+      </li>
+      <li data-subject="Mathematics">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        <span id="sub-math">Mathematics</span>
       </li>
     </ul>
-  </nav>
+  </div>
+
+  <div class="sidebar-section" style="margin-top: 30px;">
+    <h3 id="header-history">History of Chats</h3>
+    <ul class="sidebar-list">
+       <li class="history-placeholder" id="txt-no-history">No history yet...</li>
+    </ul>
+  </div>
 </aside>
 
 <main class="chat-container">
   
-  <div class="profile-menu">
-    <button class="lang-btn-top" onclick="toggleLanguage()" id="topLangBtn">English</button>
-    <button class="logout-btn" onclick="logoutUser()" id="btn-logout-top">Log Out</button>
-    
-    <div class="profile-avatar-wrapper">
-      <img id="avatarButton" src="default.jpg" alt="Profile" class="profile-avatar">
-      <div class="status-indicator"></div>
-    </div>
-
-    <div id="dropdownMenu" class="dropdown">
-      <h3 id="profileNickname">Nickname</h3>
-      <p id="profileEmail">email@example.com</p>
-      <input type="file" id="uploadPic" accept="image/*" style="display:none;">
-      <div class="profile-buttons">
-        <button id="changePicBtn" class="btn primary">🖼️ Change Picture</button>
-        <button id="removePicBtn" class="btn danger">❌ Remove Picture</button>
-      </div>
-      <p class="profile-desc">Change your avatar or remove it to reset to default.</p>
-    </div>
-  </div> 
-
   <div class="welcome-header">
-      <div class="welcome-text-container" id="welcome-text">
-        <h2>Loading...</h2>
+    <div class="profile-menu">
+      <button class="lang-btn-top" onclick="toggleLanguage()" id="topLangBtn">EN</button>
+      
+      <div class="profile-avatar-wrapper">
+        <img id="avatarButton" src="default.jpg" alt="Profile" class="profile-avatar">
       </div>
+      
+      <div id="dropdownMenu" class="dropdown">
+        <h3 id="profileNickname">Nickname</h3>
+        <p id="profileEmail">email@example.com</p>
+        <input type="file" id="uploadPic" accept="image/*" style="display:none;">
+        <div class="profile-buttons">
+          <button id="changePicBtn" class="btn primary">Change Picture</button>
+          <button id="removePicBtn" class="btn danger">Remove Picture</button>
+        </div>
+        <p class="profile-desc" id="profileDesc">Update your avatar.</p>
+        <button class="logout-text-btn" onclick="logoutUser()" id="btnLogoutInside">Log Out</button>
+      </div>
+    </div> 
   </div>
 
-  <div id="chat" class="chat-window"></div>
+  <div id="chat" class="chat-window">
+    <div id="welcomeScreen" class="welcome-screen-container">
+       <h1>ThothMind Chatbot</h1>
+       <h2 id="welcomeSub">Welcome to the <b>Computer Science</b> room!</h2>
+       <p id="welcomeDesc">
+         You are in the Computer Science room. Ask me anything about Python, Java, C++, or Algorithms. I'm here to guide you through your journey!
+       </p>
+    </div>
+  </div>
 
   <form class="chat-bar" onsubmit="return false;">
-    <input id="input" type="text" placeholder="Ask your question..." autocomplete="off" />
-    <button id="send">Send</button>
+    <div class="input-wrapper">
+      <button type="button" id="uploadBtn" class="icon-btn" title="Upload file">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+      </button>
+
+      <input id="input" type="text" placeholder="Ask your question here..." autocomplete="off" />
+
+      <button id="send" class="icon-btn send-btn" title="Send">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
+    </div>
   </form>
 </main>
 <script>
@@ -246,129 +263,141 @@ main.chat-container {
   const chat = document.getElementById('chat');
   const input = document.getElementById('input');
   const sendBtn = document.getElementById('send');
+  const welcomeScreen = document.getElementById('welcomeScreen');
+  const welcomeSub = document.getElementById('welcomeSub');
+  const welcomeDesc = document.getElementById('welcomeDesc');
 
   let userEmail = localStorage.getItem('userEmail'); 
   let nickname = localStorage.getItem('nickname') || 'User';
-  const subjects = document.querySelectorAll('.subjects-list li');
-  let selectedSubject = localStorage.getItem('selectedSubject') || 'Mathematics'; 
+  const subjects = document.querySelectorAll('.sidebar-list li[data-subject]');
+  // Default to Computer Science if nothing saved
+  let selectedSubject = localStorage.getItem('selectedSubject') || 'Computer Science'; 
 
-  // ==========================================
-  //  LANGUAGE TOGGLE LOGIC
-  // ==========================================
-  const dashTranslations = {
-    en: {
-      "header-subjects": "Subjects",
-      "sub-math": "📐 Mathematics",
-      "sub-cs": "💻 Computer Science",
-      "txt-chat": "Chat",
-      "btn-logout-top": "Log Out",
-      "input-placeholder": "Ask your question...",
-      "send-btn": "Send",
-      "txt-lang": "ქართული",
-      "btn-change-pic": "🖼️ Change Picture",
-      "btn-remove-pic": "❌ Remove Picture",
-      "profile-desc": "Change your avatar or remove it to reset to default.",
-      "chat-you": "You",
-      // WELCOME MESSAGE PARTS (ENGLISH)
-      "welcome-1": "Welcome to the", 
-      "welcome-2": "tutoring room! I'm here to help you understand concepts, solve problems, and master your subjects. Ask me anything, and I'll provide detailed explanations tailored to your learning needs."
+  /* DATA: Subject Descriptions */
+  const subjectData = {
+    "Computer Science": {
+      en: { sub: "Welcome to the <b>Computer Science</b> room!", desc: "You are in the Computer Science room. Ask me anything about Python, Java, C++, or Algorithms. I'm here to guide you through your journey!" },
+      ka: { sub: "კეთილი იყოს თქვენი მობრძანება <b>კომპიუტერული მეცნიერების</b> ოთახში!", desc: "თქვენ იმყოფებით კომპიუტერული მეცნიერების ოთახში. მკითხეთ ნებისმიერი რამ ალგორითმებზე, Python-ზე ან Java-ზე." }
     },
-    ka: {
-      "header-subjects": "საგნები",
-      "sub-math": "📐 მათემატიკა",
-      "sub-cs": "💻 კომპიუტერული მეცნიერება",
-      "txt-chat": "ჩატი",
-      "btn-logout-top": "გასვლა",
-      "input-placeholder": "დასვი შენი შეკითხვა...",
-      "send-btn": "გაგზავნა",
-      "txt-lang": "English",
-      "btn-change-pic": "🖼️ სურათის შეცვლა",
-      "btn-remove-pic": "❌ სურათის წაშლა",
-      "profile-desc": "შეცვალეთ ავატარი ან წაშალეთ რომ დაუბრუნდეთ საწყისს.",
-      "chat-you": "შენ",
-      // WELCOME MESSAGE PARTS (GEORGIAN)
-      "welcome-1": "კეთილი იყოს თქვენი მობრძანება",
-      "welcome-2": "ოთახში! მე აქ ვარ დაგეხმაროთ საკითხების გაგებაში, ამოცანების ამოხსნაში და საგნის ათვისებაში. მკითხეთ ნებისმიერი რამ."
+    "Mathematics": {
+      en: { sub: "Welcome to the <b>Mathematics</b> room!", desc: "You are in the Mathematics room. Ask me anything about Algebra, Calculus, Geometry, Statistics or Linear Algebra." },
+      ka: { sub: "კეთილი იყოს თქვენი მობრძანება <b>მათემატიკის</b> ოთახში!", desc: "თქვენ იმყოფებით მათემატიკის ოთახში. მკითხეთ ალგებრის, კალკულუსის ან გეომეტრიის შესახებ." }
     }
   };
 
-  const subjectNames = {
-    "Mathematics": { en: "Mathematics", ka: "მათემატიკის" }, 
-    "Computer Science": { en: "Computer Science", ka: "კომპიუტერული მეცნიერების" }, 
-    "General": { en: "General", ka: "მთავარ" }
+  /* TRANSLATIONS (Updated to remove emojis, as they are now SVGs) */
+  const dashTranslations = {
+    en: { 
+      "input-placeholder": "Ask your question here...", 
+      "chat-you": "You",
+      "header-subjects": "CS Rooms",
+      "header-history": "History of Chats",
+      "txt-no-history": "No history yet...",
+      "sub-cs": "Computer Science", // Emoji removed
+      "sub-math": "Mathematics", // Emoji removed
+      "btn-change": "Change Picture",
+      "btn-remove": "Remove Picture",
+      "btn-logout": "Log Out",
+      "prof-desc": "Update your avatar."
+    },
+    ka: { 
+      "input-placeholder": "დასვი შენი შეკითხვა...", 
+      "chat-you": "შენ",
+      "header-subjects": "საგნები",
+      "header-history": "ჩატების ისტორია",
+      "txt-no-history": "ისტორია ცარიელია...",
+      "sub-cs": "კომპიუტერული მეცნიერება", // Emoji removed
+      "sub-math": "მათემატიკა", // Emoji removed
+      "btn-change": "სურათის შეცვლა",
+      "btn-remove": "სურათის წაშლა",
+      "btn-logout": "გასვლა",
+      "prof-desc": "განაახლეთ თქვენი ავატარი."
+    }
   };
 
   let currentLang = localStorage.getItem('thothLang') || 'en';
 
+  /* APPLY LANGUAGE TO ALL ELEMENTS */
   function applyLanguage() {
     const t = dashTranslations[currentLang];
+    const topBtn = document.getElementById("topLangBtn");
     
-    const setText = (id, text) => {
-      const el = document.getElementById(id);
-      if(el) el.innerText = text;
-    };
-
-    setText("header-subjects", t["header-subjects"]);
-    setText("sub-math", t["sub-math"]);
-    setText("sub-cs", t["sub-cs"]);
-    setText("txt-chat", t["txt-chat"]);
-    setText("btn-logout-top", t["btn-logout-top"]);
-    setText("send", t["send-btn"]);
-    setText("topLangBtn", t["txt-lang"]);
+    if(topBtn) topBtn.innerText = currentLang === 'en' ? 'EN' : 'KA';
     
-    setText("changePicBtn", t["btn-change-pic"]);
-    setText("removePicBtn", t["btn-remove-pic"]);
-    const profDesc = document.querySelector('.profile-desc');
-    if(profDesc) profDesc.innerText = t["profile-desc"];
-
     const inputEl = document.getElementById("input");
     if(inputEl) inputEl.placeholder = t["input-placeholder"];
+    
+    // Headers
+    const headerSub = document.getElementById("header-subjects");
+    if(headerSub) headerSub.innerText = t["header-subjects"];
+
+    const headerHist = document.getElementById("header-history");
+    if(headerHist) headerHist.innerText = t["header-history"];
+    
+    const txtHist = document.getElementById("txt-no-history");
+    if(txtHist) txtHist.innerText = t["txt-no-history"];
+
+    // Subjects (Now just sets text, icon is separate SVG)
+    const subCs = document.getElementById("sub-cs");
+    if(subCs) subCs.innerText = t["sub-cs"];
+
+    const subMath = document.getElementById("sub-math");
+    if(subMath) subMath.innerText = t["sub-math"];
+
+    // Dropdown
+    const btnChange = document.getElementById("changePicBtn");
+    if(btnChange) btnChange.innerText = t["btn-change"];
+
+    const btnRemove = document.getElementById("removePicBtn");
+    if(btnRemove) btnRemove.innerText = t["btn-remove"];
+
+    const btnLogout = document.getElementById("btnLogoutInside");
+    if(btnLogout) btnLogout.innerText = t["btn-logout"];
+
+    const profDesc = document.getElementById("profileDesc");
+    if(profDesc) profDesc.innerText = t["prof-desc"];
+
+    updateWelcomeText();
   }
 
   function toggleLanguage() {
     currentLang = currentLang === 'en' ? 'ka' : 'en';
     localStorage.setItem('thothLang', currentLang);
-    location.reload(); 
+    applyLanguage(); 
+  }
+  
+  // ==========================================
+  //  SUBJECT LOGIC
+  // ==========================================
+  function updateWelcomeText() {
+    let key = selectedSubject;
+    if (!subjectData[key]) key = "Computer Science";
+    const data = subjectData[key][currentLang];
+    welcomeSub.innerHTML = data.sub; 
+    welcomeDesc.innerText = data.desc;
   }
 
-  // Apply translations immediately
+  // Set active class on load based on localStorage variable
+  subjects.forEach(li => {
+      if(li.dataset.subject === selectedSubject) li.classList.add('active');
+  });
+  
   applyLanguage();
 
-  // ==========================================
-  //  SUBJECT CLICK LOGIC (Clear + Welcome Msg)
-  // ==========================================
   subjects.forEach(li=>{
-    if(li.dataset.subject===selectedSubject) li.classList.add('active');
-    
     li.addEventListener('click', () => {
-      // 1. Handle Active State
       subjects.forEach(x => x.classList.remove('active'));
       li.classList.add('active');
       selectedSubject = li.dataset.subject;
       localStorage.setItem('selectedSubject', selectedSubject);
       
-      updateWelcomeHeader();
+      const messages = document.querySelectorAll('.msg');
+      messages.forEach(msg => msg.remove());
 
-      // 2. CLEAR CHAT
-      chat.innerHTML = '';
-
-      // 3. SHOW WELCOME MESSAGE
-      triggerSubjectWelcome(selectedSubject);
+      updateWelcomeText();
+      welcomeScreen.classList.remove('hidden');
     });
   });
-
-  /* ===== WELCOME HEADER UPDATE ===== */
-  function updateWelcomeHeader() {
-    const subName = subjectNames[selectedSubject] ? subjectNames[selectedSubject][currentLang] : selectedSubject;
-    const headerDiv = document.getElementById('welcome-text');
-
-    if (currentLang === 'en') {
-       headerDiv.innerHTML = `<h2>Hello ${nickname}!</h2><span>You are in the <b>${subName}</b> room.</span>`;
-    } else {
-       headerDiv.innerHTML = `<h2>გამარჯობა ${nickname}!</h2><span>თქვენ ხართ <b>${subName}</b> ოთახში.</span>`;
-    }
-  }
-  updateWelcomeHeader();
 
   /* ===== CHAT FUNCTIONS ===== */
   function addMessage(kind, text, isImage=false){
@@ -379,45 +408,30 @@ main.chat-container {
     const label = kind === 'you' ? t["chat-you"] : 'ThothMind';
 
     if(isImage) {
-      d.innerHTML=`<strong>${label}:</strong><br><img src="${text}" class="chat-img" alt="attached image">`;
+      d.innerHTML=`<strong>${label}</strong><img src="${text}" class="chat-img" alt="attached image">`;
     } else {
-      d.innerHTML=`<strong>${label}:</strong> ${text}`;
+      d.innerHTML=`<strong>${label}</strong>${text}`;
     }
     chat.appendChild(d);
     chat.scrollTop=chat.scrollHeight;
   }
 
-  // --- FUNCTION: Add the Welcome Message like the Screenshot ---
-  function triggerSubjectWelcome(subject) {
-    const t = dashTranslations[currentLang];
-    const subName = subjectNames[subject] ? subjectNames[subject][currentLang] : subject;
-    
-    // Construct the message
-    // "Welcome to the [Math] tutoring room! I'm here to help..."
-    const welcomeMsg = `${t["welcome-1"]} <b>${subName}</b> ${t["welcome-2"]}`;
-    addMessage('system', welcomeMsg);
-  }
-
-  // Trigger once on page load
-  triggerSubjectWelcome(selectedSubject);
-
   async function sendQuestion(){
     const q = input.value.trim();
     if(!q) return; 
 
+    welcomeScreen.classList.add('hidden'); 
+
     addMessage('you', q);
     input.value='';
+    
     const loading = document.createElement('div');
     loading.className='msg system';
-    loading.innerHTML='...';
+    loading.innerHTML='<strong>ThothMind</strong>...';
     chat.appendChild(loading);
     chat.scrollTop=chat.scrollHeight;
 
-    const payload = {
-      question: q, 
-      email: userEmail || null,
-      subject: selectedSubject || null
-    };
+    const payload = { question: q, email: userEmail, subject: selectedSubject };
 
     try{
       const res = await fetch('/api/question',{
@@ -431,7 +445,7 @@ main.chat-container {
       if(res.ok && json && json.ok) {
         addMessage('system', json.message);
       } else {
-        addMessage('system','⚠️ Failed: ' + (json.error || 'unknown'));
+        addMessage('system','Error: ' + (json.error || 'unknown'));
       }
     }catch(err){
       loading.remove();
@@ -442,83 +456,54 @@ main.chat-container {
   sendBtn.addEventListener('click', sendQuestion);
   input.addEventListener('keydown', e=>{ if(e.key==='Enter') sendQuestion(); });
 
-  /* ===== PROFILE LOGIC (UNCHANGED) ===== */
+  /* ===== PROFILE LOGIC ===== */
+  const avatarBtn = document.getElementById('avatarButton');
+  const dropdown = document.getElementById('dropdownMenu');
+  
+  const savedAvatar = localStorage.getItem('userAvatar');
+  if (avatarBtn) avatarBtn.src = savedAvatar ? savedAvatar : 'default.jpg';
+  document.getElementById('profileNickname').textContent = nickname;
+
+  if(avatarBtn) {
+      avatarBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dropdown.classList.toggle('active');
+      });
+  }
+  window.addEventListener('click', () => dropdown.classList.remove('active'));
+  document.getElementById('dropdownMenu').addEventListener('click', e => e.stopPropagation());
+
+  /* AVATAR UPLOAD LOGIC */
   function convertFileToBase64(file) {
       return new Promise((resolve, reject) => {
-          if (file.size > 5 * 1024 * 1024) return reject(new Error('File too large'));
           const reader = new FileReader();
           reader.readAsDataURL(file);
           reader.onload = () => resolve(reader.result);
           reader.onerror = error => reject(error);
       });
   }
-
-  const avatarBtn = document.getElementById('avatarButton');
-  const dropdown = document.getElementById('dropdownMenu');
   const uploadInput = document.getElementById('uploadPic');
   const changeBtn = document.getElementById('changePicBtn');
   const removeBtn = document.getElementById('removePicBtn');
 
-  document.getElementById('profileNickname').textContent = nickname;
-  document.getElementById('profileEmail').textContent = userEmail || '';
-
-  const savedAvatar = localStorage.getItem('userAvatar');
-  if (avatarBtn) {
-      avatarBtn.src = savedAvatar ? savedAvatar : 'default.jpg';
-      avatarBtn.addEventListener('click', () => dropdown.classList.toggle('active'));
-  }
-
   changeBtn.addEventListener('click', () => uploadInput.click());
-
   uploadInput.addEventListener('change', async (event) => {
       const file = event.target.files[0];
-      if (!file || !userEmail) return;
+      if (!file) return;
       try {
           const avatarData = await convertFileToBase64(file);
-          const response = await fetch('/api/avatar', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: userEmail, avatarData: avatarData })
-          });
-          if (response.ok) {
-              if (avatarBtn) avatarBtn.src = avatarData;
-              localStorage.setItem('userAvatar', avatarData);
-              dropdown.classList.remove('active');
-          }
+          if (avatarBtn) avatarBtn.src = avatarData;
+          localStorage.setItem('userAvatar', avatarData);
       } catch (err) { alert('Error uploading'); }
   });
-
   removeBtn.addEventListener('click', async () => {
-      if (!userEmail) return;
-      try {
-          const response = await fetch('/api/avatar', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: userEmail, avatarData: null })
-          });
-          if (response.ok) {
-              if (avatarBtn) avatarBtn.src = 'default.jpg';
-              localStorage.removeItem('userAvatar');
-              dropdown.classList.remove('active'); 
-          }
-      } catch (err) { alert('Error removing'); }
-  });
-
-  window.addEventListener('click', e => {
-      if (dropdown && !dropdown.contains(e.target) && e.target !== avatarBtn) {
-          dropdown.classList.remove('active');
-      }
+      if (avatarBtn) avatarBtn.src = 'default.jpg';
+      localStorage.removeItem('userAvatar');
   });
 
   function logoutUser(){
-    fetch('/api/deleteChats',{
-      method:'POST',
-      body:JSON.stringify({all:true}),
-      headers:{'Content-Type':'application/json'}
-    }).finally(()=>{
-      localStorage.clear();
-      window.location.href='home.html';
-    });
+    fetch('/api/deleteChats',{ method:'POST', body:JSON.stringify({all:true}) })
+    .finally(()=>{ localStorage.clear(); window.location.href='home.html'; });
   }
 </script>
 </body>
