@@ -1,13 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="thothmind-icon.png?v=1">
+  <link rel="icon" type="image/png" href="image_10.png">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ThothMind — Learn Smarter</title>
   <style>
+    /* --- GLOBAL FONTS & COLORS --- */
+    :root {
+      --brand-blue: #0066FF; 
+      --brand-dark: #1a1a1a; 
+      --brand-hover: #0052cc;
+      --arrow-color: #cbd5e1; 
+    }
+
     body {
-      font-family: 'Segoe UI', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       margin: 0;
       background: #fafafa;
       color: #222;
@@ -19,9 +27,9 @@
       position: fixed;
       top: 0; left: 0;
       width: 100%;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.98); 
       backdrop-filter: blur(12px);
-      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05); 
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -30,52 +38,83 @@
       transition: background 0.3s ease, box-shadow 0.3s ease;
       box-sizing: border-box; 
     }
-    nav:hover { background: rgba(255,255,255,1); box-shadow: 0 4px 18px rgba(0,0,0,0.15); }
+    nav:hover { background: rgba(255,255,255,1); box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
 
     .nav-logo {
-      font-size: 1.9rem;
-      font-weight: 900;
+      font-size: 1.5rem; 
+      font-weight: 600;  
       cursor: pointer;
-      color: #387C2B; 
+      color: var(--brand-dark); 
       background: none;
       -webkit-text-fill-color: initial;
       transition: transform 0.2s ease;
-      /* NEW: Align icon and text */
       display: flex;
       align-items: center;
+      letter-spacing: -0.5px;
     }
     
-    /* NEW: Style for the navbar logo icon */
+    /* Style for the new navbar logo icon */
     .nav-logo-icon {
-      height: 40px; /* Adjust height to fit navbar */
+      height: 40px; 
       width: auto;
       margin-right: 12px; /* Space between icon and text */
     }
 
-    .nav-logo:hover { transform: scale(1.08); }
+    .nav-logo:hover { transform: scale(1.02); }
+    
     .nav-buttons {
       display: flex;
-      gap: 16px;
+      align-items: center; 
+      gap: 20px; 
     }
     
     .nav-btn {
-      width: 120px;
-      height: 44px;
-      border-radius: 12px;
+      border-radius: 8px; 
       border: none;
-      background: #387C2B; 
-      color: white;
       font-weight: 600;
       cursor: pointer;
-      font-size: 1rem;
-      box-shadow: 0 4px 14px rgba(56, 124, 43, 0.4); 
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      padding: 10px 20px;
     }
 
-    .nav-btn:hover {
-      transform: scale(1.08);
-      box-shadow: 0 6px 20px rgba(56, 124, 43, 0.6);
-      background: #2d6423; 
+    #btn-signup {
+      background: var(--brand-blue); 
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3); 
+    }
+    #btn-signup:hover {
+      background: var(--brand-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 102, 255, 0.4);
+    }
+
+    #btn-signin {
+      background: transparent;
+      color: #555;
+      box-shadow: none;
+      padding: 8px 12px;
+    }
+    #btn-signin:hover {
+      color: var(--brand-blue);
+      transform: none;
+      box-shadow: none;
+    }
+
+    #langBtn {
+      background: transparent;
+      border: none !important; 
+      color: #444 !important;
+      padding: 8px 5px;
+      width: auto;
+      box-shadow: none;
+      font-size: 0.9rem;
+    }
+    #langBtn:hover {
+      color: var(--brand-blue) !important;
+      transform: none;
+      box-shadow: none;
+      background: transparent !important;
     }
 
     /* --- HERO SECTION --- */
@@ -94,130 +133,158 @@
     .hero-content { position: relative; z-index: 1; }
 
     .hero h1 {
-      font-size: 2.8rem;
-      font-weight: 900;
+      font-size: 3rem;
+      font-weight: 800;
       margin: 10px 0;
-      color: #2563eb;
+      color: var(--brand-dark); 
+      letter-spacing: -1px;
     }
     .hero p {
       font-size: 1.35rem;
-      font-weight: 600;
-      color: #138a2d; /* darker green */
+      font-weight: 500;
+      color: #555; 
       letter-spacing: 0.3px;
       margin-top: 10px;
       line-height: 1.6;
-      font-style: italic;
+      font-style: normal;
       transition: transform 0.4s ease, text-shadow 0.4s ease;
     }
     .hero p:hover { transform: scale(1.03); }
 
+    .hero-cta-btn {
+        background: linear-gradient(90deg, #0066FF 0%, #00CCB0 100%); 
+        border: none;
+        padding: 16px 42px;
+        border-radius: 50px; 
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 25px;
+        box-shadow: 0 10px 25px rgba(0, 180, 180, 0.3); 
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        letter-spacing: 0.3px;
+    }
+    .hero-cta-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 35px rgba(0, 180, 180, 0.45);
+    }
+
     /* --- PROCESS STEPS SECTION --- */
     .process-section {
-      padding: 60px 20px;
+      padding: 60px 20px; /* Reduced bottom padding since loop is gone */
       background: #ffffff;
       text-align: center;
+      position: relative;
     }
     
     .process-container {
       display: flex;
       justify-content: center;
-      align-items: flex-start;
-      gap: 10px;
+      align-items: center;
+      gap: 15px;
       max-width: 1200px;
       margin: 0 auto;
-      flex-wrap: wrap;
+      position: relative;
     }
 
     /* The Step Card */
     .step-card {
-      background: #fefce8;
-      border: 2px solid #eef2ff;
-      border-radius: 20px;
+      background: #fff; 
+      border: 1px solid #eee; 
+      border-radius: 16px;
       padding: 25px 15px;
       width: 220px;
       min-height: 260px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
       transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       z-index: 2;
-      
-      /* KEY CHANGE: Make it look clickable */
       cursor: pointer; 
     }
 
     .step-card:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 12px 30px rgba(56, 124, 43, 0.25); /* Stronger shadow on hover */
-      border-color: #387C2B;
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 102, 255, 0.12); 
+      border-color: var(--brand-blue); 
     }
 
-    /* Icon Circle */
+    /* --- ICONS --- */
     .step-icon {
-      width: 70px;
-      height: 70px;
-      background: #e0f2fe;
-      border-radius: 50%;
+      width: 65px;
+      height: 65px;
+      border-radius: 14px; 
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 20px;
-      border: 3px solid #387C2B;
+      border: none; 
     }
+    .step-icon svg { width: 32px; height: 32px; }
+
+    .icon-blue { background: #e8f0fe; }   
+    .icon-blue svg { fill: #1a73e8; }
     
-    .step-icon svg {
-      width: 35px;
-      height: 35px;
-      fill: #387C2B;
-    }
+    .icon-teal { background: #e0f2f1; }   
+    .icon-teal svg { fill: #009688; }
+    
+    .icon-purple { background: #f3e5f5; } 
+    .icon-purple svg { fill: #9c27b0; }
+    
+    .icon-pink { background: #fce8e6; }   
+    .icon-pink svg { fill: #d93025; }
+
 
     .step-card h3 {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       color: #111;
       margin: 0 0 10px 0;
-      font-weight: 800;
+      font-weight: 800; 
     }
 
     .step-card p {
-      font-size: 0.95rem;
-      color: #555;
+      font-size: 0.9rem;
+      color: #666;
       line-height: 1.5;
       margin: 0;
     }
 
-    /* The Arrow between cards */
+    /* --- ARROW BETWEEN STEPS --- */
     .step-arrow {
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 260px; 
-      color: #cbd5e1;
-      font-size: 2rem;
-      font-weight: bold;
+      z-index: 1;
+      color: var(--arrow-color);
+    }
+    
+    .step-arrow svg {
+      width: 30px; 
+      height: 30px;
+      fill: currentColor;
     }
 
-    /* Responsive Design for Steps */
     @media (max-width: 900px) {
       .process-container {
         flex-direction: column;
-        align-items: center;
       }
       .step-arrow {
-        height: 60px; 
         transform: rotate(90deg); 
+        margin: 10px 0;
       }
-      .nav-buttons { margin-right: 0; }
+      .nav-buttons { margin-right: 0; gap: 10px; }
       nav { padding: 12px 15px; }
-      .nav-btn { width: auto; padding: 0 15px; }
+      .nav-btn { width: auto; padding: 8px 14px; }
     }
 
 
     /* --- FOOTER --- */
     footer {
-      background: #f4f4f4;
-      color: #444;
+      background: #f9fafb;
+      color: #6b7280;
       text-align: center;
       padding: 22px;
       font-size: 0.95rem;
@@ -258,20 +325,22 @@
       padding: 14px;
       margin: 10px 0;
       border-radius: 10px;
-      border: 1px solid #ccc;
+      border: 1px solid #e5e7eb;
       font-size: 1rem;
       text-align: left;
       transition: border 0.25s ease, box-shadow 0.25s ease;
+      background: #f9fafb;
     }
     .modal-content input:focus {
-      border-color: #22c55e;
-      box-shadow: 0 0 10px rgba(34,197,94,0.3);
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.1);
       outline: none;
+      background: #fff;
     }
 
     .modal-content button {
       margin-top: 14px;
-      background: #387C2B !important; 
+      background: var(--brand-blue) !important; 
       background-image: none !important;
       border: none;
       padding: 14px 24px;
@@ -285,24 +354,33 @@
     
     .modal-content button:hover {
       transform: scale(1.04);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
-      background: #2d6423 !important; 
+      box-shadow: 0 6px 20px rgba(0, 102, 255, 0.3);
+      background: var(--brand-hover) !important; 
     }
 
     .close-btn {
       position: absolute;
       top: 12px; right: 14px;
       font-size: 1.4rem;
-      color: #666;
+      color: #9ca3af;
       cursor: pointer;
       transition: color 0.2s ease;
     }
-    .close-btn:hover { color: #22c55e; }
+    .close-btn:hover { color: var(--brand-blue); }
 
+    /* Style for the hero section logo */
     .logo-img {
-      width: 150px;
+      /* CHANGED: Increased from 150px to 280px */
+      width: 280px; 
+      
+      /* ADDED: Ensures it fits on mobile screens without scrolling */
+      max-width: 80vw; 
+      
       height: auto;
-      margin-bottom: 18px;
+      
+      /* CHANGED: Increased margin slightly to balance the larger size */
+      margin-bottom: 25px; 
+      
       animation: bounce 1.2s infinite alternate;
     }
     @keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-8px); } }
@@ -313,10 +391,11 @@
 
 <nav>
   <div class="nav-logo" onclick="window.location.href='home.html'">
+    <img src="image_10.png" alt="ThothMind Logo" class="nav-logo-icon">
     ThothMind
   </div>
   <div class="nav-buttons">
-    <button class="nav-btn" id="langBtn" onclick="toggleLanguage()" style="background: transparent; border: 2px solid #387C2B; color:#387C2B;">
+    <button class="nav-btn" id="langBtn" onclick="toggleLanguage()">
       GE / EN
     </button>
     <button class="nav-btn" id="btn-signin" onclick="openModal('signin')">Sign In</button>
@@ -326,13 +405,18 @@
 
 <section class="hero">
   <div class="hero-content">
-    <img src="thothmind-icon.png" alt="logo" class="logo-img">
+    <img src="image_10.png" alt="logo" class="logo-img">
     <h1 id="hero-title">Ask. Learn. Grow.</h1>
     <div style="text-align: center; margin-top: 20px; margin-bottom: 40px; padding: 0 20px;">
     
-    <h3 id="hero-subtitle" style="color: #28a745; font-size: 1.5rem; font-weight: 600; margin-bottom: 15px;">
-        Instant tutoring — made for curious minds.
+    <h3 id="hero-subtitle" style="color: #0066FF; font-size: 1.5rem; font-weight: 500; margin-bottom: 15px;">
+        Get immediate help from expert tutors in 5-10 minutes
     </h3>
+
+    <button id="btn-start" class="hero-cta-btn" onclick="openModal('signup')">
+        Start Learning Now
+    </button>
+
 </div>
   </div>
 </section>
@@ -341,41 +425,47 @@
     <div class="process-container">
         
         <div class="step-card" onclick="openModal('signup')">
-            <div class="step-icon">
+            <div class="step-icon icon-blue">
                 <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
             </div>
             <h3 id="step-1-title">1. Register</h3>
-            <p id="step-1-desc">Create your account to get started immediately.</p>
+            <p id="step-1-desc">Create your account to get started.</p>
         </div>
 
-        <div class="step-arrow">➜</div>
+        <div class="step-arrow">
+             <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+        </div>
 
         <div class="step-card" onclick="openModal('signup')">
-            <div class="step-icon">
-                <svg viewBox="0 0 24 24"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg>
+            <div class="step-icon icon-teal">
+                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
             </div>
             <h3 id="step-2-title">2. Ask Question</h3>
-            <p id="step-2-desc">Send your question and details to our system.</p>
+            <p id="step-2-desc">Send your question and details.</p>
         </div>
 
-        <div class="step-arrow">➜</div>
+        <div class="step-arrow">
+            <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+        </div>
 
         <div class="step-card" onclick="openModal('signup')">
-            <div class="step-icon">
-                <svg viewBox="0 0 24 24"><path d="M20 17.17V5c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v13h16v-.83zM10 7h8v2h-8V7zm0 4h8v2h-8v-2zM7 7h2v2H7V7zm0 4h2v2H7v-2zm-3 8v2h16v-2H4z"/></svg>
+            <div class="step-icon icon-purple">
+                <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
             </div>
             <h3 id="step-3-title">3. Learn</h3>
-            <p id="step-3-desc">A teacher provides a detailed explanation and answer.</p>
+            <p id="step-3-desc">Get detailed answers and explanations.</p>
         </div>
 
-        <div class="step-arrow">➜</div>
+        <div class="step-arrow">
+            <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+        </div>
 
         <div class="step-card" onclick="openModal('signup')">
-            <div class="step-icon">
-                <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+            <div class="step-icon icon-pink">
+                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
             </div>
             <h3 id="step-4-title">4. Feedback</h3>
-            <p id="step-4-desc">Engage in interactive dialogue to ensure full understanding.</p>
+            <p id="step-4-desc">Clarify details in interactive dialog.</p>
         </div>
 
     </div>
@@ -384,13 +474,10 @@
 <div id="signupModal" class="modal">
   <div class="modal-content">
     <span class="close-btn" onclick="closeModal('signup')">&times;</span>
-    
     <h2 id="signup-title">Create Account</h2>
-    
     <input type="email" id="signupEmail" placeholder="Enter your email" required>
     <input type="text" id="signupNick" placeholder="Choose a nickname" required>
     <input type="password" id="signupPass" placeholder="Enter a password" required>
-    
     <button id="btn-signup-submit" onclick="registerUser()">Sign Up</button>
   </div>
 </div>
@@ -398,12 +485,9 @@
 <div id="signinModal" class="modal">
   <div class="modal-content">
     <span class="close-btn" onclick="closeModal('signin')">&times;</span>
-    
     <h2 id="signin-title">Welcome Back</h2>
-    
     <input type="email" id="signinEmail" placeholder="Enter your email" required>
     <input type="password" id="signinPass" placeholder="Enter your password" required>
-    
     <button id="btn-signin-submit" onclick="loginUser()">Sign In</button>
   </div>
 </div>
@@ -422,25 +506,24 @@
     localStorage.setItem('userEmail',email);
     localStorage.setItem('nickname',nickname);
   }
-// ==========================================
-//  LANGUAGE TOGGLE LOGIC
-// ==========================================
+
 const translations = {
   en: {
     "btn-signin": "Sign In",
     "btn-signup": "Sign Up",
     "hero-title": "Ask. Learn. Grow",
-    "hero-subtitle": "Instant tutoring & AI-powered learning",
-    "hero-text": "Get personalized help from expert tutors in STEM subjects. Learn smarter, faster, and achieve your academic goals with confidence.",
+    "hero-subtitle": " Get immediate help from expert tutors in 5-10 minutes",
+    "hero-text": "Get personalized help from expert tutors in STEM subjects.",
+    "btn-start": "Start Learning Now",
     
-    "step-1-title": "1. Register",
-    "step-1-desc": "Create your account to get started immediately.",
+    "step-1-title": "1. Registration",
+    "step-1-desc": "Create your account and start.",
     "step-2-title": "2. Ask Question",
-    "step-2-desc": "Send your question and details to our system.",
+    "step-2-desc": "Send your question to the system.",
     "step-3-title": "3. Learn",
-    "step-3-desc": "A teacher provides a detailed explanation and answer.",
+    "step-3-desc": "Get answer and explanation from teacher.",
     "step-4-title": "4. Feedback",
-    "step-4-desc": "Engage in interactive dialogue to ensure full understanding.",
+    "step-4-desc": "Clarify details in interactive dialog.",
 
     "signin-title": "Welcome Back",
     "signup-title": "Create Account",
@@ -455,8 +538,9 @@ const translations = {
     "btn-signin": "შესვლა",
     "btn-signup": "რეგისტრაცია",
     "hero-title": "შეგვეკითხე. ისწავლე. განვითარდი.",
-    "hero-subtitle": "უსწრაფესი სწავლება და ხელოვნური ინტელექტით გაძლიერებული სწავლა",
-    "hero-text": "მიიღეთ პერსონალიზებული დახმარება ექსპერტი რეპეტიტორებისგან STEM საგნებში. ისწავლეთ უფრო ჭკვიანურად და სწრაფად.",
+    "hero-subtitle": "მიიღე უსწრაფესი დახმარება პროფესიონალი მასწავლებლებისგან 5-10 წუთში",
+    "hero-text": "მიიღეთ პერსონალიზებული დახმარება ექსპერტი რეპეტიტორებისგან STEM საგნებში.",
+    "btn-start": "დაიწყე სწავლა ახლა", 
 
     "step-1-title": "1. რეგისტრაცია",
     "step-1-desc": "შექმენით თქვენი ანგარიში და დაიწყეთ.",
@@ -493,6 +577,7 @@ function applyLanguage() {
   setText("hero-title", t["hero-title"]);
   setText("hero-subtitle", t["hero-subtitle"]);
   setText("hero-text", t["hero-text"]);
+  setText("btn-start", t["btn-start"]);
   
   setText("step-1-title", t["step-1-title"]);
   setText("step-1-desc", t["step-1-desc"]);
