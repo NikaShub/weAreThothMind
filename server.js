@@ -447,3 +447,41 @@ app.get("/fix-db", async (req, res) => {
 // 6️⃣ Start Server
 // ========================
 app.listen(PORT, () => console.log(`🚀 Server running at http://localhost:${PORT}`));
+
+// ==========================================
+// 🛠️ DEBUG & FIX ROUTES (Add this temporarily)
+// ==========================================
+
+// 1. Fix the Database Column for Images
+app.get("/fix-db", async (req, res) => {
+  try {
+    // This command forces the avatar column to hold unlimited text
+    await query("ALTER TABLE users ALTER COLUMN avatar TYPE TEXT");
+    res.send("✅ Database Fixed! You can now upload profile pictures.");
+  } catch (err) {
+    // If it fails, print why
+    res.send("❌ Database Error: " + err.message);
+  }
+});
+
+// 2. Test Email Sending (To see the real error)
+app.get("/test-email", async (req, res) => {
+  try {
+    const testEmail = process.env.FROM_EMAIL || "test@example.com";
+    await sgMail.send({
+      to: testEmail, // Sending to yourself
+      from: testEmail, 
+      subject: "Test Email from ThothMind",
+      text: "If you see this, SendGrid is working!"
+    });
+    res.send(`✅ Email sent successfully to ${testEmail}!`);
+  } catch (err) {
+    // This will print the EXACT reason SendGrid is failing
+    console.error(err);
+    if (err.response) {
+      res.send("❌ SendGrid Error: " + JSON.stringify(err.response.body));
+    } else {
+      res.send("❌ Email Error: " + err.message);
+    }
+  }
+});
