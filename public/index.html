@@ -76,6 +76,25 @@ main.chat-container {
   padding: 15px 30px; background: rgba(255, 255, 255, 0.9);
   display: flex; align-items: center; justify-content: flex-end;
   height: 60px; z-index: 10;
+  gap: 14px;
+}
+
+/* ===== CALLS DISPLAY ===== */
+.calls-wrapper {
+  display: flex; align-items: center; gap: 10px;
+  margin-right: auto; /* push to left of top-right cluster */
+  padding-left: 20px;
+}
+.calls-btn {
+  display:flex; align-items:center; gap:8px;
+  background: transparent; border: none; cursor: pointer;
+  font-weight:600; color:#1f2937; padding:6px 8px; border-radius:8px;
+}
+.call-bubble {
+  min-width: 30px; height: 30px; border-radius: 999px;
+  display:flex; align-items:center; justify-content:center;
+  background: #f3f4f6; color:#111827; font-weight:700; font-size:13px;
+  border: 1px solid #e5e7eb;
 }
 
 /* ===== CHAT WINDOW ===== */
@@ -117,6 +136,8 @@ main.chat-container {
 .msg strong { display: block; font-size: 12px; margin-bottom: 4px; opacity: 0.8; }
 .msg img.chat-img { max-width: 100%; border-radius: 8px; margin-top: 8px; }
 
+.msg small { display:block; margin-top:6px; opacity:0.7; font-size:12px; }
+
 /* ===== INPUT BAR ===== */
 .chat-bar {
   padding: 20px 40px 40px 40px; background: transparent;
@@ -138,7 +159,6 @@ main.chat-container {
 }
 .chat-bar input[type="text"]::placeholder { color: #9ca3af; }
 
-/* ICONS */
 .icon-btn {
   background: transparent; border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
@@ -178,6 +198,20 @@ main.chat-container {
 .profile-desc { font-size: 12px; color: #9ca3af; text-align: center; margin-top: 8px; }
 .logout-text-btn { background:transparent; border:none; width:100%; text-align:center; color:#ef4444; margin-top:10px; cursor:pointer; font-size:13px; font-weight:500;}
 
+/* ===== MODAL ===== */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items:center; justify-content:center; z-index:200;
+}
+.modal-backdrop.show { display:flex; }
+.modal {
+  width: 420px; background:white; border-radius:12px; padding:20px; box-shadow:0 20px 40px rgba(0,0,0,0.2);
+}
+.modal h3 { margin-bottom:10px; font-size:18px; }
+.modal p { color:#6b7280; margin-bottom:18px; }
+.modal .modal-actions { display:flex; gap:10px; justify-content:flex-end; }
+.btn-outline { background:transparent; border:1px solid #e5e7eb; padding:8px 12px; border-radius:8px; cursor:pointer; }
+.btn-primary { background:#2563eb; color:white; padding:8px 12px; border-radius:8px; border:none; cursor:pointer; }
+
 </style>
 </head>
 <body class="chat-body">
@@ -213,6 +247,17 @@ main.chat-container {
 <main class="chat-container">
   
   <div class="welcome-header">
+    <!-- Calls wrapper placed to the left of profile-lang cluster -->
+    <div class="calls-wrapper" title="Remaining calls">
+      <button id="callsButton" class="calls-btn" type="button" aria-label="Calls">
+        <!-- phone SVG icon -->
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.09 4.18 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.72c.12 1.05.43 2.07.93 3.02a2 2 0 0 1-.45 2.11L9.91 10.91a16 16 0 0 0 6 6l1.06-1.06a2 2 0 0 1 2.11-.45c.95.5 1.97.81 3.02.93A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <div class="call-bubble" id="callsCount">0</div>
+      </button>
+    </div>
+
     <div class="profile-menu">
       <button class="lang-btn-top" onclick="toggleLanguage()" id="topLangBtn">EN</button>
       
@@ -252,12 +297,25 @@ main.chat-container {
 
       <input id="input" type="text" placeholder="Ask your question here..." autocomplete="off" />
 
-      <button id="send" class="icon-btn send-btn" title="Send">
+      <button id="send" class="icon-btn send-btn" title="Send" aria-label="Send">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
       </button>
     </div>
   </form>
 </main>
+
+<!-- BUY CALLS MODAL -->
+<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal" role="document">
+    <h3 id="modalTitle">Buy More Calls</h3>
+    <p id="modalText">You don't have any calls left. Buy 5 more calls to continue asking tutors.</p>
+    <div class="modal-actions">
+      <button id="modalCancel" class="btn-outline">Cancel</button>
+      <button id="modalBuy" class="btn-primary">Buy 5 Calls</button>
+    </div>
+  </div>
+</div>
+
 <script>
   /* ===== INITIAL SETUP ===== */
   const chat = document.getElementById('chat');
@@ -272,6 +330,54 @@ main.chat-container {
   const subjects = document.querySelectorAll('.sidebar-list li[data-subject]');
   // Default to Computer Science if nothing saved
   let selectedSubject = localStorage.getItem('selectedSubject') || 'Computer Science'; 
+
+  /* CALLS (new) */
+  const callsCountEl = document.getElementById('callsCount');
+  const callsButton = document.getElementById('callsButton');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalCancel = document.getElementById('modalCancel');
+  const modalBuy = document.getElementById('modalBuy');
+
+  // default calls if not set
+ function getRemainingCalls() {
+  const v = parseInt(localStorage.getItem('remainingCalls'), 10);
+  if (Number.isInteger(v) && v >= 0) return v;
+  localStorage.setItem('remainingCalls', '0'); 
+  return 0;
+}
+function setRemainingCalls(n) {
+  n = Math.max(0, Math.floor(Number(n) || 0));
+  localStorage.setItem('remainingCalls', String(n));
+  if (callsCountEl) callsCountEl.textContent = String(n);
+}
+setRemainingCalls(getRemainingCalls());
+
+
+  // clicking calls opens modal to buy (also shows count)
+  callsButton.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rem = getRemainingCalls();
+    if (rem <= 0) openBuyModal();
+    else addMessage('system', `You have ${rem} call${rem === 1 ? '' : 's'} remaining.`, false);
+});
+modalCancel.addEventListener('click', closeBuyModal);
+modalBuy.addEventListener('click', () => {
+    const newVal = getRemainingCalls() + 5;
+    setRemainingCalls(newVal);
+    addMessage('system', `Purchased 5 calls. You now have ${newVal} calls.`, false);
+    closeBuyModal();
+});
+
+
+ function openBuyModal(){
+    modalBackdrop.classList.add('show');
+    modalBackdrop.setAttribute('aria-hidden', 'false');
+}
+function closeBuyModal(){
+    modalBackdrop.classList.remove('show');
+    modalBackdrop.setAttribute('aria-hidden', 'true');
+}
+
 
   /* DATA: Subject Descriptions */
   const subjectData = {
@@ -416,9 +522,21 @@ main.chat-container {
     chat.scrollTop=chat.scrollHeight;
   }
 
+  /* ===== UPDATED sendQuestion WITH CALLS CHECK ===== */
   async function sendQuestion(){
     const q = input.value.trim();
     if(!q) return; 
+
+    // Calls check
+    const callsLeft = getRemainingCalls();
+    if (callsLeft <= 0) {
+      // Open modal to buy
+      openBuyModal();
+      return;
+    }
+
+    // Optimistically decrement a call now (assumes one call consumed per question)
+    setRemainingCalls(callsLeft - 1);
 
     welcomeScreen.classList.add('hidden'); 
 
@@ -445,9 +563,15 @@ main.chat-container {
       if(res.ok && json && json.ok) {
         addMessage('system', json.message);
       } else {
-        addMessage('system','Error: ' + (json.error || 'unknown'));
+        // If backend failed, refund the call (best-effort)
+        const refunded = getRemainingCalls() + 1;
+        setRemainingCalls(refunded);
+        addMessage('system','Error: ' + (json && json.error ? json.error : 'unknown'));
       }
     }catch(err){
+      // Network error: refund the call
+      const refunded = getRemainingCalls() + 1;
+      setRemainingCalls(refunded);
       loading.remove();
       addMessage('system','Network error');
     } 
@@ -505,6 +629,12 @@ main.chat-container {
     fetch('/api/deleteChats',{ method:'POST', body:JSON.stringify({all:true}) })
     .finally(()=>{ localStorage.clear(); window.location.href='home.html'; });
   }
+
+  /* ===== small utility: expose a way to top-up or set calls programmatically (dev) ===== */
+  window.__thoth = {
+    getCalls: getRemainingCalls,
+    setCalls: setRemainingCalls
+  };
 </script>
 </body>
 </html>
