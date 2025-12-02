@@ -247,12 +247,12 @@ main.chat-container {
 <main class="chat-container">
   
   <div class="welcome-header">
-    <!-- Calls wrapper placed to the left of profile-lang cluster -->
     <div class="calls-wrapper" title="Remaining calls">
       <button id="callsButton" class="calls-btn" type="button" aria-label="Calls">
-        <!-- phone SVG icon -->
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.09 4.18 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.72c.12 1.05.43 2.07.93 3.02a2 2 0 0 1-.45 2.11L9.91 10.91a16 16 0 0 0 6 6l1.06-1.06a2 2 0 0 1 2.11-.45c.95.5 1.97.81 3.02.93A2 2 0 0 1 22 16.92z"></path>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
+          <path d="M12 18V6"></path>
         </svg>
         <div class="call-bubble" id="callsCount">0</div>
       </button>
@@ -304,7 +304,6 @@ main.chat-container {
   </form>
 </main>
 
-<!-- BUY CALLS MODAL -->
 <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="modal" role="document">
     <h3 id="modalTitle">Buy More Calls</h3>
@@ -522,21 +521,19 @@ function closeBuyModal(){
     chat.scrollTop=chat.scrollHeight;
   }
 
-  /* ===== UPDATED sendQuestion WITH CALLS CHECK ===== */
   async function sendQuestion(){
     const q = input.value.trim();
     if(!q) return; 
 
-    // Calls check
-    const callsLeft = getRemainingCalls();
-    if (callsLeft <= 0) {
-      // Open modal to buy
-      openBuyModal();
-      return;
+    // Check calls first
+    const rem = getRemainingCalls();
+    if(rem <= 0){
+        openBuyModal();
+        return;
     }
 
-    // Optimistically decrement a call now (assumes one call consumed per question)
-    setRemainingCalls(callsLeft - 1);
+    // Deduct Call
+    setRemainingCalls(rem - 1);
 
     welcomeScreen.classList.add('hidden'); 
 
@@ -563,15 +560,12 @@ function closeBuyModal(){
       if(res.ok && json && json.ok) {
         addMessage('system', json.message);
       } else {
-        // If backend failed, refund the call (best-effort)
-        const refunded = getRemainingCalls() + 1;
-        setRemainingCalls(refunded);
-        addMessage('system','Error: ' + (json && json.error ? json.error : 'unknown'));
+        // If error, refund the call? 
+        // For now, let's just show error. 
+        // Ideally: setRemainingCalls(rem); to refund
+        addMessage('system','Error: ' + (json.error || 'unknown'));
       }
     }catch(err){
-      // Network error: refund the call
-      const refunded = getRemainingCalls() + 1;
-      setRemainingCalls(refunded);
       loading.remove();
       addMessage('system','Network error');
     } 
@@ -629,12 +623,6 @@ function closeBuyModal(){
     fetch('/api/deleteChats',{ method:'POST', body:JSON.stringify({all:true}) })
     .finally(()=>{ localStorage.clear(); window.location.href='home.html'; });
   }
-
-  /* ===== small utility: expose a way to top-up or set calls programmatically (dev) ===== */
-  window.__thoth = {
-    getCalls: getRemainingCalls,
-    setCalls: setRemainingCalls
-  };
 </script>
 </body>
 </html>

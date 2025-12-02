@@ -53,11 +53,10 @@
       letter-spacing: -0.5px;
     }
     
-    /* Style for the new navbar logo icon */
     .nav-logo-icon {
       height: 40px; 
       width: auto;
-      margin-right: 12px; /* Space between icon and text */
+      margin-right: 12px; 
     }
 
     .nav-logo:hover { transform: scale(1.02); }
@@ -101,21 +100,18 @@
       box-shadow: none;
     }
 
-    #langBtn {
-      background: transparent;
-      border: none !important; 
-      color: #444 !important;
-      padding: 8px 5px;
-      width: auto;
-      box-shadow: none;
-      font-size: 0.9rem;
+    /* --- NEW LANGUAGE BUTTON STYLE (MATCHING INDEX.HTML) --- */
+    .lang-btn-top {
+      background: transparent; 
+      border: none; 
+      color: #6b7280; 
+      font-weight: 600; 
+      font-size: 14px; 
+      cursor: pointer; 
+      transition: color 0.2s;
+      padding: 8px;
     }
-    #langBtn:hover {
-      color: var(--brand-blue) !important;
-      transform: none;
-      box-shadow: none;
-      background: transparent !important;
-    }
+    .lang-btn-top:hover { color: #111827; }
 
     /* --- HERO SECTION --- */
     .hero {
@@ -172,7 +168,7 @@
 
     /* --- PROCESS STEPS SECTION --- */
     .process-section {
-      padding: 60px 20px; /* Reduced bottom padding since loop is gone */
+      padding: 60px 20px;
       background: #ffffff;
       text-align: center;
       position: relative;
@@ -368,19 +364,11 @@
     }
     .close-btn:hover { color: var(--brand-blue); }
 
-    /* Style for the hero section logo */
     .logo-img {
-      /* CHANGED: Increased from 150px to 280px */
       width: 280px; 
-      
-      /* ADDED: Ensures it fits on mobile screens without scrolling */
       max-width: 80vw; 
-      
       height: auto;
-      
-      /* CHANGED: Increased margin slightly to balance the larger size */
       margin-bottom: 25px; 
-      
       animation: bounce 1.2s infinite alternate;
     }
     @keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-8px); } }
@@ -395,9 +383,7 @@
     ThothMind
   </div>
   <div class="nav-buttons">
-    <button class="nav-btn" id="langBtn" onclick="toggleLanguage()">
-      GE / EN
-    </button>
+    <button class="lang-btn-top" onclick="toggleLanguage()" id="topLangBtn">EN</button>
     <button class="nav-btn" id="btn-signin" onclick="openModal('signin')">Sign In</button>
     <button class="nav-btn" id="btn-signup" onclick="openModal('signup')">Sign Up</button>
   </div>
@@ -532,7 +518,7 @@ const translations = {
     "ph-email": "Enter your email",
     "ph-pass": "Enter your password",
     "ph-nick": "Choose a nickname",
-    "langBtn": "ქართული"
+    // "langBtn" removed, handled in logic now
   },
   ka: {
     "btn-signin": "შესვლა",
@@ -558,7 +544,6 @@ const translations = {
     "ph-email": "შეიყვანეთ ელ-ფოსტა",
     "ph-pass": "შეიყვანეთ პაროლი",
     "ph-nick": "აირჩიეთ მეტსახელი",
-    "langBtn": "English"
   }
 };
 
@@ -567,6 +552,10 @@ let currentLang = localStorage.getItem('thothLang') || 'en';
 function applyLanguage() {
   const t = translations[currentLang];
   
+  // LOGIC UPDATED FOR BUTTON
+  const topBtn = document.getElementById("topLangBtn");
+  if(topBtn) topBtn.innerText = currentLang === 'en' ? 'EN' : 'KA';
+
   const setText = (id, text) => {
     const el = document.getElementById(id);
     if(el) el.innerText = text;
@@ -588,7 +577,6 @@ function applyLanguage() {
   setText("step-4-title", t["step-4-title"]);
   setText("step-4-desc", t["step-4-desc"]);
 
-  setText("langBtn", t["langBtn"]);
   setText("signin-title", t["signin-title"]);
   setText("signup-title", t["signup-title"]);
   setText("btn-signin-submit", t["btn-signin-submit"]);
