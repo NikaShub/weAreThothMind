@@ -368,12 +368,6 @@ main.chat-container {
   }
 
   function loadHistory() {
-    /* History Structure: 
-       [ 
-         { id: 12345, subject: 'Math', title: 'First Question...', messages: [{kind:'you', text:'...'}, {kind:'system', text:'...'}] }, 
-         ... 
-       ] 
-    */
     const history = getHistoryData();
     historyListEl.innerHTML = ''; 
 
@@ -386,13 +380,11 @@ main.chat-container {
        return;
     }
 
-    // Show newest sessions top
     for (let i = history.length - 1; i >= 0; i--) {
       const session = history[i];
       const li = document.createElement('li');
       li.title = session.title;
       
-      // Icon based on subject
       let icon = '';
       if(session.subject === 'Mathematics') {
          icon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`;
@@ -402,21 +394,16 @@ main.chat-container {
 
       li.innerHTML = `${icon} <span class="history-item-text">${session.title}</span>`;
       
-      // Highlight if active
       if (activeChatId === session.id) {
           li.classList.add('active');
       }
 
       li.addEventListener('click', () => {
-         // Switch to this session
          activeChatId = session.id;
          loadChatSession(session);
-         
-         // Highlight this history item
          const allHist = historyListEl.querySelectorAll('li');
          allHist.forEach(x => x.classList.remove('active'));
          li.classList.add('active');
-         // Remove active from top subjects
          subjectItems.forEach(x => x.classList.remove('active'));
       });
 
@@ -425,16 +412,12 @@ main.chat-container {
   }
 
   function startNewChat() {
-    activeChatId = null; // No active session
-    // Clear chat UI
+    activeChatId = null; 
     welcomeScreen.classList.remove('hidden');
     const existingMsgs = document.querySelectorAll('.msg');
     existingMsgs.forEach(m => m.remove());
-    
-    // Reset selection in sidebar
     document.querySelectorAll('.sidebar-list li').forEach(x => x.classList.remove('active'));
     
-    // Re-highlight the current subject
     subjectItems.forEach(li => {
       if(li.dataset.subject === selectedSubject) li.classList.add('active');
     });
@@ -442,29 +425,23 @@ main.chat-container {
 
   newChatBtn.addEventListener('click', startNewChat);
 
-  // This function saves msg to current session OR creates new session
   function saveChatToHistory(subject, question, answer) {
      const history = getHistoryData();
-     
-     // 1. Is there an active session?
      let sessionIndex = -1;
      if (activeChatId) {
         sessionIndex = history.findIndex(h => h.id === activeChatId);
      }
 
      if (sessionIndex !== -1) {
-         // --- APPEND TO EXISTING SESSION ---
          history[sessionIndex].messages.push({ kind: 'you', text: question });
          history[sessionIndex].messages.push({ kind: 'system', text: answer });
-         // Update timestamp to bring to top if you wanted sorting by recent activity
          history[sessionIndex].lastActive = Date.now();
      } else {
-         // --- CREATE NEW SESSION ---
          const newId = Date.now();
          const newSession = {
             id: newId,
             subject: subject,
-            title: question, // First question is the title
+            title: question, 
             messages: [
                 { kind: 'you', text: question },
                 { kind: 'system', text: answer }
@@ -472,32 +449,23 @@ main.chat-container {
             lastActive: newId
          };
          history.push(newSession);
-         activeChatId = newId; // Set this as active now
+         activeChatId = newId; 
      }
 
      saveHistoryData(history);
-     
-     // Refresh sidebar to show new item or update order
      loadHistory(); 
   }
 
   function loadChatSession(session) {
     welcomeScreen.classList.add('hidden');
-    
-    // Clear current messages
     const existingMsgs = document.querySelectorAll('.msg');
     existingMsgs.forEach(m => m.remove());
-
-    // Load ALL messages from this session
     session.messages.forEach(msg => {
         addMessage(msg.kind, msg.text);
     });
-    
-    // Scroll to bottom
     chat.scrollTop = chat.scrollHeight;
   }
 
-  // Load history on startup
   window.addEventListener('DOMContentLoaded', loadHistory);
 
 
@@ -607,7 +575,6 @@ main.chat-container {
     const headerHist = document.getElementById("header-history");
     if(headerHist) headerHist.innerText = t["header-history"];
     
-    // Update no history text if it exists
     const txtHist = document.getElementById("txt-no-history");
     if(txtHist) txtHist.innerText = t["txt-no-history"];
 
@@ -647,7 +614,6 @@ main.chat-container {
     welcomeDesc.innerText = data.desc;
   }
 
-  // Active state logic for subjects
   subjectItems.forEach(li => {
       if(li.dataset.subject === selectedSubject) li.classList.add('active');
   });
@@ -656,17 +622,11 @@ main.chat-container {
 
   subjectItems.forEach(li=>{
     li.addEventListener('click', () => {
-      // START NEW SESSION WHEN SWITCHING SUBJECTS? 
-      // USUALLY YES, OR AT LEAST CLEAR ACTIVE CHAT ID
       startNewChat();
-
-      // Remove active from all items 
       document.querySelectorAll('.sidebar-list li').forEach(x => x.classList.remove('active'));
-      
       li.classList.add('active');
       selectedSubject = li.dataset.subject;
       localStorage.setItem('selectedSubject', selectedSubject);
-      
       updateWelcomeText();
       welcomeScreen.classList.remove('hidden');
     });
@@ -676,7 +636,6 @@ main.chat-container {
   function addMessage(kind, text, isImage=false){
     const d=document.createElement('div');
     d.className='msg '+(kind==='you'?'you':'system');
-    
     const t = dashTranslations[currentLang];
     const label = kind === 'you' ? t["chat-you"] : 'ThothMind';
 
@@ -723,12 +682,8 @@ main.chat-container {
       loading.remove();
 
       if(res.ok && json && json.ok) {
-        // Display Answer
         addMessage('system', json.message);
-        
-        // --- SAVE TO HISTORY AND UPDATE SIDEBAR INSTANTLY ---
         saveChatToHistory(selectedSubject, q, json.message);
-
       } else {
         addMessage('system','Error: ' + (json.error || 'unknown'));
       }
@@ -758,11 +713,11 @@ main.chat-container {
   window.addEventListener('click', () => dropdown.classList.remove('active'));
   document.getElementById('dropdownMenu').addEventListener('click', e => e.stopPropagation());
 
-  // --- UPDATED LOGOUT FUNCTION ---
+  // --- LOGOUT LOGIC ---
   function logoutUser(){
     localStorage.removeItem('userEmail');
     localStorage.removeItem('nickname');
-    localStorage.removeItem('userAvatar'); // Clears the avatar!
+    localStorage.removeItem('userAvatar'); 
     window.location.href='home.html';
   }
 
@@ -781,7 +736,7 @@ main.chat-container {
   // Trigger file selection
   changeBtn.addEventListener('click', () => uploadInput.click());
 
-  // Handle actual upload and save to server
+  // Handle upload
   uploadInput.addEventListener('change', async (event) => {
       const file = event.target.files[0];
       if (!file) return;
@@ -815,15 +770,30 @@ main.chat-container {
       }
   });
 
+  // --- UPDATED REMOVE LOGIC (Syncs with Server) ---
   removeBtn.addEventListener('click', async () => {
+      // 1. Update UI and Local Storage immediately
       if (avatarBtn) avatarBtn.src = 'default.jpg';
       localStorage.removeItem('userAvatar');
       
       const email = localStorage.getItem('userEmail');
       if (email) {
-          // You might want an endpoint to clear avatar on server too,
-          // but for now local removal is visual enough.
-          // Ideally: await fetch('/api/avatar', { method: 'POST', body: JSON.stringify({ email, avatarData: null }) ...
+          try {
+              // 2. Send "null" to server to clear the DB
+              const res = await fetch('/api/avatar', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ email: email, avatarData: null })
+              });
+              
+              if (!res.ok) {
+                  console.error("Server failed to delete avatar");
+              } else {
+                  console.log("Avatar removed from server.");
+              }
+          } catch (err) {
+              console.error(err);
+          }
       }
   });
 
