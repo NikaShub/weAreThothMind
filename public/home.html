@@ -100,7 +100,7 @@
       box-shadow: none;
     }
 
-    /* --- NEW LANGUAGE BUTTON STYLE (MATCHING INDEX.HTML) --- */
+    /* --- NEW LANGUAGE BUTTON STYLE --- */
     .lang-btn-top {
       background: transparent; 
       border: none; 
@@ -518,7 +518,6 @@ const translations = {
     "ph-email": "Enter your email",
     "ph-pass": "Enter your password",
     "ph-nick": "Choose a nickname",
-    // "langBtn" removed, handled in logic now
   },
   ka: {
     "btn-signin": "შესვლა",
@@ -552,7 +551,6 @@ let currentLang = localStorage.getItem('thothLang') || 'en';
 function applyLanguage() {
   const t = translations[currentLang];
   
-  // LOGIC UPDATED FOR BUTTON
   const topBtn = document.getElementById("topLangBtn");
   if(topBtn) topBtn.innerText = currentLang === 'en' ? 'EN' : 'KA';
 
@@ -620,6 +618,7 @@ applyLanguage();
     }catch(err){ alert('Network error: '+err.message); }
   }
 
+  // --- THIS IS THE CRITICAL LOGIN FUNCTION ---
   async function loginUser(){
     const email=document.getElementById('signinEmail').value.trim();
     const pass=document.getElementById('signinPass').value.trim();
@@ -635,11 +634,14 @@ applyLanguage();
       if(res.ok){
         localStorage.setItem('userEmail', email);
         localStorage.setItem('nickname', json.nickname);
+        
+        // SAVE AVATAR HERE
         if (json.avatar) {
             localStorage.setItem('userAvatar', json.avatar); 
         } else {
             localStorage.removeItem('userAvatar'); 
         }
+        
         closeModal('signin'); 
         window.location.href='index.html'; 
     }
