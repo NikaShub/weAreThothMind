@@ -29,11 +29,22 @@ body.chat-body {
 .sidebar-logo-img { width: 60px; height: 60px; object-fit: contain; }
 
 /* HEADERS */
+.sidebar-section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 12px; padding-left: 12px; padding-right: 5px;
+}
 .sidebar-section h3 {
   font-size: 12px; font-weight: 600; color: #9ca3af;
-  margin-bottom: 16px; padding-left: 12px;
-  text-transform: uppercase; letter-spacing: 0.05em;
+  text-transform: uppercase; letter-spacing: 0.05em; margin: 0;
 }
+
+/* NEW CHAT BUTTON */
+.new-chat-btn {
+  background: transparent; border: 1px solid #e5e7eb; border-radius: 6px;
+  color: #6b7280; cursor: pointer; padding: 4px 8px; font-size: 11px; font-weight: 600;
+  transition: all 0.2s;
+}
+.new-chat-btn:hover { background: #2563eb; color: white; border-color: #2563eb; }
 
 /* LIST STYLES */
 .sidebar-list { list-style: none; padding: 0; }
@@ -222,7 +233,9 @@ main.chat-container {
   </div>
   
   <div class="sidebar-section">
-    <h3 id="header-subjects">CS Rooms</h3>
+    <div class="sidebar-section-header">
+       <h3 id="header-subjects">CS Rooms</h3>
+    </div>
     <ul class="sidebar-list">
       <li data-subject="Computer Science" class="subject-item">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
@@ -236,7 +249,11 @@ main.chat-container {
   </div>
 
   <div class="sidebar-section" style="margin-top: 30px;">
-    <h3 id="header-history">History of Chats</h3>
+    <div class="sidebar-section-header">
+      <h3 id="header-history">History</h3>
+      <!-- NEW CHAT BUTTON -->
+      <button id="newChatBtn" class="new-chat-btn" title="Start New Chat"> + New </button>
+    </div>
     <ul class="sidebar-list" id="historyList">
        <li class="history-placeholder" id="txt-no-history">No history yet...</li>
     </ul>
@@ -324,33 +341,42 @@ main.chat-container {
   const welcomeSub = document.getElementById('welcomeSub');
   const welcomeDesc = document.getElementById('welcomeDesc');
   const historyListEl = document.getElementById('historyList');
+  const newChatBtn = document.getElementById('newChatBtn');
 
   let userEmail = localStorage.getItem('userEmail') || 'guest@example.com'; 
   let nickname = localStorage.getItem('nickname') || 'User';
-  // Use 'subject-item' class to select only the top subject buttons
   const subjectItems = document.querySelectorAll('.subject-item');
   
   let selectedSubject = localStorage.getItem('selectedSubject') || 'Computer Science'; 
+  
+  // CURRENT ACTIVE CHAT ID (null = new session)
+  let activeChatId = null;
 
   /* =========================================================
-     HISTORY LOGIC (INSTANT UPDATE ENABLED)
+     HISTORY LOGIC (GROUPED BY SESSION)
      ========================================================= */
   
   function getHistoryKey() {
     return 'thothHistory_' + userEmail;
   }
 
-  function loadHistory() {
-    /* TODO: Implement video meeting transcription support.
-       Currently, we only support text-based Q&A history.
-       Video transcripts should be fetched from the backend and 
-       merged into this history array in the future.
-    */
-
+  function getHistoryData() {
     const raw = localStorage.getItem(getHistoryKey());
-    const history = raw ? JSON.parse(raw) : [];
-    
-    // Clear list to rebuild it
+    return raw ? JSON.parse(raw) : [];
+  }
+
+  function saveHistoryData(data) {
+    localStorage.setItem(getHistoryKey(), JSON.stringify(data));
+  }
+
+  function loadHistory() {
+    /* History Structure: 
+       [ 
+         { id: 12345, subject: 'Math', title: 'First Question...', messages: [{kind:'you', text:'...'}, {kind:'system', text:'...'}] }, 
+         ... 
+       ] 
+    */
+    const history = getHistoryData();
     historyListEl.innerHTML = ''; 
 
     if (history.length === 0) {
@@ -362,25 +388,32 @@ main.chat-container {
        return;
     }
 
-    // Loop backwards to show newest first
+    // Show newest sessions top
     for (let i = history.length - 1; i >= 0; i--) {
-      const item = history[i];
+      const session = history[i];
       const li = document.createElement('li');
-      li.title = item.question; // Tooltip
+      li.title = session.title;
       
       // Icon based on subject
       let icon = '';
-      if(item.subject === 'Mathematics') {
+      if(session.subject === 'Mathematics') {
          icon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`;
       } else {
          icon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
       }
 
-      li.innerHTML = `${icon} <span class="history-item-text">${item.question}</span>`;
+      li.innerHTML = `${icon} <span class="history-item-text">${session.title}</span>`;
       
+      // Highlight if active
+      if (activeChatId === session.id) {
+          li.classList.add('active');
+      }
+
       li.addEventListener('click', () => {
-         // Load this specific chat
-         loadChatSession(item);
+         // Switch to this session
+         activeChatId = session.id;
+         loadChatSession(session);
+         
          // Highlight this history item
          const allHist = historyListEl.querySelectorAll('li');
          allHist.forEach(x => x.classList.remove('active'));
@@ -393,35 +426,77 @@ main.chat-container {
     }
   }
 
-  // This function saves to storage AND refreshes the UI immediately
+  function startNewChat() {
+    activeChatId = null; // No active session
+    // Clear chat UI
+    welcomeScreen.classList.remove('hidden');
+    const existingMsgs = document.querySelectorAll('.msg');
+    existingMsgs.forEach(m => m.remove());
+    
+    // Reset selection in sidebar
+    document.querySelectorAll('.sidebar-list li').forEach(x => x.classList.remove('active'));
+    
+    // Re-highlight the current subject
+    subjectItems.forEach(li => {
+      if(li.dataset.subject === selectedSubject) li.classList.add('active');
+    });
+  }
+
+  newChatBtn.addEventListener('click', startNewChat);
+
+  // This function saves msg to current session OR creates new session
   function saveChatToHistory(subject, question, answer) {
-     const history = JSON.parse(localStorage.getItem(getHistoryKey()) || '[]');
+     const history = getHistoryData();
      
-     const newItem = {
-       id: Date.now(),
-       subject: subject,
-       question: question,
-       answer: answer,
-       timestamp: new Date().toISOString()
-     };
+     // 1. Is there an active session?
+     let sessionIndex = -1;
+     if (activeChatId) {
+        sessionIndex = history.findIndex(h => h.id === activeChatId);
+     }
+
+     if (sessionIndex !== -1) {
+         // --- APPEND TO EXISTING SESSION ---
+         history[sessionIndex].messages.push({ kind: 'you', text: question });
+         history[sessionIndex].messages.push({ kind: 'system', text: answer });
+         // Update timestamp to bring to top if you wanted sorting by recent activity
+         history[sessionIndex].lastActive = Date.now();
+     } else {
+         // --- CREATE NEW SESSION ---
+         const newId = Date.now();
+         const newSession = {
+            id: newId,
+            subject: subject,
+            title: question, // First question is the title
+            messages: [
+                { kind: 'you', text: question },
+                { kind: 'system', text: answer }
+            ],
+            lastActive: newId
+         };
+         history.push(newSession);
+         activeChatId = newId; // Set this as active now
+     }
+
+     saveHistoryData(history);
      
-     history.push(newItem);
-     localStorage.setItem(getHistoryKey(), JSON.stringify(history));
-     
-     // IMPORTANT: This call updates the sidebar instantly
+     // Refresh sidebar to show new item or update order
      loadHistory(); 
   }
 
-  function loadChatSession(item) {
+  function loadChatSession(session) {
     welcomeScreen.classList.add('hidden');
     
     // Clear current messages
     const existingMsgs = document.querySelectorAll('.msg');
     existingMsgs.forEach(m => m.remove());
 
-    // Add historical Question and Answer
-    addMessage('you', item.question);
-    addMessage('system', item.answer);
+    // Load ALL messages from this session
+    session.messages.forEach(msg => {
+        addMessage(msg.kind, msg.text);
+    });
+    
+    // Scroll to bottom
+    chat.scrollTop = chat.scrollHeight;
   }
 
   // Load history on startup
@@ -583,6 +658,10 @@ main.chat-container {
 
   subjectItems.forEach(li=>{
     li.addEventListener('click', () => {
+      // START NEW SESSION WHEN SWITCHING SUBJECTS? 
+      // USUALLY YES, OR AT LEAST CLEAR ACTIVE CHAT ID
+      startNewChat();
+
       // Remove active from all items 
       document.querySelectorAll('.sidebar-list li').forEach(x => x.classList.remove('active'));
       
@@ -590,10 +669,6 @@ main.chat-container {
       selectedSubject = li.dataset.subject;
       localStorage.setItem('selectedSubject', selectedSubject);
       
-      // Clear chat window for new subject
-      const messages = document.querySelectorAll('.msg');
-      messages.forEach(msg => msg.remove());
-
       updateWelcomeText();
       welcomeScreen.classList.remove('hidden');
     });
@@ -711,7 +786,6 @@ main.chat-container {
       const file = event.target.files[0];
       if (!file) return;
 
-      // Optional: Check size limit (5MB)
       if (file.size > 5 * 1024 * 1024) {
           alert("File is too large. Please use an image under 5MB.");
           return;
@@ -720,11 +794,9 @@ main.chat-container {
       try {
           const avatarData = await convertFileToBase64(file);
           
-          // 1. Update UI immediately
           if (avatarBtn) avatarBtn.src = avatarData;
           localStorage.setItem('userAvatar', avatarData);
 
-          // 2. SEND TO SERVER (Fixes permanent saving)
           const email = localStorage.getItem('userEmail');
           if (email) {
               const res = await fetch('/api/avatar', {
@@ -746,9 +818,6 @@ main.chat-container {
   removeBtn.addEventListener('click', async () => {
       if (avatarBtn) avatarBtn.src = 'default.jpg';
       localStorage.removeItem('userAvatar');
-      
-      // Optionally notify server to clear it (if your API supports it)
-      // For now, we just clear local display as per initial request
   });
 
 </script>
