@@ -434,7 +434,15 @@ app.post("/api/deleteChats", async (req, res) => {
     res.status(500).json({ ok: false, error: "Failed to clear chat" });
   }
 });
-
+app.get("/fix-db", async (req, res) => {
+  try {
+    await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT");
+    await query("ALTER TABLE users ALTER COLUMN avatar TYPE TEXT");
+    res.send("✅ Database fixed! The avatar column can now hold large images.");
+  } catch (err) {
+    res.send("❌ Error: " + err.message);
+  }
+});
 // ========================
 // 6️⃣ Start Server
 // ========================
