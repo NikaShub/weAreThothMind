@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <title>ThothMind — Tutoring Dashboard</title>
 <link rel="icon" type="image/png" href="image_10.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +18,8 @@ body.chat-body {
 .sidebar {
   position: fixed; left: 0; top: 0; width: 260px; height: 100%;
   background: #ffffff; border-right: 1px solid #e5e7eb;
-  display: flex; flex-direction: column; padding: 30px 20px; z-index: 50;
+  display: flex; flex-direction: column; padding: 30px 20px; z-index: 100;
+  transition: transform 0.3s ease;
 }
 
 .sidebar .logo {
@@ -75,27 +76,36 @@ body.chat-body {
 .history-placeholder {
   font-size: 13px; color: #9ca3af; padding-left: 12px; font-style: italic; cursor: default !important;
 }
-.history-placeholder:hover { background: transparent !important; color: #9ca3af !important; }
-
 
 /* ===== MAIN CONTENT AREA ===== */
 main.chat-container {
   flex: 1; margin-left: 260px; display: flex; flex-direction: column;
   height: 100vh; background: #ffffff; position: relative;
+  transition: margin-left 0.3s ease;
 }
 
 /* ===== TOP NAV ===== */
 .welcome-header {
-  padding: 15px 30px; background: rgba(255, 255, 255, 0.9);
-  display: flex; align-items: center; justify-content: flex-end;
-  height: 60px; z-index: 10;
-  gap: 14px;
+  padding: 10px 20px; background: rgba(255, 255, 255, 0.95);
+  display: flex; align-items: center; justify-content: space-between; /* Changed for mobile layout */
+  height: 60px; z-index: 10; border-bottom: 1px solid #f3f4f6;
+}
+
+/* HAMBURGER MENU (Hidden on Desktop) */
+.mobile-menu-btn {
+  display: none; background: transparent; border: none; cursor: pointer;
+  color: #1f2937; padding: 5px; margin-right: 10px;
+}
+
+/* Right side of header container */
+.header-right-group {
+  display: flex; align-items: center; gap: 14px;
+  margin-left: auto;
 }
 
 /* ===== CALLS DISPLAY ===== */
 .calls-wrapper {
   display: flex; align-items: center; gap: 10px;
-  margin-right: auto; padding-left: 20px;
 }
 .calls-btn {
   display:flex; align-items:center; gap:8px;
@@ -103,9 +113,9 @@ main.chat-container {
   font-weight:600; color:#1f2937; padding:6px 8px; border-radius:8px;
 }
 .call-bubble {
-  min-width: 30px; height: 30px; border-radius: 999px;
+  min-width: 28px; height: 28px; border-radius: 999px;
   display:flex; align-items:center; justify-content:center;
-  background: #f3f4f6; color:#111827; font-weight:700; font-size:13px;
+  background: #f3f4f6; color:#111827; font-weight:700; font-size:12px;
   border: 1px solid #e5e7eb;
 }
 
@@ -214,7 +224,7 @@ main.chat-container {
 }
 .modal-backdrop.show { display:flex; }
 .modal {
-  width: 420px; background:white; border-radius:12px; padding:20px; box-shadow:0 20px 40px rgba(0,0,0,0.2);
+  width: 420px; background:white; border-radius:12px; padding:20px; box-shadow:0 20px 40px rgba(0,0,0,0.2); margin: 20px;
 }
 .modal h3 { margin-bottom:10px; font-size:18px; }
 .modal p { color:#6b7280; margin-bottom:18px; }
@@ -222,11 +232,74 @@ main.chat-container {
 .btn-outline { background:transparent; border:1px solid #e5e7eb; padding:8px 12px; border-radius:8px; cursor:pointer; }
 .btn-primary { background:#2563eb; color:white; padding:8px 12px; border-radius:8px; border:none; cursor:pointer; }
 
+/* ===== OVERLAY ===== */
+.sidebar-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 80;
+  display: none; opacity: 0; transition: opacity 0.3s ease;
+}
+.sidebar-overlay.show { display: block; opacity: 1; }
+
+/* ========================================================= */
+/* ===== MOBILE RESPONSIVE STYLES (Max Width 768px) ===== */
+/* ========================================================= */
+@media (max-width: 768px) {
+  /* 1. Hide Sidebar by default (move left) */
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+  }
+  
+  /* 2. Class to show sidebar */
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  /* 3. Main content takes full width */
+  main.chat-container {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  /* 4. Show Hamburger Button */
+  .mobile-menu-btn {
+    display: block;
+  }
+
+  /* 5. Adjust Header Layout */
+  .welcome-header {
+    padding: 10px 15px;
+  }
+  
+  /* 6. Adjust Chat Window Padding */
+  .chat-window {
+    padding: 15px 15px;
+  }
+  
+  /* 7. Adjust Input Bar */
+  .chat-bar {
+    padding: 15px;
+  }
+  
+  /* 8. Message bubbles take more width on phone */
+  .msg {
+    max-width: 85%;
+  }
+  
+  /* 9. Welcome screen text size */
+  .welcome-screen-container {
+    padding: 20px;
+  }
+  .welcome-screen-container h1 { font-size: 24px; }
+  .welcome-screen-container h2 { font-size: 16px; }
+}
+
 </style>
 </head>
 <body class="chat-body">
 
-<aside class="sidebar">
+<div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+<aside class="sidebar" id="sidebar">
   <div class="logo">
     <img src="image_10.png" alt="ThothMind Logo" class="sidebar-logo-img">
     <span>ThothMind</span>
@@ -262,36 +335,43 @@ main.chat-container {
 <main class="chat-container">
   
   <div class="welcome-header">
-    <div class="calls-wrapper" title="Remaining calls">
-      <button id="callsButton" class="calls-btn" type="button" aria-label="Calls">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
-          <path d="M12 18V6"></path>
-        </svg>
-        <div class="call-bubble" id="callsCount">0</div>
-      </button>
-    </div>
+    
+    <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open Menu">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+    </button>
 
-    <div class="profile-menu">
-      <button class="lang-btn-top" onclick="toggleLanguage()" id="topLangBtn">EN</button>
-      
-      <div class="profile-avatar-wrapper">
-        <img id="avatarButton" src="default.jpg" alt="Profile" class="profile-avatar">
-      </div>
-      
-      <div id="dropdownMenu" class="dropdown">
-        <h3 id="profileNickname">Nickname</h3>
-        <p id="profileEmail">email@example.com</p>
-        <input type="file" id="uploadPic" accept="image/*" style="display:none;">
-        <div class="profile-buttons">
-          <button id="changePicBtn" class="btn primary">Change Picture</button>
-          <button id="removePicBtn" class="btn danger">Remove Picture</button>
+    <div class="header-right-group">
+        <div class="calls-wrapper" title="Remaining calls">
+          <button id="callsButton" class="calls-btn" type="button" aria-label="Calls">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
+              <path d="M12 18V6"></path>
+            </svg>
+            <div class="call-bubble" id="callsCount">0</div>
+          </button>
         </div>
-        <p class="profile-desc" id="profileDesc">Update your avatar.</p>
-        <button class="logout-text-btn" onclick="logoutUser()" id="btnLogoutInside">Log Out</button>
-      </div>
-    </div> 
+
+        <div class="profile-menu">
+          <button class="lang-btn-top" onclick="toggleLanguage()" id="topLangBtn">EN</button>
+          
+          <div class="profile-avatar-wrapper">
+            <img id="avatarButton" src="default.jpg" alt="Profile" class="profile-avatar">
+          </div>
+          
+          <div id="dropdownMenu" class="dropdown">
+            <h3 id="profileNickname">Nickname</h3>
+            <p id="profileEmail">email@example.com</p>
+            <input type="file" id="uploadPic" accept="image/*" style="display:none;">
+            <div class="profile-buttons">
+              <button id="changePicBtn" class="btn primary">Change Picture</button>
+              <button id="removePicBtn" class="btn danger">Remove Picture</button>
+            </div>
+            <p class="profile-desc" id="profileDesc">Update your avatar.</p>
+            <button class="logout-text-btn" onclick="logoutUser()" id="btnLogoutInside">Log Out</button>
+          </div>
+        </div> 
+    </div>
   </div>
 
   <div id="chat" class="chat-window">
@@ -341,6 +421,11 @@ main.chat-container {
   const historyListEl = document.getElementById('historyList');
   const newChatBtn = document.getElementById('newChatBtn');
 
+  // MOBILE MENU ELEMENTS
+  const sidebar = document.getElementById('sidebar');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+
   let userEmail = localStorage.getItem('userEmail') || 'guest@example.com'; 
   let nickname = localStorage.getItem('nickname') || 'User';
   const subjectItems = document.querySelectorAll('.subject-item');
@@ -349,6 +434,30 @@ main.chat-container {
   
   // CURRENT ACTIVE CHAT ID (null = new session)
   let activeChatId = null;
+
+  /* =========================================================
+     MOBILE MENU LOGIC (NEW)
+     ========================================================= */
+  
+  function toggleSidebar() {
+    const isOpen = sidebar.classList.contains('open');
+    if (isOpen) {
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('show');
+    } else {
+      sidebar.classList.add('open');
+      sidebarOverlay.classList.add('show');
+    }
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    sidebarOverlay.classList.remove('show');
+  }
+
+  mobileMenuBtn.addEventListener('click', toggleSidebar);
+  sidebarOverlay.addEventListener('click', closeSidebar);
+
 
   /* =========================================================
      HISTORY LOGIC (GROUPED BY SESSION)
@@ -405,6 +514,9 @@ main.chat-container {
          allHist.forEach(x => x.classList.remove('active'));
          li.classList.add('active');
          subjectItems.forEach(x => x.classList.remove('active'));
+         
+         // Close sidebar on mobile when item selected
+         if(window.innerWidth <= 768) closeSidebar();
       });
 
       historyListEl.appendChild(li);
@@ -421,6 +533,9 @@ main.chat-container {
     subjectItems.forEach(li => {
       if(li.dataset.subject === selectedSubject) li.classList.add('active');
     });
+
+    // Close sidebar on mobile
+    if(window.innerWidth <= 768) closeSidebar();
   }
 
   newChatBtn.addEventListener('click', startNewChat);
@@ -629,6 +744,9 @@ main.chat-container {
       localStorage.setItem('selectedSubject', selectedSubject);
       updateWelcomeText();
       welcomeScreen.classList.remove('hidden');
+
+      // Close sidebar on mobile
+      if(window.innerWidth <= 768) closeSidebar();
     });
   });
 
@@ -733,10 +851,8 @@ main.chat-container {
   const changeBtn = document.getElementById('changePicBtn');
   const removeBtn = document.getElementById('removePicBtn');
 
-  // Trigger file selection
   changeBtn.addEventListener('click', () => uploadInput.click());
 
-  // Handle upload
   uploadInput.addEventListener('change', async (event) => {
       const file = event.target.files[0];
       if (!file) return;
@@ -748,7 +864,6 @@ main.chat-container {
 
       try {
           const avatarData = await convertFileToBase64(file);
-          
           if (avatarBtn) avatarBtn.src = avatarData;
           localStorage.setItem('userAvatar', avatarData);
 
@@ -759,10 +874,7 @@ main.chat-container {
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ email: email, avatarData: avatarData })
               });
-              
-              if (!res.ok) {
-                  console.error("Failed to sync avatar with server");
-              }
+              if (!res.ok) console.error("Failed to sync avatar with server");
           }
       } catch (err) { 
           console.error(err);
@@ -770,27 +882,18 @@ main.chat-container {
       }
   });
 
-  // --- UPDATED REMOVE LOGIC (Syncs with Server) ---
   removeBtn.addEventListener('click', async () => {
-      // 1. Update UI and Local Storage immediately
       if (avatarBtn) avatarBtn.src = 'default.jpg';
       localStorage.removeItem('userAvatar');
       
       const email = localStorage.getItem('userEmail');
       if (email) {
           try {
-              // 2. Send "null" to server to clear the DB
-              const res = await fetch('/api/avatar', {
+              await fetch('/api/avatar', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ email: email, avatarData: null })
               });
-              
-              if (!res.ok) {
-                  console.error("Server failed to delete avatar");
-              } else {
-                  console.log("Avatar removed from server.");
-              }
           } catch (err) {
               console.error(err);
           }
