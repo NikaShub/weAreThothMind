@@ -49,26 +49,68 @@ body.chat-body {
 
 /* LIST STYLES */
 .sidebar-list { list-style: none; padding: 0; }
-.sidebar-list li {
+
+/* PARENT MENU ITEM (ACCORDION) */
+.menu-group {
+  margin-bottom: 4px;
+}
+
+.menu-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: 8px;
+  cursor: pointer; color: #4b5563; font-weight: 600; font-size: 15px;
+  transition: all 0.2s ease;
+}
+.menu-header:hover { background: #f3f4f6; color: #111827; }
+
+.menu-header-content { display: flex; align-items: center; gap: 12px; }
+.menu-header svg { color: #9ca3af; transition: color 0.2s; }
+.menu-header:hover svg { color: #111827; }
+
+/* ARROW ROTATION */
+.chevron-icon { transition: transform 0.2s ease; }
+.menu-group.open .chevron-icon { transform: rotate(180deg); }
+
+/* SUBMENU LIST */
+.submenu {
+  list-style: none; padding-left: 42px; display: none; margin-top: 2px;
+}
+.menu-group.open .submenu { display: block; animation: slideDown 0.2s ease-in-out; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.submenu li {
+  padding: 8px 10px; border-radius: 6px;
+  cursor: pointer; color: #6b7280; font-size: 14px; font-weight: 500;
+  margin-bottom: 2px; transition: all 0.2s;
+}
+.submenu li:hover { color: #111827; background: #f9fafb; }
+
+/* ACTIVE SUB-ITEM */
+.submenu li.active {
+  color: #2563eb; background: #eff6ff; font-weight: 600;
+}
+
+/* HISTORY ITEMS */
+.history-item {
   display: flex; align-items: center; gap: 12px;             
   padding: 10px 12px; margin-bottom: 4px; border-radius: 8px;
   cursor: pointer; color: #4b5563; font-weight: 500; font-size: 15px;
   transition: all 0.2s ease;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.sidebar-list li:hover { background: #f3f4f6; color: #111827; }
-
-/* ACTIVE STATE (Blue) */
-.sidebar-list li.active {
+.history-item:hover { background: #f3f4f6; color: #111827; }
+.history-item.active {
   background: #2563eb; color: white; font-weight: 600; 
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
+.history-item svg { flex-shrink: 0; color: #9ca3af; transition: color 0.2s; }
+.history-item:hover svg { color: #111827; }
+.history-item.active svg { color: white; }
 
-.sidebar-list li svg { flex-shrink: 0; color: #9ca3af; transition: color 0.2s; }
-.sidebar-list li:hover svg { color: #111827; }
-.sidebar-list li.active svg { color: white; }
-
-/* HISTORY SPECIFIC */
 .history-item-text {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px;
 }
@@ -87,7 +129,7 @@ main.chat-container {
 /* ===== TOP NAV ===== */
 .welcome-header {
   padding: 10px 20px; background: rgba(255, 255, 255, 0.95);
-  display: flex; align-items: center; justify-content: space-between; /* Changed for mobile layout */
+  display: flex; align-items: center; justify-content: space-between; 
   height: 60px; z-index: 10; border-bottom: 1px solid #f3f4f6;
 }
 
@@ -243,56 +285,21 @@ main.chat-container {
 /* ===== MOBILE RESPONSIVE STYLES (Max Width 768px) ===== */
 /* ========================================================= */
 @media (max-width: 768px) {
-  /* 1. Hide Sidebar by default (move left) */
   .sidebar {
     transform: translateX(-100%);
     box-shadow: 4px 0 15px rgba(0,0,0,0.1);
   }
-  
-  /* 2. Class to show sidebar */
-  .sidebar.open {
-    transform: translateX(0);
-  }
-
-  /* 3. Main content takes full width */
-  main.chat-container {
-    margin-left: 0;
-    width: 100%;
-  }
-
-  /* 4. Show Hamburger Button */
-  .mobile-menu-btn {
-    display: block;
-  }
-
-  /* 5. Adjust Header Layout */
-  .welcome-header {
-    padding: 10px 15px;
-  }
-  
-  /* 6. Adjust Chat Window Padding */
-  .chat-window {
-    padding: 15px 15px;
-  }
-  
-  /* 7. Adjust Input Bar */
-  .chat-bar {
-    padding: 15px;
-  }
-  
-  /* 8. Message bubbles take more width on phone */
-  .msg {
-    max-width: 85%;
-  }
-  
-  /* 9. Welcome screen text size */
-  .welcome-screen-container {
-    padding: 20px;
-  }
+  .sidebar.open { transform: translateX(0); }
+  main.chat-container { margin-left: 0; width: 100%; }
+  .mobile-menu-btn { display: block; }
+  .welcome-header { padding: 10px 15px; }
+  .chat-window { padding: 15px 15px; }
+  .chat-bar { padding: 15px; }
+  .msg { max-width: 85%; }
+  .welcome-screen-container { padding: 20px; }
   .welcome-screen-container h1 { font-size: 24px; }
   .welcome-screen-container h2 { font-size: 16px; }
 }
-
 </style>
 </head>
 <body class="chat-body">
@@ -307,17 +314,43 @@ main.chat-container {
   
   <div class="sidebar-section">
     <div class="sidebar-section-header">
-       <h3 id="header-subjects">CS Rooms</h3>
+       <h3 id="header-subjects">Subjects</h3>
     </div>
     <ul class="sidebar-list">
-      <li data-subject="Computer Science" class="subject-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-        <span id="sub-cs">Computer Science</span>
+      
+      <li class="menu-group" id="group-cs">
+        <div class="menu-header" onclick="toggleMenu('group-cs')">
+           <div class="menu-header-content">
+             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+             <span id="label-cs">Computer Science</span>
+           </div>
+           <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <ul class="submenu">
+          <li data-subject="Python" class="subject-item"><span id="item-python">Python</span></li>
+          <li data-subject="Java" class="subject-item"><span id="item-java">Java</span></li>
+          <li data-subject="C++" class="subject-item"><span id="item-cpp">C++</span></li>
+          <li data-subject="Algorithms" class="subject-item"><span id="item-algo">Algorithms</span></li>
+          <li data-subject="Databases" class="subject-item"><span id="item-db">Databases</span></li>
+        </ul>
       </li>
-      <li data-subject="Mathematics" class="subject-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-        <span id="sub-math">Mathematics</span>
+
+      <li class="menu-group" id="group-math">
+        <div class="menu-header" onclick="toggleMenu('group-math')">
+           <div class="menu-header-content">
+             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+             <span id="label-math">Mathematics</span>
+           </div>
+           <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <ul class="submenu">
+          <li data-subject="Linear Algebra" class="subject-item"><span id="item-linalg">Linear Algebra</span></li>
+          <li data-subject="Calculus" class="subject-item"><span id="item-calc">Calculus</span></li>
+          <li data-subject="Geometry" class="subject-item"><span id="item-geo">Geometry</span></li>
+          <li data-subject="Algebra" class="subject-item"><span id="item-alg">Algebra</span></li>
+        </ul>
       </li>
+
     </ul>
   </div>
 
@@ -333,9 +366,7 @@ main.chat-container {
 </aside>
 
 <main class="chat-container">
-  
   <div class="welcome-header">
-    
     <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open Menu">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
     </button>
@@ -376,10 +407,10 @@ main.chat-container {
 
   <div id="chat" class="chat-window">
     <div id="welcomeScreen" class="welcome-screen-container">
-       <h1>ThothMind Chatbot</h1>
+       <h1 id="welcomeTitle">Welcome, User</h1>
        <h2 id="welcomeSub">Welcome to the <b>Computer Science</b> room!</h2>
        <p id="welcomeDesc">
-         You are in the Computer Science room. Ask me anything about Python, Java, C++, or Algorithms. I'm here to guide you through your journey!
+         Select a topic to begin your learning journey.
        </p>
     </div>
   </div>
@@ -415,9 +446,12 @@ main.chat-container {
   const chat = document.getElementById('chat');
   const input = document.getElementById('input');
   const sendBtn = document.getElementById('send');
+  
   const welcomeScreen = document.getElementById('welcomeScreen');
+  const welcomeTitle = document.getElementById('welcomeTitle'); // NEW
   const welcomeSub = document.getElementById('welcomeSub');
   const welcomeDesc = document.getElementById('welcomeDesc');
+  
   const historyListEl = document.getElementById('historyList');
   const newChatBtn = document.getElementById('newChatBtn');
 
@@ -428,17 +462,26 @@ main.chat-container {
 
   let userEmail = localStorage.getItem('userEmail') || 'guest@example.com'; 
   let nickname = localStorage.getItem('nickname') || 'User';
+  
+  // Update the title with the user's nickname immediately
+  if(welcomeTitle) welcomeTitle.innerText = `Welcome, ${nickname}`;
+
   const subjectItems = document.querySelectorAll('.subject-item');
   
-  let selectedSubject = localStorage.getItem('selectedSubject') || 'Computer Science'; 
+  let selectedSubject = localStorage.getItem('selectedSubject') || 'Python'; // Default to a specific topic
+  let currentLang = localStorage.getItem('thothLang') || 'en';
   
   // CURRENT ACTIVE CHAT ID (null = new session)
   let activeChatId = null;
 
   /* =========================================================
-     MOBILE MENU LOGIC (NEW)
+     ACCORDION / MENU LOGIC
      ========================================================= */
-  
+  function toggleMenu(id) {
+    const el = document.getElementById(id);
+    if(el) el.classList.toggle('open');
+  }
+
   function toggleSidebar() {
     const isOpen = sidebar.classList.contains('open');
     if (isOpen) {
@@ -449,32 +492,23 @@ main.chat-container {
       sidebarOverlay.classList.add('show');
     }
   }
-
   function closeSidebar() {
     sidebar.classList.remove('open');
     sidebarOverlay.classList.remove('show');
   }
-
   mobileMenuBtn.addEventListener('click', toggleSidebar);
   sidebarOverlay.addEventListener('click', closeSidebar);
 
 
   /* =========================================================
-     HISTORY LOGIC (GROUPED BY SESSION)
+     HISTORY LOGIC
      ========================================================= */
-  
-  function getHistoryKey() {
-    return 'thothHistory_' + userEmail;
-  }
-
+  function getHistoryKey() { return 'thothHistory_' + userEmail; }
   function getHistoryData() {
     const raw = localStorage.getItem(getHistoryKey());
     return raw ? JSON.parse(raw) : [];
   }
-
-  function saveHistoryData(data) {
-    localStorage.setItem(getHistoryKey(), JSON.stringify(data));
-  }
+  function saveHistoryData(data) { localStorage.setItem(getHistoryKey(), JSON.stringify(data)); }
 
   function loadHistory() {
     const history = getHistoryData();
@@ -492,33 +526,23 @@ main.chat-container {
     for (let i = history.length - 1; i >= 0; i--) {
       const session = history[i];
       const li = document.createElement('li');
+      li.className = 'history-item';
       li.title = session.title;
       
-      let icon = '';
-      if(session.subject === 'Mathematics') {
-         icon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`;
-      } else {
-         icon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
-      }
-
+      let icon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+      
       li.innerHTML = `${icon} <span class="history-item-text">${session.title}</span>`;
       
-      if (activeChatId === session.id) {
-          li.classList.add('active');
-      }
+      if (activeChatId === session.id) li.classList.add('active');
 
       li.addEventListener('click', () => {
          activeChatId = session.id;
          loadChatSession(session);
-         const allHist = historyListEl.querySelectorAll('li');
-         allHist.forEach(x => x.classList.remove('active'));
+         document.querySelectorAll('.history-item').forEach(x => x.classList.remove('active'));
          li.classList.add('active');
          subjectItems.forEach(x => x.classList.remove('active'));
-         
-         // Close sidebar on mobile when item selected
          if(window.innerWidth <= 768) closeSidebar();
       });
-
       historyListEl.appendChild(li);
     }
   }
@@ -528,24 +552,20 @@ main.chat-container {
     welcomeScreen.classList.remove('hidden');
     const existingMsgs = document.querySelectorAll('.msg');
     existingMsgs.forEach(m => m.remove());
-    document.querySelectorAll('.sidebar-list li').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.history-item').forEach(x => x.classList.remove('active'));
     
     subjectItems.forEach(li => {
       if(li.dataset.subject === selectedSubject) li.classList.add('active');
     });
 
-    // Close sidebar on mobile
     if(window.innerWidth <= 768) closeSidebar();
   }
-
   newChatBtn.addEventListener('click', startNewChat);
 
   function saveChatToHistory(subject, question, answer) {
      const history = getHistoryData();
      let sessionIndex = -1;
-     if (activeChatId) {
-        sessionIndex = history.findIndex(h => h.id === activeChatId);
-     }
+     if (activeChatId) sessionIndex = history.findIndex(h => h.id === activeChatId);
 
      if (sessionIndex !== -1) {
          history[sessionIndex].messages.push({ kind: 'you', text: question });
@@ -557,16 +577,12 @@ main.chat-container {
             id: newId,
             subject: subject,
             title: question, 
-            messages: [
-                { kind: 'you', text: question },
-                { kind: 'system', text: answer }
-            ],
+            messages: [{ kind: 'you', text: question }, { kind: 'system', text: answer }],
             lastActive: newId
          };
          history.push(newSession);
          activeChatId = newId; 
      }
-
      saveHistoryData(history);
      loadHistory(); 
   }
@@ -575,14 +591,11 @@ main.chat-container {
     welcomeScreen.classList.add('hidden');
     const existingMsgs = document.querySelectorAll('.msg');
     existingMsgs.forEach(m => m.remove());
-    session.messages.forEach(msg => {
-        addMessage(msg.kind, msg.text);
-    });
+    session.messages.forEach(msg => addMessage(msg.kind, msg.text));
     chat.scrollTop = chat.scrollHeight;
   }
 
   window.addEventListener('DOMContentLoaded', loadHistory);
-
 
   /* =========================================================
      CALLS LOGIC
@@ -595,9 +608,7 @@ main.chat-container {
 
   function getRemainingCalls() {
     const v = parseInt(localStorage.getItem('remainingCalls'), 10);
-    if (Number.isInteger(v) && v >= 0) return v;
-    localStorage.setItem('remainingCalls', '0'); 
-    return 0;
+    return (Number.isInteger(v) && v >= 0) ? v : 0;
   }
   function setRemainingCalls(n) {
     n = Math.max(0, Math.floor(Number(n) || 0));
@@ -619,44 +630,53 @@ main.chat-container {
     addMessage('system', `Purchased 5 calls. You now have ${newVal} calls.`, false);
     closeBuyModal();
   });
-
-  function openBuyModal(){
-    modalBackdrop.classList.add('show');
-    modalBackdrop.setAttribute('aria-hidden', 'false');
-  }
-  function closeBuyModal(){
-    modalBackdrop.classList.remove('show');
-    modalBackdrop.setAttribute('aria-hidden', 'true');
-  }
+  function openBuyModal(){ modalBackdrop.classList.add('show'); }
+  function closeBuyModal(){ modalBackdrop.classList.remove('show'); }
 
 
   /* =========================================================
-     SUBJECT / UI LOGIC
+     SUBJECT / TRANSLATION / WELCOME LOGIC
      ========================================================= */
+  
+  // Data Structure for ALL sub-subjects
   const subjectData = {
-    "Computer Science": {
-      en: { sub: "Welcome to the <b>Computer Science</b> room!", desc: "You are in the Computer Science room. Ask me anything about Python, Java, C++, or Algorithms. I'm here to guide you through your journey!" },
-      ka: { sub: "კეთილი იყოს თქვენი მობრძანება <b>კომპიუტერული მეცნიერების</b> ოთახში!", desc: "თქვენ იმყოფებით კომპიუტერული მეცნიერების ოთახში. მკითხეთ ნებისმიერი რამ ალგორითმებზე, Python-ზე ან Java-ზე." }
-    },
-    "Mathematics": {
-      en: { sub: "Welcome to the <b>Mathematics</b> room!", desc: "You are in the Mathematics room. Ask me anything about Algebra, Calculus, Geometry, Statistics or Linear Algebra." },
-      ka: { sub: "კეთილი იყოს თქვენი მობრძანება <b>მათემატიკის</b> ოთახში!", desc: "თქვენ იმყოფებით მათემატიკის ოთახში. მკითხეთ ალგებრის, კალკულუსის ან გეომეტრიის შესახებ." }
-    }
+    "Python": { en: "Python", ka: "Python" },
+    "Java": { en: "Java", ka: "Java" },
+    "C++": { en: "C++", ka: "C++" },
+    "Algorithms": { en: "Algorithms", ka: "ალგორითმები" },
+    "Databases": { en: "Databases", ka: "მონაცემთა ბაზები" },
+    "Linear Algebra": { en: "Linear Algebra", ka: "წრფივი ალგებრა" },
+    "Calculus": { en: "Calculus", ka: "კალკულუსი" },
+    "Geometry": { en: "Geometry", ka: "გეომეტრია" },
+    "Algebra": { en: "Algebra", ka: "ალგებრა" }
   };
 
   const dashTranslations = {
     en: { 
       "input-placeholder": "Ask your question here...", 
       "chat-you": "You",
-      "header-subjects": "CS Rooms",
+      "header-subjects": "Subjects",
       "header-history": "History of Chats",
       "txt-no-history": "No history yet...",
-      "sub-cs": "Computer Science", 
-      "sub-math": "Mathematics",
+      "label-cs": "Computer Science", 
+      "label-math": "Mathematics",
+      "item-python": "Python",
+      "item-java": "Java",
+      "item-cpp": "C++",
+      "item-algo": "Algorithms",
+      "item-db": "Databases",
+      "item-linalg": "Linear Algebra",
+      "item-calc": "Calculus",
+      "item-geo": "Geometry",
+      "item-alg": "Algebra",
       "btn-change": "Change Picture",
       "btn-remove": "Remove Picture",
       "btn-logout": "Log Out",
-      "prof-desc": "Update your avatar."
+      "prof-desc": "Update your avatar.",
+      "welcome-prefix": "Welcome to the ",
+      "welcome-suffix": " room!",
+      "welcome-desc-cs": "Ask us anything about coding, bugs, or logic.", // Changed me -> us
+      "welcome-desc-math": "Ask us anything about equations, proofs, or theorems." // Changed me -> us
     },
     ka: { 
       "input-placeholder": "დასვი შენი შეკითხვა...", 
@@ -664,52 +684,70 @@ main.chat-container {
       "header-subjects": "საგნები",
       "header-history": "ჩატების ისტორია",
       "txt-no-history": "ისტორია ცარიელია...",
-      "sub-cs": "კომპიუტერული მეცნიერება", 
-      "sub-math": "მათემატიკა", 
+      "label-cs": "კომპიუტერული მეცნიერება", 
+      "label-math": "მათემატიკა", 
+      "item-python": "Python",
+      "item-java": "Java",
+      "item-cpp": "C++",
+      "item-algo": "ალგორითმები",
+      "item-db": "მონაცემთა ბაზები",
+      "item-linalg": "წრფივი ალგებრა",
+      "item-calc": "კალკულუსი",
+      "item-geo": "გეომეტრია",
+      "item-alg": "ალგებრა",
       "btn-change": "სურათის შეცვლა",
       "btn-remove": "სურათის წაშლა",
       "btn-logout": "გასვლა",
-      "prof-desc": "განაახლეთ თქვენი ავატარი."
+      "prof-desc": "განაახლეთ თქვენი ავატარი.",
+      "welcome-prefix": "კეთილი იყოს თქვენი მობრძანება ",
+      "welcome-suffix": "-ს ოთახში!",
+      "welcome-desc-cs": "გვკითხე ნებისმიერი რამ კოდზე, ბაგებზე ან ლოგიკაზე.", // Changed mkithxe -> gvkithxe (us)
+      "welcome-desc-math": "გვკითხე ნებისმიერი რამ განტოლებებზე ან თეორემებზე." // Changed mkithxe -> gvkithxe (us)
     }
   };
 
-  let currentLang = localStorage.getItem('thothLang') || 'en';
-
   function applyLanguage() {
     const t = dashTranslations[currentLang];
-    const topBtn = document.getElementById("topLangBtn");
     
-    if(topBtn) topBtn.innerText = currentLang === 'en' ? 'EN' : 'KA';
+    // Static IDs
+    const ids = [
+        "topLangBtn", "input", "header-subjects", "header-history", "txt-no-history", 
+        "label-cs", "label-math", "item-python", "item-java", "item-cpp", "item-algo", "item-db",
+        "item-linalg", "item-calc", "item-geo", "item-alg",
+        "changePicBtn", "removePicBtn", "btnLogoutInside", "profileDesc"
+    ];
+
+    if(document.getElementById("topLangBtn")) document.getElementById("topLangBtn").innerText = currentLang === 'en' ? 'EN' : 'KA';
+    if(document.getElementById("input")) document.getElementById("input").placeholder = t["input-placeholder"];
     
-    const inputEl = document.getElementById("input");
-    if(inputEl) inputEl.placeholder = t["input-placeholder"];
-    
-    const headerSub = document.getElementById("header-subjects");
-    if(headerSub) headerSub.innerText = t["header-subjects"];
+    // Map text to remaining IDs
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if(!el) return;
+        
+        if(id === "header-subjects") el.innerText = t["header-subjects"];
+        if(id === "header-history") el.innerText = t["header-history"];
+        if(id === "txt-no-history") el.innerText = t["txt-no-history"];
+        
+        if(id === "label-cs") el.innerText = t["label-cs"];
+        if(id === "label-math") el.innerText = t["label-math"];
+        
+        if(id === "item-python") el.innerText = t["item-python"];
+        if(id === "item-java") el.innerText = t["item-java"];
+        if(id === "item-cpp") el.innerText = t["item-cpp"];
+        if(id === "item-algo") el.innerText = t["item-algo"];
+        if(id === "item-db") el.innerText = t["item-db"];
+        
+        if(id === "item-linalg") el.innerText = t["item-linalg"];
+        if(id === "item-calc") el.innerText = t["item-calc"];
+        if(id === "item-geo") el.innerText = t["item-geo"];
+        if(id === "item-alg") el.innerText = t["item-alg"];
 
-    const headerHist = document.getElementById("header-history");
-    if(headerHist) headerHist.innerText = t["header-history"];
-    
-    const txtHist = document.getElementById("txt-no-history");
-    if(txtHist) txtHist.innerText = t["txt-no-history"];
-
-    const subCs = document.getElementById("sub-cs");
-    if(subCs) subCs.innerText = t["sub-cs"];
-
-    const subMath = document.getElementById("sub-math");
-    if(subMath) subMath.innerText = t["sub-math"];
-
-    const btnChange = document.getElementById("changePicBtn");
-    if(btnChange) btnChange.innerText = t["btn-change"];
-
-    const btnRemove = document.getElementById("removePicBtn");
-    if(btnRemove) btnRemove.innerText = t["btn-remove"];
-
-    const btnLogout = document.getElementById("btnLogoutInside");
-    if(btnLogout) btnLogout.innerText = t["btn-logout"];
-
-    const profDesc = document.getElementById("profileDesc");
-    if(profDesc) profDesc.innerText = t["prof-desc"];
+        if(id === "changePicBtn") el.innerText = t["btn-change"];
+        if(id === "removePicBtn") el.innerText = t["btn-remove"];
+        if(id === "btnLogoutInside") el.innerText = t["btn-logout"];
+        if(id === "profileDesc") el.innerText = t["prof-desc"];
+    });
 
     updateWelcomeText();
   }
@@ -722,33 +760,53 @@ main.chat-container {
   }
   
   function updateWelcomeText() {
-    let key = selectedSubject;
-    if (!subjectData[key]) key = "Computer Science";
-    const data = subjectData[key][currentLang];
-    welcomeSub.innerHTML = data.sub; 
-    welcomeDesc.innerText = data.desc;
+    const t = dashTranslations[currentLang];
+    let topicName = selectedSubject;
+    
+    // Translate the topic name dynamically
+    if(subjectData[selectedSubject] && subjectData[selectedSubject][currentLang]) {
+        topicName = subjectData[selectedSubject][currentLang];
+    }
+
+    welcomeSub.innerHTML = `${t["welcome-prefix"]}<b>${topicName}</b>${t["welcome-suffix"]}`;
+    
+    // Choose description based on Category (Math vs CS)
+    const mathTopics = ["Linear Algebra", "Calculus", "Geometry", "Algebra"];
+    if(mathTopics.includes(selectedSubject)) {
+        welcomeDesc.innerText = t["welcome-desc-math"];
+    } else {
+        welcomeDesc.innerText = t["welcome-desc-cs"];
+    }
   }
 
+  // Bind clicks to subject items
   subjectItems.forEach(li => {
-      if(li.dataset.subject === selectedSubject) li.classList.add('active');
-  });
-  
-  applyLanguage();
-
-  subjectItems.forEach(li=>{
-    li.addEventListener('click', () => {
+    li.addEventListener('click', (e) => {
+      e.stopPropagation(); 
       startNewChat();
-      document.querySelectorAll('.sidebar-list li').forEach(x => x.classList.remove('active'));
+      
+      // Remove active from all items
+      subjectItems.forEach(x => x.classList.remove('active'));
       li.classList.add('active');
+      
       selectedSubject = li.dataset.subject;
       localStorage.setItem('selectedSubject', selectedSubject);
       updateWelcomeText();
-      welcomeScreen.classList.remove('hidden');
-
-      // Close sidebar on mobile
+      
       if(window.innerWidth <= 768) closeSidebar();
     });
   });
+  
+  // Highlight currently selected subject on load
+  subjectItems.forEach(li => {
+      if(li.dataset.subject === selectedSubject) {
+          li.classList.add('active');
+          const parentGroup = li.closest('.menu-group');
+          if(parentGroup) parentGroup.classList.add('open');
+      }
+  });
+
+  applyLanguage();
 
   /* ===== CHAT FUNCTIONS ===== */
   function addMessage(kind, text, isImage=false){
@@ -831,7 +889,6 @@ main.chat-container {
   window.addEventListener('click', () => dropdown.classList.remove('active'));
   document.getElementById('dropdownMenu').addEventListener('click', e => e.stopPropagation());
 
-  // --- LOGOUT LOGIC ---
   function logoutUser(){
     localStorage.removeItem('userEmail');
     localStorage.removeItem('nickname');
@@ -856,48 +913,20 @@ main.chat-container {
   uploadInput.addEventListener('change', async (event) => {
       const file = event.target.files[0];
       if (!file) return;
-
       if (file.size > 5 * 1024 * 1024) {
           alert("File is too large. Please use an image under 5MB.");
           return;
       }
-
       try {
           const avatarData = await convertFileToBase64(file);
           if (avatarBtn) avatarBtn.src = avatarData;
           localStorage.setItem('userAvatar', avatarData);
-
-          const email = localStorage.getItem('userEmail');
-          if (email) {
-              const res = await fetch('/api/avatar', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ email: email, avatarData: avatarData })
-              });
-              if (!res.ok) console.error("Failed to sync avatar with server");
-          }
-      } catch (err) { 
-          console.error(err);
-          alert('Error uploading picture.'); 
-      }
+      } catch (err) { alert('Error uploading picture.'); }
   });
 
   removeBtn.addEventListener('click', async () => {
       if (avatarBtn) avatarBtn.src = 'default.jpg';
       localStorage.removeItem('userAvatar');
-      
-      const email = localStorage.getItem('userEmail');
-      if (email) {
-          try {
-              await fetch('/api/avatar', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ email: email, avatarData: null })
-              });
-          } catch (err) {
-              console.error(err);
-          }
-      }
   });
 
 </script>
