@@ -443,6 +443,68 @@ app.get("/fix-db", async (req, res) => {
     res.send("❌ Error: " + err.message);
   }
 });
+
+// ==================================================================
+//  ADD THIS NEW SECTION TO YOUR SERVER.JS TO FIX THE LINK ISSUE
+// ==================================================================
+
+// 1. Endpoint for Admin to Accept/Reject (Generates the Link)
+app.get('/api/handle-question', (req, res) => {
+    const { id, action } = req.query;
+    const adminKey = req.headers['admin-key'];
+
+    // Basic security check (optional, but good)
+    if (!adminKey) return res.status(403).json({ error: "Unauthorized" });
+
+    // Find the question in your questions array/database
+    // (Assuming you have a variable named 'questions' storing them)
+    const questionIndex = questions.findIndex(q => q.id.toString() === id);
+
+    if (questionIndex === -1) {
+        return res.status(404).json({ message: "Question not found" });
+    }
+
+    if (action === 'accept') {
+        // Update status
+        questions[questionIndex].status = 'accepted';
+        
+        // GET THE LINK FROM YOUR ENVIRONMENT VARIABLES
+        const meetLink = process.env.GOOGLE_MEET_LINK || "https://meet.google.com/default-link-check-env";
+        
+        // Save the link to the question object so we can retrieve it later
+        questions[questionIndex].meetLink = meetLink;
+
+        // Send success back to Admin
+        res.json({ ok: true, meetLink: meetLink });
+
+    } else if (action === 'reject') {
+        questions[questionIndex].status = 'rejected';
+        res.json({ ok: true, message: "Question rejected" });
+    } else {
+        res.status(400).json({ message: "Invalid action" });
+    }
+});
+
+// 2. Endpoint for Student Polling (The one giving you the 404 Error)
+app.get('/api/check-status', (req, res) => {
+    const userEmail = req.query.email;
+
+    if (!userEmail) return res.status(400).json({ error: "Email required" });
+
+    // Find the most recent active question for this user
+    // We look for one that has a 'meetLink' saved to it
+    const myQuestion = questions
+        .filter(q => q.studentemail === userEmail && q.meetLink)
+        .sort((a, b) => b.time - a.time)[0]; // Get the newest one
+
+    if (myQuestion) {
+        // Found it! Send the link to the student
+        res.json({ meetLink: myQuestion.meetLink });
+    } else {
+        // No link yet, send empty response (student keeps waiting)
+        res.json({ meetLink: null });
+    }
+});
 // ========================
 // 6️⃣ Start Server
 // ========================
