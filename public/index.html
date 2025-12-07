@@ -193,6 +193,18 @@ main.chat-container {
   font-size: 15px; line-height: 1.5; position: relative;
   box-shadow: 0 1px 2px rgba(0,0,0,0.05); animation: fadeUp 0.3s ease;
 }
+/* SPECIAL STYLING FOR MEET LINK */
+.msg .meet-link-message {
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 8px;
+    display: block;
+}
+.msg .meet-link-message a {
+    color: #2563eb;
+    text-decoration: underline;
+    font-weight: 700;
+}
 @keyframes fadeUp { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
 
 .msg.you { background: #2563eb; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
@@ -281,9 +293,9 @@ main.chat-container {
 }
 .sidebar-overlay.show { display: block; opacity: 1; }
 
-/* ========================================================= */
-/* ===== MOBILE RESPONSIVE STYLES (Max Width 768px) ===== */
-/* ========================================================= */
+/* =========================================================
+     ===== MOBILE RESPONSIVE STYLES (Max Width 768px) =====
+     ========================================================= */
 @media (max-width: 768px) {
   .sidebar {
     transform: translateX(-100%);
@@ -393,12 +405,9 @@ main.chat-container {
           <div id="dropdownMenu" class="dropdown">
             <h3 id="profileNickname">Nickname</h3>
             <p id="profileEmail">email@example.com</p>
-            <input type="file" id="uploadPic" accept="image/*" style="display:none;">
             <div class="profile-buttons">
-              <button id="changePicBtn" class="btn primary">Change Picture</button>
-              <button id="removePicBtn" class="btn danger">Remove Picture</button>
-            </div>
-            <p class="profile-desc" id="profileDesc">Update your avatar.</p>
+              </div>
+            <p class="profile-desc" id="profileDesc">Your profile details.</p>
             <button class="logout-text-btn" onclick="logoutUser()" id="btnLogoutInside">Log Out</button>
           </div>
         </div> 
@@ -586,6 +595,20 @@ main.chat-container {
      saveHistoryData(history);
      loadHistory(); 
   }
+  
+  // New function to save the meet link to history
+  function saveMeetLinkToHistory(link) {
+    if (!activeChatId) return;
+    const history = getHistoryData();
+    const sessionIndex = history.findIndex(h => h.id === activeChatId);
+    if (sessionIndex !== -1) {
+        // Add the special link message to the history
+        history[sessionIndex].messages.push({ kind: 'system', text: `<span class="meet-link-message">Your tutor is ready! Click the link to start the call: <a href="${link}" target="_blank">Join Meeting</a></span>` });
+        history[sessionIndex].lastActive = Date.now();
+        saveHistoryData(history);
+        loadHistory(); 
+    }
+  }
 
   function loadChatSession(session) {
     welcomeScreen.classList.add('hidden');
@@ -669,14 +692,13 @@ main.chat-container {
       "item-calc": "Calculus",
       "item-geo": "Geometry",
       "item-alg": "Algebra",
-      "btn-change": "Change Picture",
-      "btn-remove": "Remove Picture",
+      // Removed picture-related text IDs: "btn-change", "btn-remove", 
       "btn-logout": "Log Out",
-      "prof-desc": "Update your avatar.",
+      "prof-desc": "Your profile details.", // Changed text to be generic
       "welcome-prefix": "Welcome to the ",
       "welcome-suffix": " room!",
-      "welcome-desc-cs": "Ask us anything about coding, bugs, or logic.", // Changed me -> us
-      "welcome-desc-math": "Ask us anything about equations, proofs, or theorems." // Changed me -> us
+      "welcome-desc-cs": "Ask us anything about coding, bugs, or logic.", 
+      "welcome-desc-math": "Ask us anything about equations, proofs, or theorems." 
     },
     ka: { 
       "input-placeholder": "დასვი შენი შეკითხვა...", 
@@ -695,14 +717,13 @@ main.chat-container {
       "item-calc": "კალკულუსი",
       "item-geo": "გეომეტრია",
       "item-alg": "ალგებრა",
-      "btn-change": "სურათის შეცვლა",
-      "btn-remove": "სურათის წაშლა",
+      // Removed picture-related text IDs: "btn-change", "btn-remove", 
       "btn-logout": "გასვლა",
-      "prof-desc": "განაახლეთ თქვენი ავატარი.",
+      "prof-desc": "თქვენი პროფილის დეტალები.", // Changed text to be generic
       "welcome-prefix": "კეთილი იყოს თქვენი მობრძანება ",
       "welcome-suffix": "-ს ოთახში!",
-      "welcome-desc-cs": "გვკითხე ნებისმიერი რამ კოდზე, ბაგებზე ან ლოგიკაზე.", // Changed mkithxe -> gvkithxe (us)
-      "welcome-desc-math": "გვკითხე ნებისმიერი რამ განტოლებებზე ან თეორემებზე." // Changed mkithxe -> gvkithxe (us)
+      "welcome-desc-cs": "გვკითხე ნებისმიერი რამ კოდზე, ბაგებზე ან ლოგიკაზე.", 
+      "welcome-desc-math": "გვკითხე ნებისმიერი რამ განტოლებებზე ან თეორემებზე." 
     }
   };
 
@@ -714,7 +735,7 @@ main.chat-container {
         "topLangBtn", "input", "header-subjects", "header-history", "txt-no-history", 
         "label-cs", "label-math", "item-python", "item-java", "item-cpp", "item-algo", "item-db",
         "item-linalg", "item-calc", "item-geo", "item-alg",
-        "changePicBtn", "removePicBtn", "btnLogoutInside", "profileDesc"
+        "btnLogoutInside", "profileDesc" // Removed change/remove button IDs
     ];
 
     if(document.getElementById("topLangBtn")) document.getElementById("topLangBtn").innerText = currentLang === 'en' ? 'EN' : 'KA';
@@ -743,8 +764,6 @@ main.chat-container {
         if(id === "item-geo") el.innerText = t["item-geo"];
         if(id === "item-alg") el.innerText = t["item-alg"];
 
-        if(id === "changePicBtn") el.innerText = t["btn-change"];
-        if(id === "removePicBtn") el.innerText = t["btn-remove"];
         if(id === "btnLogoutInside") el.innerText = t["btn-logout"];
         if(id === "profileDesc") el.innerText = t["prof-desc"];
     });
@@ -823,6 +842,23 @@ main.chat-container {
     chat.appendChild(d);
     chat.scrollTop=chat.scrollHeight;
   }
+  
+  // New function to display the meet link clearly
+  function displayAdminLink(link) {
+    const t = dashTranslations[currentLang];
+    const linkMessage = `<span class="meet-link-message">${currentLang === 'en' ? 'Your tutor is ready! Click the link to start the call: ' : 'თქვენი მასწავლებელი მზადაა! დააჭირეთ ბმულს ზარის დასაწყებად: '}<a href="${link}" target="_blank">${currentLang === 'en' ? 'Join Meeting' : 'შეუერთდით შეხვედრას'}</a></span>`;
+    
+    // Use addMessage to display the special link message
+    const d=document.createElement('div');
+    d.className='msg system';
+    d.innerHTML=`<strong>ThothMind</strong>${linkMessage}`;
+    chat.appendChild(d);
+    chat.scrollTop=chat.scrollHeight;
+    
+    // Also save it to history
+    saveMeetLinkToHistory(link);
+  }
+
 
   async function sendQuestion(){
     const q = input.value.trim();
@@ -857,9 +893,19 @@ main.chat-container {
       const json = await res.json();
       loading.remove();
 
-      if(res.ok && json && json.ok) {
-        addMessage('system', json.message);
-        saveChatToHistory(selectedSubject, q, json.message);
+      if(res.ok && json) {
+        if(json.ok && json.message) {
+            addMessage('system', json.message);
+            saveChatToHistory(selectedSubject, q, json.message);
+        }
+        
+        // **NEW LOGIC: Check for the meetLink from the server**
+        if (json.meetLink) {
+            displayAdminLink(json.meetLink); // Display the link in chat
+        } else if (!json.ok) {
+             addMessage('system','Error: ' + (json.error || 'unknown'));
+        }
+
       } else {
         addMessage('system','Error: ' + (json.error || 'unknown'));
       }
@@ -872,13 +918,15 @@ main.chat-container {
   sendBtn.addEventListener('click', sendQuestion);
   input.addEventListener('keydown', e=>{ if(e.key==='Enter') sendQuestion(); });
 
-  /* ===== PROFILE LOGIC ===== */
+  /* ===== PROFILE LOGIC (Cleaned) ===== */
   const avatarBtn = document.getElementById('avatarButton');
   const dropdown = document.getElementById('dropdownMenu');
   
+  // NOTE: Keeping the local storage and default.jpg logic, but removing the update functionality
   const savedAvatar = localStorage.getItem('userAvatar');
   if (avatarBtn) avatarBtn.src = savedAvatar ? savedAvatar : 'default.jpg';
   document.getElementById('profileNickname').textContent = nickname;
+  document.getElementById('profileEmail').textContent = userEmail; // Ensure email is displayed
 
   if(avatarBtn) {
       avatarBtn.addEventListener('click', (e) => {
@@ -896,38 +944,7 @@ main.chat-container {
     window.location.href='home.html';
   }
 
-  function convertFileToBase64(file) {
-      return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.readAsDataURL(file);
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = error => reject(error);
-      });
-  }
-  const uploadInput = document.getElementById('uploadPic');
-  const changeBtn = document.getElementById('changePicBtn');
-  const removeBtn = document.getElementById('removePicBtn');
-
-  changeBtn.addEventListener('click', () => uploadInput.click());
-
-  uploadInput.addEventListener('change', async (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-      if (file.size > 5 * 1024 * 1024) {
-          alert("File is too large. Please use an image under 5MB.");
-          return;
-      }
-      try {
-          const avatarData = await convertFileToBase64(file);
-          if (avatarBtn) avatarBtn.src = avatarData;
-          localStorage.setItem('userAvatar', avatarData);
-      } catch (err) { alert('Error uploading picture.'); }
-  });
-
-  removeBtn.addEventListener('click', async () => {
-      if (avatarBtn) avatarBtn.src = 'default.jpg';
-      localStorage.removeItem('userAvatar');
-  });
+  // REMOVED: Picture upload/removal functions and listeners.
 
 </script>
 </body>

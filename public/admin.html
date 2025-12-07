@@ -152,10 +152,12 @@
                     const linkContainer = card.querySelector('.meet-link-container');
                     
                     if (data.meetLink) {
+                        // This is the link that should be sent to the user in index.html
+                        // It is now displayed to the admin.
                         linkContainer.innerHTML = `
-                            <strong style="color: #22c55e;">Success!</strong>
+                            <strong style="color: #22c55e;">Accepted! Link generated:</strong>
                             <a href="${data.meetLink}" target="_blank" style="color: #facc15; font-weight: bold; display: block; margin-top: 5px;">
-                                Join Google Meet
+                                ${data.meetLink}
                             </a>`;
                         card.querySelector('.accept-btn').remove();
                         card.querySelector('.reject-btn').remove();
