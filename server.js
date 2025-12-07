@@ -9,7 +9,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import fetch from 'node-fetch';
 import dotenv from 'dotenv';
-import { query } from './db.js'; // <-- IMPORTANT: Ensure db.js exists
+import { query } from './db.js'; // Ensure db.js exists and is configured correctly
 
 dotenv.config();
 const app = express();
@@ -311,22 +311,14 @@ app.post("/api/question", async (req, res) => {
 // --- ADMIN: Login ---
 app.post("/api/admin-login", (req, res) => {
   const { email, password } = req.body;
-
-  // DEBUGGING: Print what was sent vs. what is expected
-  console.log("--------------------------------");
-  console.log("Login Attempt:");
-  console.log("Sent Email:", email);
-  console.log("Expected Email:", process.env.ADMIN_EMAIL);
-  console.log("Sent Password:", password); 
-  console.log("Expected Password:", process.env.ADMIN_PASSWORD);
-  console.log("--------------------------------");
-
+  // Simple env check
   if (email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
     res.json({ success: true, key: process.env.ADMIN_PASSWORD }); 
   } else {
     res.status(401).json({ success: false, message: "Invalid credentials" });
   }
 });
+
 // --- ADMIN: Get Pending Questions (Secured) ---
 app.get("/api/get-pending-questions", requireAdmin, async (req, res) => {
   try {
@@ -354,7 +346,9 @@ app.get("/api/handle-question", requireAdmin, async (req, res) => {
     if (result.rowCount === 0) return res.status(404).json({ message: "Question not found or handled." });
 
     if (newStatus === 'accepted') {
-      res.json({ message: "accepted", meetLink: process.env.GOOGLE_MEET_LINK });
+      // ✅ Use environment variable for the link
+      const link = process.env.GOOGLE_MEET_LINK || "https://meet.google.com/default-link-error";
+      res.json({ message: "accepted", meetLink: link });
     } else {
       res.json({ message: "rejected", meetLink: null });
     }
@@ -364,7 +358,36 @@ app.get("/api/handle-question", requireAdmin, async (req, res) => {
   }
 });
 
-// --- STUDENT: Check for Reply ---
+// --- STUDENT: Check Status (Polling) ---
+// ✅ This is the critical missing piece for index.html
+app.get('/api/check-status', async (req, res) => {
+    const userEmail = req.query.email;
+    if (!userEmail) return res.status(400).json({ error: "Email required" });
+
+    try {
+        // Find the most recent question for this student
+        const result = await query(
+            `SELECT * FROM questions WHERE studentEmail = $1 ORDER BY time DESC LIMIT 1`,
+            [userEmail]
+        );
+        
+        const latestQuestion = result.rows[0];
+
+        // If the question exists and the status is 'accepted'
+        if (latestQuestion && latestQuestion.status === 'accepted') {
+            const link = process.env.GOOGLE_MEET_LINK || "https://meet.google.com/default-link-error";
+            res.json({ meetLink: link });
+        } else {
+            // Still pending or rejected
+            res.json({ meetLink: null });
+        }
+    } catch (err) {
+        console.error("Check status error:", err);
+        res.json({ meetLink: null }); // Fail gracefully
+    }
+});
+
+// --- STUDENT: Check for Reply (Legacy - can keep for now) ---
 app.get("/api/check-for-reply", async (req, res) => {
   const { email } = req.query;
   if (!email) return res.status(400).json({ message: "No email provided." });
@@ -434,111 +457,35 @@ app.post("/api/deleteChats", async (req, res) => {
     res.status(500).json({ ok: false, error: "Failed to clear chat" });
   }
 });
-app.get("/fix-db", async (req, res) => {
-  try {
-    await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT");
-    await query("ALTER TABLE users ALTER COLUMN avatar TYPE TEXT");
-    res.send("✅ Database fixed! The avatar column can now hold large images.");
-  } catch (err) {
-    res.send("❌ Error: " + err.message);
-  }
-});
 
-// ==================================================================
-//  ADD THIS NEW SECTION TO YOUR SERVER.JS TO FIX THE LINK ISSUE
-// ==================================================================
-
-// 1. Endpoint for Admin to Accept/Reject (Generates the Link)
-app.get('/api/handle-question', (req, res) => {
-    const { id, action } = req.query;
-    const adminKey = req.headers['admin-key'];
-
-    // Basic security check (optional, but good)
-    if (!adminKey) return res.status(403).json({ error: "Unauthorized" });
-
-    // Find the question in your questions array/database
-    // (Assuming you have a variable named 'questions' storing them)
-    const questionIndex = questions.findIndex(q => q.id.toString() === id);
-
-    if (questionIndex === -1) {
-        return res.status(404).json({ message: "Question not found" });
-    }
-
-    if (action === 'accept') {
-        // Update status
-        questions[questionIndex].status = 'accepted';
-        
-        // GET THE LINK FROM YOUR ENVIRONMENT VARIABLES
-        const meetLink = process.env.GOOGLE_MEET_LINK || "https://meet.google.com/default-link-check-env";
-        
-        // Save the link to the question object so we can retrieve it later
-        questions[questionIndex].meetLink = meetLink;
-
-        // Send success back to Admin
-        res.json({ ok: true, meetLink: meetLink });
-
-    } else if (action === 'reject') {
-        questions[questionIndex].status = 'rejected';
-        res.json({ ok: true, message: "Question rejected" });
-    } else {
-        res.status(400).json({ message: "Invalid action" });
-    }
-});
-
-// 2. Endpoint for Student Polling (The one giving you the 404 Error)
-app.get('/api/check-status', (req, res) => {
-    const userEmail = req.query.email;
-
-    if (!userEmail) return res.status(400).json({ error: "Email required" });
-
-    // Find the most recent active question for this user
-    // We look for one that has a 'meetLink' saved to it
-    const myQuestion = questions
-        .filter(q => q.studentemail === userEmail && q.meetLink)
-        .sort((a, b) => b.time - a.time)[0]; // Get the newest one
-
-    if (myQuestion) {
-        // Found it! Send the link to the student
-        res.json({ meetLink: myQuestion.meetLink });
-    } else {
-        // No link yet, send empty response (student keeps waiting)
-        res.json({ meetLink: null });
-    }
-});
 // ========================
 // 6️⃣ Start Server
 // ========================
 app.listen(PORT, () => console.log(`🚀 Server running at http://localhost:${PORT}`));
 
 // ==========================================
-// 🛠️ DEBUG & FIX ROUTES (Add this temporarily)
+// 🛠️ DEBUG & FIX ROUTES
 // ==========================================
-
-// 1. Fix the Database Column for Images
 app.get("/fix-db", async (req, res) => {
   try {
-    // This command forces the avatar column to hold unlimited text
     await query("ALTER TABLE users ALTER COLUMN avatar TYPE TEXT");
     res.send("✅ Database Fixed! You can now upload profile pictures.");
   } catch (err) {
-    // If it fails, print why
     res.send("❌ Database Error: " + err.message);
   }
 });
 
-// 2. Test Email Sending (To see the real error)
 app.get("/test-email", async (req, res) => {
   try {
     const testEmail = process.env.FROM_EMAIL || "test@example.com";
     await sgMail.send({
-      to: testEmail, // Sending to yourself
+      to: testEmail, 
       from: testEmail, 
       subject: "Test Email from ThothMind",
       text: "If you see this, SendGrid is working!"
     });
     res.send(`✅ Email sent successfully to ${testEmail}!`);
   } catch (err) {
-    // This will print the EXACT reason SendGrid is failing
     console.error(err);
     if (err.response) {
       res.send("❌ SendGrid Error: " + JSON.stringify(err.response.body));
