@@ -507,7 +507,7 @@ main.chat-container {
 
 
   /* =========================================================
-     HISTORY LOGIC
+     HISTORY LOGIC (UPDATED ICONS)
      ========================================================= */
   function getHistoryKey() { return 'thothHistory_' + userEmail; }
   function getHistoryData() {
@@ -529,13 +529,27 @@ main.chat-container {
        return;
     }
 
+    // Define Math subjects to determine icon
+    const mathSubjects = ["Linear Algebra", "Calculus", "Geometry", "Algebra", "Mathematics"];
+
     for (let i = history.length - 1; i >= 0; i--) {
       const session = history[i];
       const li = document.createElement('li');
       li.className = 'history-item';
       li.title = session.title;
       
-      let icon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+      // ICONS
+      // Code Icon (default for CS)
+      const codeIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
+      
+      // Math Icon
+      const mathIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`;
+      
+      // Logic: If subject is math, show math icon, else show code icon
+      let icon = codeIcon;
+      if (session.subject && mathSubjects.includes(session.subject)) {
+          icon = mathIcon;
+      }
       
       li.innerHTML = `${icon} <span class="history-item-text">${session.title}</span>`;
       
@@ -555,7 +569,7 @@ main.chat-container {
 
   function startNewChat() {
     activeChatId = null; 
-    stopPolling(); // Stop any pending polls if we start a new chat
+    stopPolling(); 
     welcomeScreen.classList.remove('hidden');
     const existingMsgs = document.querySelectorAll('.msg');
     existingMsgs.forEach(m => m.remove());
@@ -599,7 +613,12 @@ main.chat-container {
     const history = getHistoryData();
     const sessionIndex = history.findIndex(h => h.id === activeChatId);
     if (sessionIndex !== -1) {
-        history[sessionIndex].messages.push({ kind: 'system', text: `<span class="meet-link-message">Your tutor is ready! Click the link to start the call: <a href="${link}" target="_blank">Join Meeting</a></span>` });
+        // We save the raw link and handle translation in display logic usually, 
+        // but for history we'll save the raw English HTML for now, or the link itself.
+        // To keep it simple, we just save the link message.
+        const t = dashTranslations[currentLang];
+        const msg = `<span class="meet-link-message">${t['msg-ready']} <a href="${link}" target="_blank">${t['btn-join']}</a></span>`;
+        history[sessionIndex].messages.push({ kind: 'system', text: msg });
         history[sessionIndex].lastActive = Date.now();
         saveHistoryData(history);
         loadHistory(); 
@@ -690,7 +709,11 @@ main.chat-container {
       "welcome-prefix": "Welcome to the ",
       "welcome-suffix": " room!",
       "welcome-desc-cs": "Ask us anything about coding, bugs, or logic.", 
-      "welcome-desc-math": "Ask us anything about equations, proofs, or theorems." 
+      "welcome-desc-math": "Ask us anything about equations, proofs, or theorems.",
+      // New Messages
+      "msg-received": "Question received! A tutor is reviewing it now.",
+      "msg-ready": "Your tutor is ready! Click the link to start the call: ",
+      "btn-join": "Join Meeting"
     },
     ka: { 
       "input-placeholder": "დასვი შენი შეკითხვა...", 
@@ -714,7 +737,11 @@ main.chat-container {
       "welcome-prefix": "კეთილი იყოს თქვენი მობრძანება ",
       "welcome-suffix": "-ს ოთახში!",
       "welcome-desc-cs": "გვკითხე ნებისმიერი რამ კოდზე, ბაგებზე ან ლოგიკაზე.", 
-      "welcome-desc-math": "გვკითხე ნებისმიერი რამ განტოლებებზე ან თეორემებზე." 
+      "welcome-desc-math": "გვკითხე ნებისმიერი რამ განტოლებებზე ან თეორემებზე.",
+      // New Messages
+      "msg-received": "კითხვა მიღებულია! მასწავლებელი განიხილავს მას.",
+      "msg-ready": "მასწავლებელი მზადაა! აქაა ლინკი მაგალითად: ",
+      "btn-join": "შეუერთდით შეხვედრას"
     }
   };
 
@@ -816,10 +843,10 @@ main.chat-container {
     chat.scrollTop=chat.scrollHeight;
   }
   
-  // Displays the admin link and saves it
+  // Displays the admin link and saves it (TRANSLATED)
   function displayAdminLink(link) {
     const t = dashTranslations[currentLang];
-    const linkMessage = `<span class="meet-link-message">${currentLang === 'en' ? 'Your tutor is ready! Click the link to start the call: ' : 'თქვენი მასწავლებელი მზადაა! დააჭირეთ ბმულს ზარის დასაწყებად: '}<a href="${link}" target="_blank">${currentLang === 'en' ? 'Join Meeting' : 'შეუერთდით შეხვედრას'}</a></span>`;
+    const linkMessage = `<span class="meet-link-message">${t['msg-ready']} <a href="${link}" target="_blank">${t['btn-join']}</a></span>`;
     
     const d=document.createElement('div');
     d.className='msg system';
@@ -840,11 +867,9 @@ main.chat-container {
       // Poll every 3 seconds
       pollInterval = setInterval(async () => {
           try {
-              // We ask the server: "Check status for my email"
               const res = await fetch(`/api/check-status?email=${encodeURIComponent(userEmail)}`);
               if (res.ok) {
                   const data = await res.json();
-                  // If server returns a meetLink, we display it and STOP polling
                   if (data.meetLink) {
                       displayAdminLink(data.meetLink);
                       stopPolling();
@@ -898,10 +923,13 @@ main.chat-container {
 
       if(res.ok && json) {
         if(json.ok && json.message) {
-            addMessage('system', json.message);
-            saveChatToHistory(selectedSubject, q, json.message);
+            // HERE IS THE FIX: Use local translation instead of server message
+            const t = dashTranslations[currentLang];
+            const msg = t['msg-received'];
             
-            // START POLLING NOW that the question is sent!
+            addMessage('system', msg);
+            saveChatToHistory(selectedSubject, q, msg);
+            
             startPolling();
         } else if (!json.ok) {
              addMessage('system','Error: ' + (json.error || 'unknown'));
