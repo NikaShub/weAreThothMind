@@ -139,11 +139,12 @@
         async function handleQuestion(event, id, action) {
             if (!confirm(`Are you sure you want to '${action}' this?`)) return;
 
-            const key = sessionStorage.getItem('adminKey'); // Get key from storage
+            const key = sessionStorage.getItem('adminKey'); 
 
             try {
+                // The server should use the GOOGLE_MEET_LINK environment variable when generating the response here
                 const res = await fetch(`/api/handle-question?id=${id}&action=${action}`, {
-                    headers: { 'admin-key': key } // SEND KEY TO SERVER
+                    headers: { 'admin-key': key } 
                 });
                 const data = await res.json();
                 
@@ -152,10 +153,9 @@
                     const linkContainer = card.querySelector('.meet-link-container');
                     
                     if (data.meetLink) {
-                        // This is the link that should be sent to the user in index.html
-                        // It is now displayed to the admin.
+                        // Display the generated link to the admin
                         linkContainer.innerHTML = `
-                            <strong style="color: #22c55e;">Accepted! Link generated:</strong>
+                            <strong style="color: #22c55e;">Success! Link Sent:</strong>
                             <a href="${data.meetLink}" target="_blank" style="color: #facc15; font-weight: bold; display: block; margin-top: 5px;">
                                 ${data.meetLink}
                             </a>`;
@@ -163,7 +163,6 @@
                         card.querySelector('.reject-btn').remove();
                     } else {
                         alert("Rejected successfully.");
-                        // Reload to refresh list
                         loadQuestions(key);
                     }
                 } else {

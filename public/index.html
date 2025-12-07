@@ -405,8 +405,7 @@ main.chat-container {
           <div id="dropdownMenu" class="dropdown">
             <h3 id="profileNickname">Nickname</h3>
             <p id="profileEmail">email@example.com</p>
-            <div class="profile-buttons">
-              </div>
+            <div class="profile-buttons"></div>
             <p class="profile-desc" id="profileDesc">Your profile details.</p>
             <button class="logout-text-btn" onclick="logoutUser()" id="btnLogoutInside">Log Out</button>
           </div>
@@ -457,7 +456,7 @@ main.chat-container {
   const sendBtn = document.getElementById('send');
   
   const welcomeScreen = document.getElementById('welcomeScreen');
-  const welcomeTitle = document.getElementById('welcomeTitle'); // NEW
+  const welcomeTitle = document.getElementById('welcomeTitle'); 
   const welcomeSub = document.getElementById('welcomeSub');
   const welcomeDesc = document.getElementById('welcomeDesc');
   
@@ -472,15 +471,13 @@ main.chat-container {
   let userEmail = localStorage.getItem('userEmail') || 'guest@example.com'; 
   let nickname = localStorage.getItem('nickname') || 'User';
   
-  // Update the title with the user's nickname immediately
   if(welcomeTitle) welcomeTitle.innerText = `Welcome, ${nickname}`;
 
   const subjectItems = document.querySelectorAll('.subject-item');
   
-  let selectedSubject = localStorage.getItem('selectedSubject') || 'Python'; // Default to a specific topic
+  let selectedSubject = localStorage.getItem('selectedSubject') || 'Python';
   let currentLang = localStorage.getItem('thothLang') || 'en';
   
-  // CURRENT ACTIVE CHAT ID (null = new session)
   let activeChatId = null;
 
   /* =========================================================
@@ -558,6 +555,7 @@ main.chat-container {
 
   function startNewChat() {
     activeChatId = null; 
+    stopPolling(); // Stop any pending polls if we start a new chat
     welcomeScreen.classList.remove('hidden');
     const existingMsgs = document.querySelectorAll('.msg');
     existingMsgs.forEach(m => m.remove());
@@ -596,13 +594,11 @@ main.chat-container {
      loadHistory(); 
   }
   
-  // New function to save the meet link to history
   function saveMeetLinkToHistory(link) {
     if (!activeChatId) return;
     const history = getHistoryData();
     const sessionIndex = history.findIndex(h => h.id === activeChatId);
     if (sessionIndex !== -1) {
-        // Add the special link message to the history
         history[sessionIndex].messages.push({ kind: 'system', text: `<span class="meet-link-message">Your tutor is ready! Click the link to start the call: <a href="${link}" target="_blank">Join Meeting</a></span>` });
         history[sessionIndex].lastActive = Date.now();
         saveHistoryData(history);
@@ -656,12 +652,9 @@ main.chat-container {
   function openBuyModal(){ modalBackdrop.classList.add('show'); }
   function closeBuyModal(){ modalBackdrop.classList.remove('show'); }
 
-
   /* =========================================================
      SUBJECT / TRANSLATION / WELCOME LOGIC
      ========================================================= */
-  
-  // Data Structure for ALL sub-subjects
   const subjectData = {
     "Python": { en: "Python", ka: "Python" },
     "Java": { en: "Java", ka: "Java" },
@@ -692,9 +685,8 @@ main.chat-container {
       "item-calc": "Calculus",
       "item-geo": "Geometry",
       "item-alg": "Algebra",
-      // Removed picture-related text IDs: "btn-change", "btn-remove", 
       "btn-logout": "Log Out",
-      "prof-desc": "Your profile details.", // Changed text to be generic
+      "prof-desc": "Your profile details.",
       "welcome-prefix": "Welcome to the ",
       "welcome-suffix": " room!",
       "welcome-desc-cs": "Ask us anything about coding, bugs, or logic.", 
@@ -717,9 +709,8 @@ main.chat-container {
       "item-calc": "კალკულუსი",
       "item-geo": "გეომეტრია",
       "item-alg": "ალგებრა",
-      // Removed picture-related text IDs: "btn-change", "btn-remove", 
       "btn-logout": "გასვლა",
-      "prof-desc": "თქვენი პროფილის დეტალები.", // Changed text to be generic
+      "prof-desc": "თქვენი პროფილის დეტალები.", 
       "welcome-prefix": "კეთილი იყოს თქვენი მობრძანება ",
       "welcome-suffix": "-ს ოთახში!",
       "welcome-desc-cs": "გვკითხე ნებისმიერი რამ კოდზე, ბაგებზე ან ლოგიკაზე.", 
@@ -729,19 +720,15 @@ main.chat-container {
 
   function applyLanguage() {
     const t = dashTranslations[currentLang];
-    
-    // Static IDs
     const ids = [
         "topLangBtn", "input", "header-subjects", "header-history", "txt-no-history", 
         "label-cs", "label-math", "item-python", "item-java", "item-cpp", "item-algo", "item-db",
-        "item-linalg", "item-calc", "item-geo", "item-alg",
-        "btnLogoutInside", "profileDesc" // Removed change/remove button IDs
+        "item-linalg", "item-calc", "item-geo", "item-alg", "btnLogoutInside", "profileDesc"
     ];
 
     if(document.getElementById("topLangBtn")) document.getElementById("topLangBtn").innerText = currentLang === 'en' ? 'EN' : 'KA';
     if(document.getElementById("input")) document.getElementById("input").placeholder = t["input-placeholder"];
     
-    // Map text to remaining IDs
     ids.forEach(id => {
         const el = document.getElementById(id);
         if(!el) return;
@@ -781,42 +768,28 @@ main.chat-container {
   function updateWelcomeText() {
     const t = dashTranslations[currentLang];
     let topicName = selectedSubject;
-    
-    // Translate the topic name dynamically
     if(subjectData[selectedSubject] && subjectData[selectedSubject][currentLang]) {
         topicName = subjectData[selectedSubject][currentLang];
     }
-
     welcomeSub.innerHTML = `${t["welcome-prefix"]}<b>${topicName}</b>${t["welcome-suffix"]}`;
-    
-    // Choose description based on Category (Math vs CS)
     const mathTopics = ["Linear Algebra", "Calculus", "Geometry", "Algebra"];
-    if(mathTopics.includes(selectedSubject)) {
-        welcomeDesc.innerText = t["welcome-desc-math"];
-    } else {
-        welcomeDesc.innerText = t["welcome-desc-cs"];
-    }
+    if(mathTopics.includes(selectedSubject)) welcomeDesc.innerText = t["welcome-desc-math"];
+    else welcomeDesc.innerText = t["welcome-desc-cs"];
   }
 
-  // Bind clicks to subject items
   subjectItems.forEach(li => {
     li.addEventListener('click', (e) => {
       e.stopPropagation(); 
       startNewChat();
-      
-      // Remove active from all items
       subjectItems.forEach(x => x.classList.remove('active'));
       li.classList.add('active');
-      
       selectedSubject = li.dataset.subject;
       localStorage.setItem('selectedSubject', selectedSubject);
       updateWelcomeText();
-      
       if(window.innerWidth <= 768) closeSidebar();
     });
   });
   
-  // Highlight currently selected subject on load
   subjectItems.forEach(li => {
       if(li.dataset.subject === selectedSubject) {
           li.classList.add('active');
@@ -843,22 +816,52 @@ main.chat-container {
     chat.scrollTop=chat.scrollHeight;
   }
   
-  // New function to display the meet link clearly
+  // Displays the admin link and saves it
   function displayAdminLink(link) {
     const t = dashTranslations[currentLang];
     const linkMessage = `<span class="meet-link-message">${currentLang === 'en' ? 'Your tutor is ready! Click the link to start the call: ' : 'თქვენი მასწავლებელი მზადაა! დააჭირეთ ბმულს ზარის დასაწყებად: '}<a href="${link}" target="_blank">${currentLang === 'en' ? 'Join Meeting' : 'შეუერთდით შეხვედრას'}</a></span>`;
     
-    // Use addMessage to display the special link message
     const d=document.createElement('div');
     d.className='msg system';
     d.innerHTML=`<strong>ThothMind</strong>${linkMessage}`;
     chat.appendChild(d);
     chat.scrollTop=chat.scrollHeight;
     
-    // Also save it to history
     saveMeetLinkToHistory(link);
   }
 
+  /* ===== POLLING MECHANISM ===== */
+  let pollInterval = null;
+
+  function startPolling() {
+      // Clear any existing poll to avoid duplicates
+      if (pollInterval) clearInterval(pollInterval);
+
+      // Poll every 3 seconds
+      pollInterval = setInterval(async () => {
+          try {
+              // We ask the server: "Check status for my email"
+              const res = await fetch(`/api/check-status?email=${encodeURIComponent(userEmail)}`);
+              if (res.ok) {
+                  const data = await res.json();
+                  // If server returns a meetLink, we display it and STOP polling
+                  if (data.meetLink) {
+                      displayAdminLink(data.meetLink);
+                      stopPolling();
+                  }
+              }
+          } catch (err) {
+              console.error("Polling error:", err);
+          }
+      }, 3000); 
+  }
+
+  function stopPolling() {
+      if (pollInterval) {
+          clearInterval(pollInterval);
+          pollInterval = null;
+      }
+  }
 
   async function sendQuestion(){
     const q = input.value.trim();
@@ -897,15 +900,12 @@ main.chat-container {
         if(json.ok && json.message) {
             addMessage('system', json.message);
             saveChatToHistory(selectedSubject, q, json.message);
-        }
-        
-        // **NEW LOGIC: Check for the meetLink from the server**
-        if (json.meetLink) {
-            displayAdminLink(json.meetLink); // Display the link in chat
+            
+            // START POLLING NOW that the question is sent!
+            startPolling();
         } else if (!json.ok) {
              addMessage('system','Error: ' + (json.error || 'unknown'));
         }
-
       } else {
         addMessage('system','Error: ' + (json.error || 'unknown'));
       }
@@ -922,11 +922,10 @@ main.chat-container {
   const avatarBtn = document.getElementById('avatarButton');
   const dropdown = document.getElementById('dropdownMenu');
   
-  // NOTE: Keeping the local storage and default.jpg logic, but removing the update functionality
   const savedAvatar = localStorage.getItem('userAvatar');
   if (avatarBtn) avatarBtn.src = savedAvatar ? savedAvatar : 'default.jpg';
   document.getElementById('profileNickname').textContent = nickname;
-  document.getElementById('profileEmail').textContent = userEmail; // Ensure email is displayed
+  document.getElementById('profileEmail').textContent = userEmail; 
 
   if(avatarBtn) {
       avatarBtn.addEventListener('click', (e) => {
@@ -943,9 +942,6 @@ main.chat-container {
     localStorage.removeItem('userAvatar'); 
     window.location.href='home.html';
   }
-
-  // REMOVED: Picture upload/removal functions and listeners.
-
 </script>
 </body>
 </html>
