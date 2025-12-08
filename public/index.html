@@ -25,7 +25,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
 
 body.chat-body { 
-  /* Use dvh (dynamic viewport height) for mobile browsers to account for address bars */
+  /* DVH for mobile browsers */
   height: 100dvh; 
   width: 100%;
   display: flex; 
@@ -48,12 +48,25 @@ body.chat-body {
 .sidebar .logo {
   display: flex; align-items: center; gap: 12px;
   font-size: 20px; font-weight: 700; color: #111827;
-  margin-bottom: 30px; cursor: pointer; padding-left: 5px;
+  margin-bottom: 20px; cursor: pointer; padding-left: 5px; flex-shrink: 0;
 }
 .sidebar-logo-img { width: 40px; height: 40px; object-fit: contain; }
 
-/* Sidebar Sections */
-.sidebar-section { flex-shrink: 0; margin-bottom: 20px; }
+/* SCROLL CONTAINER for Sidebar items */
+/* This ensures History and Subjects scroll together */
+.sidebar-scroll-content {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-right: 5px; /* prevent scrollbar overlap */
+}
+.sidebar-scroll-content::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll-content::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+
+
+/* Headers */
 .sidebar-section-header {
   display: flex; justify-content: space-between; align-items: center;
   margin-bottom: 10px; padding: 0 5px;
@@ -72,9 +85,7 @@ body.chat-body {
 .new-chat-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
 
 /* Menu Lists */
-.sidebar-list { list-style: none; padding: 0; overflow-y: auto; flex: 1; }
-.sidebar-list::-webkit-scrollbar { width: 4px; }
-.sidebar-list::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+.sidebar-list { list-style: none; padding: 0; }
 
 /* Parent Menu Item */
 .menu-group { margin-bottom: 4px; }
@@ -211,7 +222,7 @@ main.chat-container {
 .input-wrapper:focus-within { background: #ffffff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1); }
 .chat-bar input[type="text"] {
   flex: 1; background: transparent; border: none; outline: none;
-  color: #111827; font-size: 15px; padding: 8px 10px; min-width: 0; /* Important for flex child */
+  color: #111827; font-size: 15px; padding: 8px 10px; min-width: 0; 
 }
 
 /* Buttons */
@@ -267,47 +278,30 @@ main.chat-container {
    4. RESPONSIVE / MEDIA QUERIES
    ========================================= */
 
-/* Tablet & Smaller (Max 1024px) */
 @media (max-width: 1024px) {
-  /* Sidebar starts hidden on tablet to save space, or you can keep it visible if you prefer */
   .sidebar { transform: translateX(-100%); box-shadow: 4px 0 15px rgba(0,0,0,0.05); }
   .sidebar.open { transform: translateX(0); }
   
   main.chat-container { margin-left: 0; width: 100%; }
-  .mobile-menu-btn { display: flex; } /* Show hamburger on tablet */
+  .mobile-menu-btn { display: flex; } 
 }
 
-/* Mobile Devices (Max 768px) */
 @media (max-width: 768px) {
   .welcome-header { padding: 10px 15px; }
-  .chat-window { padding: 15px 10px; } /* Less padding on sides */
-  
-  /* Input bar touches bottom more cleanly */
+  .chat-window { padding: 15px 10px; } 
   .chat-bar { padding: 10px 15px 15px 15px; }
-  
   .msg { max-width: 85%; }
-  
-  /* Modal responsive */
   .modal { width: 90%; }
 }
 
-/* Small Phones (Max 480px) */
 @media (max-width: 480px) {
-  /* Hide non-essential header items to save space */
-  .calls-btn span { display: none; } /* Hide "Call" text if it exists */
+  .calls-btn span { display: none; } 
   .sidebar-logo-img { width: 30px; height: 30px; }
-  
   .welcome-screen-container h1 { font-size: 22px; }
-  
-  /* Make message bubbles wider on tiny screens */
   .msg { max-width: 90%; font-size: 14px; padding: 10px 12px; }
-  
-  /* Compact Header */
   .header-right-group { gap: 8px; }
   .profile-menu { gap: 8px; }
   .profile-avatar { width: 28px; height: 28px; }
-  
-  /* Input area compact */
   .input-wrapper { padding-left: 10px; border-radius: 20px; }
   .chat-bar input[type="text"] { font-size: 14px; }
 }
@@ -323,55 +317,59 @@ main.chat-container {
     <span>ThothMind</span>
   </div>
   
-  <div class="sidebar-section">
-    <div class="sidebar-section-header">
-       <h3 id="header-subjects">Subjects</h3>
-    </div>
-    <ul class="sidebar-list">
+  <div class="sidebar-scroll-content">
       
-      <li class="menu-group" id="group-cs">
-        <div class="menu-header" onclick="toggleMenu('group-cs')">
-           <div class="menu-header-content">
-             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-             <span id="label-cs">Computer Science</span>
-           </div>
-           <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      <div class="sidebar-section">
+        <div class="sidebar-section-header">
+           <h3 id="header-subjects">Subjects</h3>
         </div>
-        <ul class="submenu">
-          <li data-subject="Python" class="subject-item"><span id="item-python">Python</span></li>
-          <li data-subject="Java" class="subject-item"><span id="item-java">Java</span></li>
-          <li data-subject="C++" class="subject-item"><span id="item-cpp">C++</span></li>
-          <li data-subject="Algorithms" class="subject-item"><span id="item-algo">Algorithms</span></li>
-          <li data-subject="Databases" class="subject-item"><span id="item-db">Databases</span></li>
-        </ul>
-      </li>
+        <ul class="sidebar-list">
+          
+          <li class="menu-group" id="group-cs">
+            <div class="menu-header" onclick="toggleMenu('group-cs')">
+               <div class="menu-header-content">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                 <span id="label-cs">Computer Science</span>
+               </div>
+               <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <ul class="submenu">
+              <li data-subject="Python" class="subject-item"><span id="item-python">Python</span></li>
+              <li data-subject="Java" class="subject-item"><span id="item-java">Java</span></li>
+              <li data-subject="C++" class="subject-item"><span id="item-cpp">C++</span></li>
+              <li data-subject="Algorithms" class="subject-item"><span id="item-algo">Algorithms</span></li>
+              <li data-subject="Databases" class="subject-item"><span id="item-db">Databases</span></li>
+            </ul>
+          </li>
 
-      <li class="menu-group" id="group-math">
-        <div class="menu-header" onclick="toggleMenu('group-math')">
-           <div class="menu-header-content">
-             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-             <span id="label-math">Mathematics</span>
-           </div>
-           <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          <li class="menu-group" id="group-math">
+            <div class="menu-header" onclick="toggleMenu('group-math')">
+               <div class="menu-header-content">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                 <span id="label-math">Mathematics</span>
+               </div>
+               <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <ul class="submenu">
+              <li data-subject="Linear Algebra" class="subject-item"><span id="item-linalg">Linear Algebra</span></li>
+              <li data-subject="Calculus" class="subject-item"><span id="item-calc">Calculus</span></li>
+              <li data-subject="Geometry" class="subject-item"><span id="item-geo">Geometry</span></li>
+              <li data-subject="Algebra" class="subject-item"><span id="item-alg">Algebra</span></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section" style="border-top: 1px solid #f3f4f6; padding-top: 15px;">
+        <div class="sidebar-section-header">
+          <h3 id="header-history">History</h3>
+          <button id="newChatBtn" class="new-chat-btn" title="Start New Chat"> + New </button>
         </div>
-        <ul class="submenu">
-          <li data-subject="Linear Algebra" class="subject-item"><span id="item-linalg">Linear Algebra</span></li>
-          <li data-subject="Calculus" class="subject-item"><span id="item-calc">Calculus</span></li>
-          <li data-subject="Geometry" class="subject-item"><span id="item-geo">Geometry</span></li>
-          <li data-subject="Algebra" class="subject-item"><span id="item-alg">Algebra</span></li>
+        <ul class="sidebar-list" id="historyList">
+           <li class="history-placeholder" id="txt-no-history">Loading history...</li>
         </ul>
-      </li>
-    </ul>
-  </div>
+      </div>
 
-  <div class="sidebar-section" style="margin-top: auto; padding-top: 15px; border-top: 1px solid #f3f4f6;">
-    <div class="sidebar-section-header">
-      <h3 id="header-history">History</h3>
-      <button id="newChatBtn" class="new-chat-btn" title="Start New Chat"> + New </button>
-    </div>
-    <ul class="sidebar-list" id="historyList">
-       <li class="history-placeholder" id="txt-no-history">No history yet...</li>
-    </ul>
   </div>
 </aside>
 
@@ -460,7 +458,6 @@ main.chat-container {
   const historyListEl = document.getElementById('historyList');
   const newChatBtn = document.getElementById('newChatBtn');
 
-  // MOBILE MENU ELEMENTS
   const sidebar = document.getElementById('sidebar');
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const sidebarOverlay = document.getElementById('sidebarOverlay');
@@ -504,58 +501,62 @@ main.chat-container {
 
 
   /* =========================================================
-     HISTORY LOGIC (UPDATED ICONS)
+     HISTORY LOGIC (DATABASE CONNECTED)
      ========================================================= */
-  function getHistoryKey() { return 'thothHistory_' + userEmail; }
-  function getHistoryData() {
-    const raw = localStorage.getItem(getHistoryKey());
-    return raw ? JSON.parse(raw) : [];
-  }
-  function saveHistoryData(data) { localStorage.setItem(getHistoryKey(), JSON.stringify(data)); }
+  
+  async function loadHistory() {
+    historyListEl.innerHTML = '<li class="history-placeholder">Loading...</li>';
+    const t = dashTranslations[currentLang];
+    
+    try {
+        const res = await fetch(`/api/history?email=${encodeURIComponent(userEmail)}`);
+        if(!res.ok) throw new Error("Sync error");
+        
+        const history = await res.json();
+        historyListEl.innerHTML = ''; 
+    
+        if (history.length === 0) {
+           const placeholder = document.createElement('li');
+           placeholder.className = 'history-placeholder';
+           placeholder.id = 'txt-no-history';
+           placeholder.innerText = t["txt-no-history"];
+           historyListEl.appendChild(placeholder);
+           return;
+        }
+    
+        const mathSubjects = ["Linear Algebra", "Calculus", "Geometry", "Algebra", "Mathematics"];
+    
+        history.forEach(session => {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+          li.title = session.title;
+          
+          const codeIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
+          const mathIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`;
+          
+          let icon = codeIcon;
+          if (session.subject && mathSubjects.includes(session.subject)) {
+              icon = mathIcon;
+          }
+          
+          li.innerHTML = `${icon} <span class="history-item-text">${session.title}</span>`;
+          
+          if (activeChatId === session.id) li.classList.add('active');
+    
+          li.addEventListener('click', () => {
+             activeChatId = session.id;
+             loadChatSession(session);
+             document.querySelectorAll('.history-item').forEach(x => x.classList.remove('active'));
+             li.classList.add('active');
+             subjectItems.forEach(x => x.classList.remove('active'));
+             if(window.innerWidth <= 1024) closeSidebar();
+          });
+          historyListEl.appendChild(li);
+        });
 
-  function loadHistory() {
-    const history = getHistoryData();
-    historyListEl.innerHTML = ''; 
-
-    if (history.length === 0) {
-       const placeholder = document.createElement('li');
-       placeholder.className = 'history-placeholder';
-       placeholder.id = 'txt-no-history';
-       placeholder.innerText = currentLang === 'en' ? 'No history yet...' : 'ისტორია ცარიელია...';
-       historyListEl.appendChild(placeholder);
-       return;
-    }
-
-    const mathSubjects = ["Linear Algebra", "Calculus", "Geometry", "Algebra", "Mathematics"];
-
-    for (let i = history.length - 1; i >= 0; i--) {
-      const session = history[i];
-      const li = document.createElement('li');
-      li.className = 'history-item';
-      li.title = session.title;
-      
-      const codeIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
-      const mathIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`;
-      
-      let icon = codeIcon;
-      if (session.subject && mathSubjects.includes(session.subject)) {
-          icon = mathIcon;
-      }
-      
-      li.innerHTML = `${icon} <span class="history-item-text">${session.title}</span>`;
-      
-      if (activeChatId === session.id) li.classList.add('active');
-
-      li.addEventListener('click', () => {
-         activeChatId = session.id;
-         loadChatSession(session);
-         document.querySelectorAll('.history-item').forEach(x => x.classList.remove('active'));
-         li.classList.add('active');
-         subjectItems.forEach(x => x.classList.remove('active'));
-         // Close sidebar on mobile when selecting history
-         if(window.innerWidth <= 1024) closeSidebar();
-      });
-      historyListEl.appendChild(li);
+    } catch(err) {
+        historyListEl.innerHTML = `<li class="history-placeholder" style="color:#ef4444;">Sync error.</li>`;
+        console.error(err);
     }
   }
 
@@ -571,63 +572,31 @@ main.chat-container {
       if(li.dataset.subject === selectedSubject) li.classList.add('active');
     });
 
-    // Close sidebar on mobile when starting new chat
     if(window.innerWidth <= 1024) closeSidebar();
   }
   newChatBtn.addEventListener('click', startNewChat);
-
-  function saveChatToHistory(subject, question, answer) {
-     const history = getHistoryData();
-     let sessionIndex = -1;
-     if (activeChatId) sessionIndex = history.findIndex(h => h.id === activeChatId);
-
-     if (sessionIndex !== -1) {
-         history[sessionIndex].messages.push({ kind: 'you', text: question });
-         history[sessionIndex].messages.push({ kind: 'system', text: answer });
-         history[sessionIndex].lastActive = Date.now();
-     } else {
-         const newId = Date.now();
-         const newSession = {
-            id: newId,
-            subject: subject,
-            title: question, 
-            messages: [{ kind: 'you', text: question }, { kind: 'system', text: answer }],
-            lastActive: newId
-         };
-         history.push(newSession);
-         activeChatId = newId; 
-     }
-     saveHistoryData(history);
-     loadHistory(); 
-  }
-  
-  function saveMeetLinkToHistory(link) {
-    if (!activeChatId) return;
-    const history = getHistoryData();
-    const sessionIndex = history.findIndex(h => h.id === activeChatId);
-    if (sessionIndex !== -1) {
-        const t = dashTranslations[currentLang];
-        const msg = `<span class="meet-link-message">${t['msg-ready']} <a href="${link}" target="_blank">${t['btn-join']}</a></span>`;
-        history[sessionIndex].messages.push({ kind: 'system', text: msg });
-        history[sessionIndex].lastActive = Date.now();
-        saveHistoryData(history);
-        loadHistory(); 
-    }
-  }
 
   function loadChatSession(session) {
     welcomeScreen.classList.add('hidden');
     const existingMsgs = document.querySelectorAll('.msg');
     existingMsgs.forEach(m => m.remove());
-    session.messages.forEach(msg => addMessage(msg.kind, msg.text));
+    
+    let msgs = [];
+    if (typeof session.messages === 'string') {
+        try { msgs = JSON.parse(session.messages); } catch(e) { msgs = []; }
+    } else {
+        msgs = session.messages || [];
+    }
+
+    msgs.forEach(msg => addMessage(msg.kind, msg.text));
     chat.scrollTop = chat.scrollHeight;
   }
 
   window.addEventListener('DOMContentLoaded', loadHistory);
 
-  /* =========================================================
+  /* =========================================
      CALLS LOGIC
-     ========================================================= */
+     ========================================= */
   const callsCountEl = document.getElementById('callsCount');
   const callsButton = document.getElementById('callsButton');
   const modalBackdrop = document.getElementById('modalBackdrop');
@@ -661,9 +630,9 @@ main.chat-container {
   function openBuyModal(){ modalBackdrop.classList.add('show'); }
   function closeBuyModal(){ modalBackdrop.classList.remove('show'); }
 
-  /* =========================================================
-     SUBJECT / TRANSLATION / WELCOME LOGIC
-     ========================================================= */
+  /* =========================================
+     TRANSLATION & SUBJECT DATA
+     ========================================= */
   const subjectData = {
     "Python": { en: "Python", ka: "Python" },
     "Java": { en: "Java", ka: "Java" },
@@ -801,7 +770,7 @@ main.chat-container {
       selectedSubject = li.dataset.subject;
       localStorage.setItem('selectedSubject', selectedSubject);
       updateWelcomeText();
-      if(window.innerWidth <= 1024) closeSidebar(); // Update to 1024
+      if(window.innerWidth <= 1024) closeSidebar(); 
     });
   });
   
@@ -815,7 +784,7 @@ main.chat-container {
 
   applyLanguage();
 
-  /* ===== CHAT FUNCTIONS ===== */
+  /* ===== CHAT FUNCTIONS & SERVER SYNC ===== */
   function addMessage(kind, text, isImage=false){
     const d=document.createElement('div');
     d.className='msg '+(kind==='you'?'you':'system');
@@ -840,13 +809,9 @@ main.chat-container {
     d.innerHTML=`<strong>ThothMind</strong>${linkMessage}`;
     chat.appendChild(d);
     chat.scrollTop=chat.scrollHeight;
-    
-    saveMeetLinkToHistory(link);
   }
 
-  /* ===== POLLING MECHANISM ===== */
   let pollInterval = null;
-
   function startPolling() {
       if (pollInterval) clearInterval(pollInterval);
       pollInterval = setInterval(async () => {
@@ -864,7 +829,6 @@ main.chat-container {
           }
       }, 3000); 
   }
-
   function stopPolling() {
       if (pollInterval) {
           clearInterval(pollInterval);
@@ -894,7 +858,7 @@ main.chat-container {
     chat.appendChild(loading);
     chat.scrollTop=chat.scrollHeight;
 
-    const payload = { question: q, email: userEmail, subject: selectedSubject };
+    const payload = { question: q, email: userEmail, subject: selectedSubject, chatId: activeChatId };
 
     try{
       const res = await fetch('/api/question',{
@@ -909,12 +873,15 @@ main.chat-container {
         if(json.ok && json.message) {
             const t = dashTranslations[currentLang];
             const msg = t['msg-received'];
-            
             addMessage('system', msg);
-            saveChatToHistory(selectedSubject, q, msg);
             
+            // If the server returned a chatId, update our active ID so future history loads correctly
+            if(json.chatId) {
+                activeChatId = json.chatId;
+                loadHistory(); 
+            }
             startPolling();
-        } else if (!json.ok) {
+        } else {
              addMessage('system','Error: ' + (json.error || 'unknown'));
         }
       } else {
