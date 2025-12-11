@@ -6,6 +6,9 @@
 <title>ThothMind — Tutoring Dashboard</title>
 <link rel="icon" type="image/png" href="image_10.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
 <style>
 /* =========================================
    1. RESET & CORE VARIABLES
@@ -25,7 +28,6 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
 
 body.chat-body { 
-  /* DVH for mobile browsers */
   height: 100dvh; 
   width: 100%;
   display: flex; 
@@ -52,21 +54,13 @@ body.chat-body {
 }
 .sidebar-logo-img { width: 40px; height: 40px; object-fit: contain; }
 
-/* SCROLL CONTAINER for Sidebar items */
-/* This ensures History and Subjects scroll together */
 .sidebar-scroll-content {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding-right: 5px; /* prevent scrollbar overlap */
+  flex: 1; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 20px; padding-right: 5px; 
 }
 .sidebar-scroll-content::-webkit-scrollbar { width: 4px; }
 .sidebar-scroll-content::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
 
-
-/* Headers */
 .sidebar-section-header {
   display: flex; justify-content: space-between; align-items: center;
   margin-bottom: 10px; padding: 0 5px;
@@ -76,7 +70,6 @@ body.chat-body {
   text-transform: uppercase; letter-spacing: 0.05em; margin: 0;
 }
 
-/* New Chat Button */
 .new-chat-btn {
   background: transparent; border: 1px solid var(--border); border-radius: 6px;
   color: var(--text-light); cursor: pointer; padding: 4px 10px; font-size: 11px; font-weight: 600;
@@ -84,10 +77,7 @@ body.chat-body {
 }
 .new-chat-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
 
-/* Menu Lists */
 .sidebar-list { list-style: none; padding: 0; }
-
-/* Parent Menu Item */
 .menu-group { margin-bottom: 4px; }
 .menu-header {
   display: flex; align-items: center; justify-content: space-between;
@@ -99,12 +89,9 @@ body.chat-body {
 .menu-header-content { display: flex; align-items: center; gap: 10px; }
 .menu-header svg { color: #9ca3af; }
 .menu-header:hover svg { color: #111827; }
-
-/* Arrow Rotation */
 .chevron-icon { transition: transform 0.2s ease; }
 .menu-group.open .chevron-icon { transform: rotate(180deg); }
 
-/* Submenu */
 .submenu { list-style: none; padding-left: 38px; display: none; margin-top: 2px; }
 .menu-group.open .submenu { display: block; animation: slideDown 0.2s ease-in-out; }
 @keyframes slideDown { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
@@ -117,7 +104,6 @@ body.chat-body {
 .submenu li:hover { color: #111827; background: var(--bg-secondary); }
 .submenu li.active { color: var(--primary); background: #eff6ff; font-weight: 600; }
 
-/* History Items */
 .history-item {
   display: flex; align-items: center; gap: 10px;             
   padding: 10px; margin-bottom: 4px; border-radius: 8px;
@@ -142,10 +128,9 @@ main.chat-container {
   display: flex; flex-direction: column;
   height: 100%; position: relative;
   transition: margin-left 0.3s ease;
-  width: calc(100% - var(--sidebar-width)); /* Prevent overflow */
+  width: calc(100% - var(--sidebar-width)); 
 }
 
-/* Top Nav */
 .welcome-header {
   padding: 0 20px; 
   background: rgba(255, 255, 255, 0.95);
@@ -154,15 +139,12 @@ main.chat-container {
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(10px);
 }
-
 .mobile-menu-btn {
   display: none; background: transparent; border: none; cursor: pointer;
   color: #1f2937; padding: 5px; margin-right: 10px;
 }
-
 .header-right-group { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 
-/* Calls Display */
 .calls-btn {
   display:flex; align-items:center; gap:6px;
   background: transparent; border: none; cursor: pointer;
@@ -175,14 +157,12 @@ main.chat-container {
   border: 1px solid var(--border);
 }
 
-/* Chat Window */
 .chat-window {
   flex: 1; padding: 20px; overflow-y: auto; overflow-x: hidden;
   display: flex; flex-direction: column; gap: 15px; position: relative;
   scroll-behavior: smooth;
 }
 
-/* Welcome Screen */
 .welcome-screen-container {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; height: 100%; width: 100%;
@@ -193,12 +173,11 @@ main.chat-container {
 .welcome-screen-container p { color: #6b7280; font-size: 15px; max-width: 600px; line-height: 1.5; }
 .welcome-screen-container.hidden { display: none; }
 
-/* Messages */
 .msg {
   max-width: 75%; padding: 12px 16px; border-radius: 12px;
   font-size: 15px; line-height: 1.5; position: relative;
   box-shadow: 0 1px 2px rgba(0,0,0,0.05); animation: fadeUp 0.3s ease;
-  word-wrap: break-word; /* Prevents long words breaking layout */
+  word-wrap: break-word; 
 }
 @keyframes fadeUp { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
 
@@ -208,7 +187,6 @@ main.chat-container {
 .msg img.chat-img { max-width: 100%; border-radius: 8px; margin-top: 8px; }
 .msg .meet-link-message a { color: inherit; text-decoration: underline; font-weight: 700; }
 
-/* Input Bar */
 .chat-bar {
   padding: 15px 20px 20px 20px; background: transparent;
   display: flex; justify-content: center; width: 100%;
@@ -225,7 +203,6 @@ main.chat-container {
   color: #111827; font-size: 15px; padding: 8px 10px; min-width: 0; 
 }
 
-/* Buttons */
 .icon-btn {
   background: transparent; border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
@@ -235,7 +212,6 @@ main.chat-container {
 .icon-btn.send-btn { color: var(--primary); background: #eff6ff; }
 .icon-btn.send-btn:hover { background: #dbeafe; }
 
-/* Profile & Dropdown */
 .profile-menu { display: flex; align-items: center; gap: 12px; position: relative; }
 .profile-avatar { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 1px solid var(--border); object-fit: cover; }
 .lang-btn-top { background: transparent; border: none; color: var(--text-light); font-weight: 600; font-size: 13px; cursor: pointer; }
@@ -251,7 +227,6 @@ main.chat-container {
 .dropdown p { font-size: 12px; margin-bottom: 12px; color: var(--text-light); overflow: hidden; text-overflow: ellipsis; }
 .logout-text-btn { background:transparent; border:none; width:100%; color:#ef4444; margin-top:10px; cursor:pointer; font-size:13px; font-weight:500;}
 
-/* Overlay */
 .sidebar-overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 90;
   display: none; opacity: 0; transition: opacity 0.3s ease;
@@ -259,7 +234,6 @@ main.chat-container {
 }
 .sidebar-overlay.show { display: block; opacity: 1; }
 
-/* Modal */
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(0,0,0,0.6); 
   display: none; align-items:center; justify-content:center; z-index:999;
@@ -274,18 +248,12 @@ main.chat-container {
 .btn-outline { background:transparent; border:1px solid var(--border); padding:8px 16px; border-radius:6px; cursor:pointer; }
 .btn-primary { background:var(--primary); color:white; padding:8px 16px; border-radius:6px; border:none; cursor:pointer; }
 
-/* =========================================
-   4. RESPONSIVE / MEDIA QUERIES
-   ========================================= */
-
 @media (max-width: 1024px) {
   .sidebar { transform: translateX(-100%); box-shadow: 4px 0 15px rgba(0,0,0,0.05); }
   .sidebar.open { transform: translateX(0); }
-  
   main.chat-container { margin-left: 0; width: 100%; }
   .mobile-menu-btn { display: flex; } 
 }
-
 @media (max-width: 768px) {
   .welcome-header { padding: 10px 15px; }
   .chat-window { padding: 15px 10px; } 
@@ -293,7 +261,6 @@ main.chat-container {
   .msg { max-width: 85%; }
   .modal { width: 90%; }
 }
-
 @media (max-width: 480px) {
   .calls-btn span { display: none; } 
   .sidebar-logo-img { width: 30px; height: 30px; }
@@ -307,7 +274,10 @@ main.chat-container {
 }
 </style>
 </head>
+
 <body class="chat-body">
+
+<input type="file" id="hiddenFileInput" accept="image/*" style="display: none;" />
 
 <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
@@ -318,13 +288,11 @@ main.chat-container {
   </div>
   
   <div class="sidebar-scroll-content">
-      
       <div class="sidebar-section">
         <div class="sidebar-section-header">
            <h3 id="header-subjects">Subjects</h3>
         </div>
         <ul class="sidebar-list">
-          
           <li class="menu-group" id="group-cs">
             <div class="menu-header" onclick="toggleMenu('group-cs')">
                <div class="menu-header-content">
@@ -369,7 +337,6 @@ main.chat-container {
            <li class="history-placeholder" id="txt-no-history">Loading history...</li>
         </ul>
       </div>
-
   </div>
 </aside>
 
@@ -450,6 +417,10 @@ main.chat-container {
   const input = document.getElementById('input');
   const sendBtn = document.getElementById('send');
   
+  // Elements for Upload
+  const uploadBtn = document.getElementById('uploadBtn');
+  const hiddenFileInput = document.getElementById('hiddenFileInput');
+
   const welcomeScreen = document.getElementById('welcomeScreen');
   const welcomeTitle = document.getElementById('welcomeTitle'); 
   const welcomeSub = document.getElementById('welcomeSub');
@@ -475,6 +446,58 @@ main.chat-container {
   let activeChatId = null;
 
   /* =========================================================
+     OCR & FILE UPLOAD LOGIC
+     ========================================================= */
+
+  if(uploadBtn && hiddenFileInput) {
+    // 1. Click the paperclip -> Trigger hidden file input
+    uploadBtn.addEventListener('click', () => {
+        hiddenFileInput.click();
+    });
+
+    // 2. File selected -> Process it
+    hiddenFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Note: We are NOT adding the image to the chat, based on your request.
+        // We will just read the text and paste it into the input bar.
+
+        // Show status in placeholder
+        const originalPlaceholder = input.placeholder;
+        input.value = "";
+        input.placeholder = currentLang === 'en' ? "Reading text from image..." : "ტექსტის წაკითხვა სურათიდან...";
+        input.disabled = true;
+        
+        try {
+            // Using English OCR. To add Georgian, use 'eng+kat' but it requires download
+            const worker = await Tesseract.createWorker('eng');
+            const ret = await worker.recognize(file);
+            await worker.terminate();
+
+            // Populate the input bar
+            if(ret.data.text) {
+                // Remove extra whitespace/newlines if you want a clean question
+                input.value = ret.data.text.trim();
+                input.focus();
+            } else {
+                input.placeholder = "No text found.";
+            }
+
+        } catch (err) {
+            console.error("OCR Error:", err);
+            addMessage('system', 'Error reading text from image.');
+        } finally {
+            // Reset input state
+            input.disabled = false;
+            input.placeholder = originalPlaceholder;
+            hiddenFileInput.value = ''; 
+        }
+    });
+  }
+
+
+  /* =========================================================
      ACCORDION / MENU LOGIC
      ========================================================= */
   function toggleMenu(id) {
@@ -492,30 +515,34 @@ main.chat-container {
       sidebarOverlay.classList.add('show');
     }
   }
+
   function closeSidebar() {
     sidebar.classList.remove('open');
     sidebarOverlay.classList.remove('show');
   }
-  mobileMenuBtn.addEventListener('click', toggleSidebar);
-  sidebarOverlay.addEventListener('click', closeSidebar);
+
+  if(mobileMenuBtn) mobileMenuBtn.addEventListener('click', toggleSidebar);
+  if(sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
 
 
   /* =========================================================
-     HISTORY LOGIC (DATABASE CONNECTED)
+     HISTORY LOGIC
      ========================================================= */
-  
   async function loadHistory() {
     historyListEl.innerHTML = '<li class="history-placeholder">Loading...</li>';
     const t = dashTranslations[currentLang];
     
     try {
         const res = await fetch(`/api/history?email=${encodeURIComponent(userEmail)}`);
-        if(!res.ok) throw new Error("Sync error");
+        if(!res.ok) { 
+           historyListEl.innerHTML = `<li class="history-placeholder" id="txt-no-history">${t["txt-no-history"]}</li>`;
+           return; 
+        }
         
         const history = await res.json();
         historyListEl.innerHTML = ''; 
     
-        if (history.length === 0) {
+        if (!history || history.length === 0) {
            const placeholder = document.createElement('li');
            placeholder.className = 'history-placeholder';
            placeholder.id = 'txt-no-history';
@@ -535,12 +562,9 @@ main.chat-container {
           const mathIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`;
           
           let icon = codeIcon;
-          if (session.subject && mathSubjects.includes(session.subject)) {
-              icon = mathIcon;
-          }
+          if (session.subject && mathSubjects.includes(session.subject)) icon = mathIcon;
           
           li.innerHTML = `${icon} <span class="history-item-text">${session.title}</span>`;
-          
           if (activeChatId === session.id) li.classList.add('active');
     
           li.addEventListener('click', () => {
@@ -555,8 +579,7 @@ main.chat-container {
         });
 
     } catch(err) {
-        historyListEl.innerHTML = `<li class="history-placeholder" style="color:#ef4444;">Sync error.</li>`;
-        console.error(err);
+        historyListEl.innerHTML = `<li class="history-placeholder" id="txt-no-history">${t["txt-no-history"]}</li>`;
     }
   }
 
@@ -594,6 +617,7 @@ main.chat-container {
 
   window.addEventListener('DOMContentLoaded', loadHistory);
 
+
   /* =========================================
      CALLS LOGIC
      ========================================= */
@@ -629,6 +653,7 @@ main.chat-container {
   });
   function openBuyModal(){ modalBackdrop.classList.add('show'); }
   function closeBuyModal(){ modalBackdrop.classList.remove('show'); }
+
 
   /* =========================================
      TRANSLATION & SUBJECT DATA
@@ -720,25 +745,20 @@ main.chat-container {
         if(id === "header-subjects") el.innerText = t["header-subjects"];
         if(id === "header-history") el.innerText = t["header-history"];
         if(id === "txt-no-history") el.innerText = t["txt-no-history"];
-        
         if(id === "label-cs") el.innerText = t["label-cs"];
         if(id === "label-math") el.innerText = t["label-math"];
-        
         if(id === "item-python") el.innerText = t["item-python"];
         if(id === "item-java") el.innerText = t["item-java"];
         if(id === "item-cpp") el.innerText = t["item-cpp"];
         if(id === "item-algo") el.innerText = t["item-algo"];
         if(id === "item-db") el.innerText = t["item-db"];
-        
         if(id === "item-linalg") el.innerText = t["item-linalg"];
         if(id === "item-calc") el.innerText = t["item-calc"];
         if(id === "item-geo") el.innerText = t["item-geo"];
         if(id === "item-alg") el.innerText = t["item-alg"];
-
         if(id === "btnLogoutInside") el.innerText = t["btn-logout"];
         if(id === "profileDesc") el.innerText = t["prof-desc"];
     });
-
     updateWelcomeText();
   }
 
@@ -848,7 +868,6 @@ main.chat-container {
     setRemainingCalls(rem - 1);
 
     welcomeScreen.classList.add('hidden'); 
-
     addMessage('you', q);
     input.value='';
     
@@ -875,7 +894,6 @@ main.chat-container {
             const msg = t['msg-received'];
             addMessage('system', msg);
             
-            // If the server returned a chatId, update our active ID so future history loads correctly
             if(json.chatId) {
                 activeChatId = json.chatId;
                 loadHistory(); 
