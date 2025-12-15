@@ -6,7 +6,6 @@
 <title>ThothMind — Tutoring Dashboard</title>
 <link rel="icon" type="image/png" href="image_10.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <style>
@@ -278,7 +277,6 @@ main.chat-container {
 <body class="chat-body">
 
 <input type="file" id="hiddenFileInput" accept="image/*" style="display: none;" />
-
 <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
 <aside class="sidebar" id="sidebar">
@@ -417,7 +415,6 @@ main.chat-container {
   const input = document.getElementById('input');
   const sendBtn = document.getElementById('send');
   
-  // Elements for Upload
   const uploadBtn = document.getElementById('uploadBtn');
   const hiddenFileInput = document.getElementById('hiddenFileInput');
 
@@ -445,57 +442,110 @@ main.chat-container {
   
   let activeChatId = null;
 
+  /* =========================================
+     CALLS LOGIC (SERVER SIDE + DEBUG)
+     ========================================= */
+  const callsCountEl = document.getElementById('callsCount');
+  const callsButton = document.getElementById('callsButton');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalCancel = document.getElementById('modalCancel');
+  const modalBuy = document.getElementById('modalBuy');
+  
+  // 1. Variable to store balance in memory (not localStorage)
+  let currentBalance = 0;
+
+  // 2. Function to get real balance from DB
+  async function fetchBalance() {
+    try {
+        const res = await fetch(`/api/user-balance?email=${encodeURIComponent(userEmail)}`);
+        const data = await res.json();
+        currentBalance = data.tokens;
+        if (callsCountEl) callsCountEl.textContent = String(currentBalance);
+    } catch (err) {
+        console.error("Failed to fetch balance", err);
+    }
+  }
+
+  // 3. Call this when page loads
+  fetchBalance();
+
+  callsButton.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (currentBalance <= 0) openBuyModal();
+    else addMessage('system', `You have ${currentBalance} call${currentBalance === 1 ? '' : 's'} remaining.`, false);
+  });
+
+  modalCancel.addEventListener('click', closeBuyModal);
+  
+  // UPDATED DEBUG BUY LOGIC
+  modalBuy.addEventListener('click', async () => {
+      // Show loading state
+      modalBuy.innerText = "Adding...";
+      
+      try {
+          // Call the debug endpoint to add 5 tokens
+          const res = await fetch('/api/debug-buy', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: userEmail })
+          });
+          const data = await res.json();
+          
+          if (data.ok) {
+              currentBalance = data.newBalance;
+              if (callsCountEl) callsCountEl.textContent = String(currentBalance);
+              
+              closeBuyModal();
+              addMessage('system', `✅ Success! Added 5 test calls. You have ${currentBalance} left.`, false);
+          } else {
+              alert("Error adding tokens.");
+          }
+      } catch (err) {
+          alert("Network error.");
+      } finally {
+          modalBuy.innerText = "Buy 5 Calls";
+      }
+  });
+
+  function openBuyModal(){ modalBackdrop.classList.add('show'); }
+  function closeBuyModal(){ modalBackdrop.classList.remove('show'); }
+
   /* =========================================================
      OCR & FILE UPLOAD LOGIC
      ========================================================= */
-
   if(uploadBtn && hiddenFileInput) {
-    // 1. Click the paperclip -> Trigger hidden file input
-    uploadBtn.addEventListener('click', () => {
-        hiddenFileInput.click();
-    });
+    uploadBtn.addEventListener('click', () => { hiddenFileInput.click(); });
 
-    // 2. File selected -> Process it
     hiddenFileInput.addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
-        // Note: We are NOT adding the image to the chat, based on your request.
-        // We will just read the text and paste it into the input bar.
-
-        // Show status in placeholder
         const originalPlaceholder = input.placeholder;
         input.value = "";
         input.placeholder = currentLang === 'en' ? "Reading text from image..." : "ტექსტის წაკითხვა სურათიდან...";
         input.disabled = true;
         
         try {
-            // Using English OCR. To add Georgian, use 'eng+kat' but it requires download
             const worker = await Tesseract.createWorker('eng');
             const ret = await worker.recognize(file);
             await worker.terminate();
 
-            // Populate the input bar
             if(ret.data.text) {
-                // Remove extra whitespace/newlines if you want a clean question
                 input.value = ret.data.text.trim();
                 input.focus();
             } else {
                 input.placeholder = "No text found.";
             }
-
         } catch (err) {
             console.error("OCR Error:", err);
             addMessage('system', 'Error reading text from image.');
         } finally {
-            // Reset input state
             input.disabled = false;
             input.placeholder = originalPlaceholder;
             hiddenFileInput.value = ''; 
         }
     });
   }
-
 
   /* =========================================================
      ACCORDION / MENU LOGIC
@@ -523,7 +573,6 @@ main.chat-container {
 
   if(mobileMenuBtn) mobileMenuBtn.addEventListener('click', toggleSidebar);
   if(sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
-
 
   /* =========================================================
      HISTORY LOGIC
@@ -617,81 +666,7 @@ main.chat-container {
 
   window.addEventListener('DOMContentLoaded', loadHistory);
 
-/* =========================================
-     CALLS LOGIC (SERVER SIDE)
-     ========================================= */
-  const callsCountEl = document.getElementById('callsCount');
-  const callsButton = document.getElementById('callsButton');
-  const modalBackdrop = document.getElementById('modalBackdrop');
-  const modalCancel = document.getElementById('modalCancel');
-  const modalBuy = document.getElementById('modalBuy');
-  
-  // 1. Variable to store balance in memory (not localStorage)
-  let currentBalance = 0;
 
-  // 2. Function to get real balance from DB
-  async function fetchBalance() {
-    try {
-        const res = await fetch(`/api/user-balance?email=${encodeURIComponent(userEmail)}`);
-        const data = await res.json();
-        currentBalance = data.tokens;
-        if (callsCountEl) callsCountEl.textContent = String(currentBalance);
-    } catch (err) {
-        console.error("Failed to fetch balance", err);
-    }
-  }
-
-  // 3. Call this when page loads
-  fetchBalance();
-
-  callsButton.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (currentBalance <= 0) openBuyModal();
-    else addMessage('system', `You have ${currentBalance} call${currentBalance === 1 ? '' : 's'} remaining.`, false);
-  });
-
-  modalCancel.addEventListener('click', closeBuyModal);
-  
-  // Mock "Buy" function (In real life, this would go to Stripe/PayPal)
-  /* =========================================
-     UPDATED "BUY" LOGIC (For Testing)
-     ========================================= */
-  
-  // ... (previous call logic is fine)
-
-  // REPLACE THIS BLOCK:
-  modalBuy.addEventListener('click', async () => {
-      // Show loading state
-      modalBuy.innerText = "Adding...";
-      
-      try {
-          // Call the debug endpoint to add 5 tokens
-          const res = await fetch('/api/debug-buy', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: userEmail })
-          });
-          const data = await res.json();
-          
-          if (data.ok) {
-              // Update local display immediately
-              currentBalance = data.newBalance;
-              if (callsCountEl) callsCountEl.textContent = String(currentBalance);
-              
-              // Hide modal and confirm
-              closeBuyModal();
-              addMessage('system', `✅ Success! Added 5 test calls. You have ${currentBalance} left.`, false);
-          } else {
-              alert("Error adding tokens.");
-          }
-      } catch (err) {
-          alert("Network error.");
-      } finally {
-          modalBuy.innerText = "Buy 5 Calls";
-      }
-  });
-  function openBuyModal(){ modalBackdrop.classList.add('show'); }
-  function closeBuyModal(){ modalBackdrop.classList.remove('show'); }
   /* =========================================
      TRANSLATION & SUBJECT DATA
      ========================================= */
@@ -893,16 +868,21 @@ main.chat-container {
       }
   }
 
+  /* =========================================
+     FIXED: SEND QUESTION
+     ========================================= */
   async function sendQuestion(){
     const q = input.value.trim();
     if(!q) return; 
 
-    const rem = getRemainingCalls();
-    if(rem <= 0){
+    // Server-side check: Do we have balance?
+    if(currentBalance <= 0){
         openBuyModal();
         return;
     }
-    setRemainingCalls(rem - 1);
+    
+    // Note: We don't decrement currentBalance here anymore.
+    // The server will decrement it only when the tutor clicks 'Accept'.
 
     welcomeScreen.classList.add('hidden'); 
     addMessage('you', q);
@@ -937,7 +917,12 @@ main.chat-container {
             }
             startPolling();
         } else {
-             addMessage('system','Error: ' + (json.error || 'unknown'));
+             // Handle "NO_TOKENS" specific error from server
+             if(json.code === "NO_TOKENS") {
+                openBuyModal();
+             } else {
+                addMessage('system','Error: ' + (json.error || 'unknown'));
+             }
         }
       } else {
         addMessage('system','Error: ' + (json.error || 'unknown'));
@@ -948,6 +933,7 @@ main.chat-container {
     } 
   }
 
+  // EVENT LISTENERS FOR SEND
   sendBtn.addEventListener('click', sendQuestion);
   input.addEventListener('keydown', e=>{ if(e.key==='Enter') sendQuestion(); });
 
