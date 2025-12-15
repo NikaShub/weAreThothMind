@@ -25,22 +25,16 @@ if (process.env.SENDGRID_API_KEY) {
     console.warn("⚠️ SENDGRID_API_KEY is missing in .env");
 }
 
-// ========================
-// 3️⃣ Middleware
-// ========================
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
-// Serve static files (HTML, CSS, JS) from the 'public' folder
 app.use(express.static(publicPath, { index: false }));
 
-const upload = multer({ limits: { fileSize: 10 * 1024 * 1024 } });
-
 // ========================
-// 4️⃣ Database Initialization
+// 3️⃣ Database Initialization
 // ========================
 const initDB = async () => {
   try {
-    // Create 'chats' table if it doesn't exist
+    // 1. Chats
     await query(`
       CREATE TABLE IF NOT EXISTS chats (
         id SERIAL PRIMARY KEY,
@@ -52,7 +46,7 @@ const initDB = async () => {
       );
     `);
     
-    // Create 'users' table if it doesn't exist (Safety check)
+    // 2. Users - NOW WITH TOKENS COLUMN (Default 5 free calls)
     await query(`
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
@@ -60,16 +54,30 @@ const initDB = async () => {
         nickname VARCHAR(255),
         passwordHash TEXT,
         verified BOOLEAN DEFAULT FALSE,
-        avatar TEXT
+        avatar TEXT,
+        tokens INTEGER DEFAULT 5 
       );
     `);
 
-    // Create 'verification_tokens' table if it doesn't exist (Safety check)
+    // 3. Verification Tokens
     await query(`
       CREATE TABLE IF NOT EXISTS verification_tokens (
         email VARCHAR(255) PRIMARY KEY,
         token TEXT,
         createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
+    // 4. Questions
+    await query(`
+      CREATE TABLE IF NOT EXISTS questions (
+        id SERIAL PRIMARY KEY,
+        studentEmail VARCHAR(255),
+        studentNickname VARCHAR(255),
+        subject VARCHAR(100),
+        questionText TEXT,
+        status VARCHAR(50) DEFAULT 'pending',
+        time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
 
@@ -81,17 +89,14 @@ const initDB = async () => {
 initDB();
 
 // ========================
-// 5️⃣ Helper functions
+// 4️⃣ Helper functions
 // ========================
 async function sendEmail(to, subject, htmlContent) {
-  // If no API key, log it to console (for testing)
   if (!process.env.SENDGRID_API_KEY) {
       console.log(`[Mock Email] To: ${to}, Subject: ${subject}`);
-      console.log(`[Content]: ${htmlContent}`);
       return;
   }
   try {
-    // Note: 'html' property allows for clickable links
     await sgMail.send({ to, from: process.env.FROM_EMAIL, subject, html: htmlContent });
   } catch (err) {
     console.error("❌ Error sending email:", err.message);
@@ -99,18 +104,15 @@ async function sendEmail(to, subject, htmlContent) {
 }
 
 // ========================
-// 6️⃣ Routes
+// 5️⃣ Routes
 // ========================
 
-// --- Pages ---
-// Serve home.html as the main page
 app.get("/", (req, res) => res.sendFile(path.join(publicPath, "home.html")));
 app.get("/home.html", (req, res) => res.sendFile(path.join(publicPath, "home.html")));
 app.get("/dashboard", (req, res) => res.sendFile(path.join(publicPath, "dashboard.html"))); 
 
-// --- Auth Routes (Register/Login/Verify) ---
+// --- Auth ---
 
-// 1. REGISTER
 app.post("/register", async (req, res) => {
   const { email, nickname, password } = req.body;
   if (!email || !nickname || !password) return res.status(400).json({ message: "All fields required" });
@@ -118,74 +120,46 @@ app.post("/register", async (req, res) => {
   try {
     const hashed = await bcrypt.hash(password, 10);
     
-    // Insert or Update User
+    // Create user with 5 free tokens
     await query(
-      `INSERT INTO users (email, nickname, passwordHash, verified) VALUES ($1, $2, $3, false)
+      `INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 5)
        ON CONFLICT (email) DO UPDATE SET nickname = $2, passwordHash = $3`,
       [email, nickname, hashed]
     );
 
-    // Generate Token
     const token = crypto.randomBytes(20).toString("hex");
-    
-    // Store Token
     await query(
       `INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW())
        ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`,
       [email, token]
     );
 
-    // --- CRITICAL FIX: HARDCODED DOMAIN ---
-    // This ensures the link is always correct for your live site
     const verifyLink = `https://thothmind.net/verify/${token}`;
-    
-    const emailHtml = `
-      <h3>Welcome to ThothMind!</h3>
-      <p>Please verify your email by clicking the link below:</p>
-      <p><a href="${verifyLink}" style="padding:10px 15px; background:#0066FF; color:white; text-decoration:none; border-radius:5px;">Verify Account</a></p>
-      <p>Or copy this link: ${verifyLink}</p>
-    `;
-
+    const emailHtml = `<p>Click to verify: <a href="${verifyLink}">Verify Account</a></p>`;
     await sendEmail(email, "Verify Your ThothMind Account", emailHtml);
     
-    res.json({ message: "Check your email to verify account.", nickname });
+    res.json({ message: "Check your email.", nickname });
   } catch (err) {
     console.error("Register Error:", err);
     res.status(500).json({ message: "Server error" });
   }
 });
 
-// 2. VERIFY
 app.get("/verify/:token", async (req, res) => {
   const { token } = req.params;
   try {
-    // Find the token
     const resTok = await query(`SELECT email FROM verification_tokens WHERE token = $1`, [token]);
-    
-    if (!resTok.rows[0]) {
-        // Token not found -> Redirect with error
-        return res.redirect('https://thothmind.net/home.html?error=invalid_token');
-    }
+    if (!resTok.rows[0]) return res.redirect('https://thothmind.net/home.html?error=invalid_token');
     
     const email = resTok.rows[0].email;
-
-    // Mark user as verified
     await query(`UPDATE users SET verified = true WHERE email = $1`, [email]);
-    
-    // Delete the token so it can't be used again
     await query(`DELETE FROM verification_tokens WHERE token = $1`, [token]);
-
-    // --- CRITICAL FIX: REDIRECT WITH SUCCESS FLAG ---
-    // This goes back to your site and triggers the "✅" alert
     res.redirect('https://thothmind.net/home.html?verified=true');
-
   } catch (err) {
-    console.error("Verify Error:", err);
     res.redirect('https://thothmind.net/home.html?error=server_error');
   }
 });
 
-// 3. LOGIN
 app.post("/login", async (req, res) => {
   const { email, password } = req.body;
   try {
@@ -193,7 +167,7 @@ app.post("/login", async (req, res) => {
     const user = resUser.rows[0];
     
     if (!user) return res.status(400).json({ message: "User not found" });
-    if (!user.verified) return res.status(400).json({ message: "Please verify your email first." });
+    if (!user.verified) return res.status(400).json({ message: "Verify email first." });
 
     const match = await bcrypt.compare(password, user.passwordhash);
     if (!match) return res.status(400).json({ message: "Wrong password" });
@@ -201,75 +175,80 @@ app.post("/login", async (req, res) => {
     res.json({ 
         nickname: user.nickname, 
         avatar: user.avatar || null,
-        email: user.email 
+        email: user.email,
+        tokens: user.tokens // Send current balance
     });
   } catch (err){
-    console.error("Login Error:", err);
     res.status(500).json({ message: "Server error" });
   }
 });
 
-// --- 🆕 HISTORY ROUTES (DB SYNC) ---
+// --- NEW ROUTE: Get User Balance ---
+app.get('/api/user-balance', async (req, res) => {
+    const { email } = req.query;
+    try {
+        const result = await query("SELECT tokens FROM users WHERE email = $1", [email]);
+        if (result.rows.length > 0) {
+            res.json({ tokens: result.rows[0].tokens });
+        } else {
+            res.json({ tokens: 0 });
+        }
+    } catch (err) {
+        res.status(500).json({ tokens: 0 });
+    }
+});
 
-// 1. Get History (for Sidebar)
 app.get('/api/history', async (req, res) => {
   const { email } = req.query;
   if(!email) return res.status(400).json([]);
   try {
-    const result = await query(
-      'SELECT * FROM chats WHERE email = $1 ORDER BY updated_at DESC', 
-      [email]
-    );
+    const result = await query('SELECT * FROM chats WHERE email = $1 ORDER BY updated_at DESC', [email]);
     res.json(result.rows);
   } catch (err) {
-    console.error(err);
     res.status(500).json({ error: 'DB error' });
   }
 });
 
-// 2. Submit Question (Updates Tutor Queue AND Chat History)
+// --- Submit Question (Updated Logic) ---
 app.post("/api/question", async (req, res) => {
   const { question, email, subject, chatId } = req.body;
   if (!email || !question) return res.status(400).json({ ok: false, error: "Missing data" });
 
   try {
-    // A. Check User
-    const userResult = await query(`SELECT nickname, verified FROM users WHERE email = $1`, [email]);
-    if (!userResult.rows[0]?.verified) return res.status(403).json({ ok: false, error: "Verify email first." });
+    // 1. Check User & Balance
+    const userResult = await query(`SELECT nickname, verified, tokens FROM users WHERE email = $1`, [email]);
+    const user = userResult.rows[0];
 
-    // B. Add to Tutor Queue
+    if (!user.verified) return res.status(403).json({ ok: false, error: "Verify email first." });
+    
+    // 2. CHECK IF USER HAS TOKENS
+    if (user.tokens <= 0) {
+        return res.status(402).json({ ok: false, error: "No tokens left", code: "NO_TOKENS" });
+    }
+
+    // 3. Save to Queue (Do not deduct yet!)
     await query(
       `INSERT INTO questions (studentEmail, studentNickname, subject, questionText, status)
        VALUES ($1, $2, $3, $4, 'pending')`,
-      [email, userResult.rows[0].nickname, subject, question]
+      [email, user.nickname, subject, question]
     );
     
-    // Notify Admin (optional)
     await sendEmail(process.env.FROM_EMAIL, "New Question", `New question from ${email}`);
 
-    // C. Add/Update Chat History
+    // 4. Update Chat History
     let currentChatId = chatId;
-    const answer = "Question received! A tutor is reviewing it now.";
+    const answer = "Question sent! Waiting for tutor to accept.";
 
     if (currentChatId) {
-      // Update existing chat
       const chatRes = await query('SELECT messages FROM chats WHERE id = $1', [currentChatId]);
       if (chatRes.rows.length > 0) {
         let msgs = chatRes.rows[0].messages;
         msgs.push({ kind: 'you', text: question });
         msgs.push({ kind: 'system', text: answer });
-        
-        await query(
-          'UPDATE chats SET messages = $1, updated_at = NOW() WHERE id = $2',
-          [JSON.stringify(msgs), currentChatId]
-        );
+        await query('UPDATE chats SET messages = $1, updated_at = NOW() WHERE id = $2', [JSON.stringify(msgs), currentChatId]);
       }
     } else {
-      // Create NEW chat session
-      const msgs = [
-        { kind: 'you', text: question },
-        { kind: 'system', text: answer }
-      ];
+      const msgs = [{ kind: 'you', text: question }, { kind: 'system', text: answer }];
       const insertRes = await query(
         'INSERT INTO chats (email, subject, title, messages) VALUES ($1, $2, $3, $4) RETURNING id',
         [email, subject, question, JSON.stringify(msgs)]
@@ -285,7 +264,8 @@ app.post("/api/question", async (req, res) => {
   }
 });
 
-// --- Admin Handling ---
+// --- ADMIN ROUTES ---
+
 app.post("/api/admin-login", (req, res) => {
   if (req.body.password === process.env.ADMIN_PASSWORD) {
     res.json({ success: true, key: process.env.ADMIN_PASSWORD });
@@ -294,14 +274,53 @@ app.post("/api/admin-login", (req, res) => {
   }
 });
 
-// Polling for status updates
+app.get('/api/get-pending-questions', async (req, res) => {
+    const adminKey = req.headers['admin-key'];
+    if (adminKey !== process.env.ADMIN_PASSWORD) return res.status(403).json({ error: "Unauthorized" });
+    try {
+        const result = await query("SELECT * FROM questions WHERE status = 'pending' ORDER BY time ASC");
+        res.json(result.rows);
+    } catch (err) {
+        res.status(500).json({ error: "DB Error" });
+    }
+});
+
+// --- HANDLE QUESTION (UPDATED: DEDUCT TOKEN HERE) ---
+app.get('/api/handle-question', async (req, res) => {
+    const adminKey = req.headers['admin-key'];
+    if (adminKey !== process.env.ADMIN_PASSWORD) return res.status(403).json({ error: "Unauthorized" });
+
+    const { id, action } = req.query;
+
+    try {
+        if (action === 'accept') {
+            // 1. Get the student email first
+            const qResult = await query("SELECT studentEmail FROM questions WHERE id = $1", [id]);
+            if (qResult.rows.length === 0) return res.status(404).json({ message: "Question not found" });
+            
+            const studentEmail = qResult.rows[0].studentemail;
+
+            // 2. Deduct 1 Token from Student
+            await query("UPDATE users SET tokens = tokens - 1 WHERE email = $1", [studentEmail]);
+
+            // 3. Mark as Accepted
+            await query("UPDATE questions SET status = 'accepted' WHERE id = $1", [id]);
+            
+            res.json({ meetLink: process.env.GOOGLE_MEET_LINK || "https://meet.google.com" });
+        } else {
+            await query("UPDATE questions SET status = 'rejected' WHERE id = $1", [id]);
+            res.json({ meetLink: null });
+        }
+    } catch (err) {
+        console.error("Admin Action Error:", err);
+        res.status(500).json({ message: "DB Error" });
+    }
+});
+
 app.get('/api/check-status', async (req, res) => {
     const userEmail = req.query.email;
     try {
-        const result = await query(
-            `SELECT * FROM questions WHERE studentEmail = $1 ORDER BY time DESC LIMIT 1`,
-            [userEmail]
-        );
+        const result = await query(`SELECT * FROM questions WHERE studentEmail = $1 ORDER BY time DESC LIMIT 1`, [userEmail]);
         const latest = result.rows[0];
         if (latest && latest.status === 'accepted') {
             res.json({ meetLink: process.env.GOOGLE_MEET_LINK || "https://meet.google.com" });

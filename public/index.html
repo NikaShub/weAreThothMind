@@ -617,44 +617,49 @@ main.chat-container {
 
   window.addEventListener('DOMContentLoaded', loadHistory);
 
-
-  /* =========================================
-     CALLS LOGIC
+/* =========================================
+     CALLS LOGIC (SERVER SIDE)
      ========================================= */
   const callsCountEl = document.getElementById('callsCount');
   const callsButton = document.getElementById('callsButton');
   const modalBackdrop = document.getElementById('modalBackdrop');
   const modalCancel = document.getElementById('modalCancel');
   const modalBuy = document.getElementById('modalBuy');
+  
+  // 1. Variable to store balance in memory (not localStorage)
+  let currentBalance = 0;
 
-  function getRemainingCalls() {
-    const v = parseInt(localStorage.getItem('remainingCalls'), 10);
-    return (Number.isInteger(v) && v >= 0) ? v : 0;
+  // 2. Function to get real balance from DB
+  async function fetchBalance() {
+    try {
+        const res = await fetch(`/api/user-balance?email=${encodeURIComponent(userEmail)}`);
+        const data = await res.json();
+        currentBalance = data.tokens;
+        if (callsCountEl) callsCountEl.textContent = String(currentBalance);
+    } catch (err) {
+        console.error("Failed to fetch balance", err);
+    }
   }
-  function setRemainingCalls(n) {
-    n = Math.max(0, Math.floor(Number(n) || 0));
-    localStorage.setItem('remainingCalls', String(n));
-    if (callsCountEl) callsCountEl.textContent = String(n);
-  }
-  setRemainingCalls(getRemainingCalls());
+
+  // 3. Call this when page loads
+  fetchBalance();
 
   callsButton.addEventListener('click', (e) => {
     e.stopPropagation();
-    const rem = getRemainingCalls();
-    if (rem <= 0) openBuyModal();
-    else addMessage('system', `You have ${rem} call${rem === 1 ? '' : 's'} remaining.`, false);
+    if (currentBalance <= 0) openBuyModal();
+    else addMessage('system', `You have ${currentBalance} call${currentBalance === 1 ? '' : 's'} remaining.`, false);
   });
+
   modalCancel.addEventListener('click', closeBuyModal);
+  
+  // Mock "Buy" function (In real life, this would go to Stripe/PayPal)
   modalBuy.addEventListener('click', () => {
-    const newVal = getRemainingCalls() + 5;
-    setRemainingCalls(newVal);
-    addMessage('system', `Purchased 5 calls. You now have ${newVal} calls.`, false);
+    alert("This would open a payment window. Contact Admin to buy tokens manually for now!");
     closeBuyModal();
   });
+
   function openBuyModal(){ modalBackdrop.classList.add('show'); }
   function closeBuyModal(){ modalBackdrop.classList.remove('show'); }
-
-
   /* =========================================
      TRANSLATION & SUBJECT DATA
      ========================================= */

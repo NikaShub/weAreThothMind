@@ -94,46 +94,50 @@
         }
 
         // 3. Load Questions (Requires Key)
-        async function loadQuestions(key) {
-            const list = document.getElementById('question-list');
-            list.innerHTML = "Loading secure data...";
-            
-            try {
-                const res = await fetch('/api/get-pending-questions', {
-                    headers: { 'admin-key': key } // SEND KEY TO SERVER
-                });
+        // 3. Load Questions (Requires Key)
+async function loadQuestions(key) {
+    const list = document.getElementById('question-list');
+    list.innerHTML = "Loading secure data...";
+    
+    try {
+        const res = await fetch('/api/get-pending-questions', {
+            headers: { 'admin-key': key }
+        });
 
-                if (res.status === 403) {
-                    list.innerHTML = "<h3>⛔ Unauthorized. Please refresh and log in again.</h3>";
-                    sessionStorage.clear();
-                    return;
-                }
-
-                const questions = await res.json();
-                
-                if (questions.length === 0) {
-                    list.innerHTML = "<h3>No pending questions.</h3>";
-                    return;
-                }
-
-                list.innerHTML = ""; 
-                questions.forEach(q => {
-                    const card = document.createElement('div');
-                    card.className = 'question-card';
-                    card.innerHTML = `
-                    <h3>${q.subject}</h3>
-                    <small>From: ${q.studentnickname} (${q.studentemail}) | ${new Date(q.time).toLocaleString()}</small>
-                    <p>${q.questiontext}</p>
-                    <button class="accept-btn" onclick="handleQuestion(event, '${q.id}', 'accept')">Accept</button>
-                    <button class="reject-btn" onclick="handleQuestion(event, '${q.id}', 'reject')">Reject</button>
-                    <div class="meet-link-container" style="margin-top: 10px;"></div>
-                    `;
-                    list.appendChild(card);
-                });
-            } catch (err) {
-                list.innerHTML = `<h3 style="color: red;">Error: ${err.message}</h3>`;
-            }
+        // ERROR CHECKING:
+        if (!res.ok) {
+            // If the server returns 404 or 500, we want to know why
+            const text = await res.text(); 
+            throw new Error(`Server Status ${res.status}: ${text.substring(0, 100)}...`);
         }
+
+        const questions = await res.json();
+        
+        if (questions.length === 0) {
+            list.innerHTML = "<h3>No pending questions.</h3>";
+            return;
+        }
+
+        list.innerHTML = ""; 
+        questions.forEach(q => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.innerHTML = `
+            <h3>${q.subject}</h3>
+            <small>From: ${q.studentnickname} (${q.studentemail}) | ${new Date(q.time).toLocaleString()}</small>
+            <p>${q.questiontext}</p>
+            <button class="accept-btn" onclick="handleQuestion(event, '${q.id}', 'accept')">Accept</button>
+            <button class="reject-btn" onclick="handleQuestion(event, '${q.id}', 'reject')">Reject</button>
+            <div class="meet-link-container" style="margin-top: 10px;"></div>
+            `;
+            list.appendChild(card);
+        });
+    } catch (err) {
+        // This will now print "Server Status 404" instead of "JSON Parse error"
+        console.error(err);
+        list.innerHTML = `<h3 style="color: red;">Error: ${err.message}</h3>`;
+    }
+}
 
         // 4. Handle Actions (Requires Key)
         async function handleQuestion(event, id, action) {
