@@ -653,11 +653,43 @@ main.chat-container {
   modalCancel.addEventListener('click', closeBuyModal);
   
   // Mock "Buy" function (In real life, this would go to Stripe/PayPal)
-  modalBuy.addEventListener('click', () => {
-    alert("This would open a payment window. Contact Admin to buy tokens manually for now!");
-    closeBuyModal();
-  });
+  /* =========================================
+     UPDATED "BUY" LOGIC (For Testing)
+     ========================================= */
+  
+  // ... (previous call logic is fine)
 
+  // REPLACE THIS BLOCK:
+  modalBuy.addEventListener('click', async () => {
+      // Show loading state
+      modalBuy.innerText = "Adding...";
+      
+      try {
+          // Call the debug endpoint to add 5 tokens
+          const res = await fetch('/api/debug-buy', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: userEmail })
+          });
+          const data = await res.json();
+          
+          if (data.ok) {
+              // Update local display immediately
+              currentBalance = data.newBalance;
+              if (callsCountEl) callsCountEl.textContent = String(currentBalance);
+              
+              // Hide modal and confirm
+              closeBuyModal();
+              addMessage('system', `✅ Success! Added 5 test calls. You have ${currentBalance} left.`, false);
+          } else {
+              alert("Error adding tokens.");
+          }
+      } catch (err) {
+          alert("Network error.");
+      } finally {
+          modalBuy.innerText = "Buy 5 Calls";
+      }
+  });
   function openBuyModal(){ modalBackdrop.classList.add('show'); }
   function closeBuyModal(){ modalBackdrop.classList.remove('show'); }
   /* =========================================
