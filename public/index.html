@@ -846,14 +846,28 @@ main.chat-container {
   let pollInterval = null;
   function startPolling() {
       if (pollInterval) clearInterval(pollInterval);
+      
       pollInterval = setInterval(async () => {
           try {
               const res = await fetch(`/api/check-status?email=${encodeURIComponent(userEmail)}`);
               if (res.ok) {
                   const data = await res.json();
-                  if (data.meetLink) {
+                  
+                  // 1. Accepted
+                  if (data.status === 'accepted' && data.meetLink) {
                       displayAdminLink(data.meetLink);
                       stopPolling();
+                      // Refresh balance immediately so user sees "4 calls left"
+                      fetchBalance(); 
+                  } 
+                  // 2. Rejected
+                  else if (data.status === 'rejected') {
+                      addMessage('system', '❌ Your request was declined by the tutor. No tokens were deducted.');
+                      stopPolling();
+                  }
+                  // 3. Pending
+                  else {
+                      // Do nothing, keep waiting...
                   }
               }
           } catch (err) {

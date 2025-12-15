@@ -25,57 +25,18 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(express.static(publicPath, { index: false }));
 
 // ========================
-// 2️⃣ Database Init (Robust)
+// 2️⃣ Database Init
 // ========================
 const initDB = async () => {
   try {
-    await query(`
-      CREATE TABLE IF NOT EXISTS chats (
-        id SERIAL PRIMARY KEY,
-        email VARCHAR(255) NOT NULL,
-        subject VARCHAR(100),
-        title TEXT,
-        messages JSONB,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      );
-    `);
+    await query(`CREATE TABLE IF NOT EXISTS chats (id SERIAL PRIMARY KEY, email VARCHAR(255) NOT NULL, subject VARCHAR(100), title TEXT, messages JSONB, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);`);
     
-    // Create Users
-    await query(`
-      CREATE TABLE IF NOT EXISTS users (
-        id SERIAL PRIMARY KEY,
-        email VARCHAR(255) UNIQUE NOT NULL,
-        nickname VARCHAR(255),
-        passwordHash TEXT,
-        verified BOOLEAN DEFAULT FALSE,
-        avatar TEXT,
-        tokens INTEGER DEFAULT 5 
-      );
-    `);
-    // FORCE ADD COLUMN if it is missing (Safety fix)
-    try {
-        await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS tokens INTEGER DEFAULT 5;`);
-    } catch (e) { console.log("Tokens column likely exists"); }
+    await query(`CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, email VARCHAR(255) UNIQUE NOT NULL, nickname VARCHAR(255), passwordHash TEXT, verified BOOLEAN DEFAULT FALSE, avatar TEXT, tokens INTEGER DEFAULT 5);`);
+    try { await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS tokens INTEGER DEFAULT 5;`); } catch (e) {}
 
-    await query(`
-      CREATE TABLE IF NOT EXISTS verification_tokens (
-        email VARCHAR(255) PRIMARY KEY,
-        token TEXT,
-        createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      );
-    `);
+    await query(`CREATE TABLE IF NOT EXISTS verification_tokens (email VARCHAR(255) PRIMARY KEY, token TEXT, createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP);`);
 
-    await query(`
-      CREATE TABLE IF NOT EXISTS questions (
-        id SERIAL PRIMARY KEY,
-        studentEmail VARCHAR(255),
-        studentNickname VARCHAR(255),
-        subject VARCHAR(100),
-        questionText TEXT,
-        status VARCHAR(50) DEFAULT 'pending',
-        time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      );
-    `);
+    await query(`CREATE TABLE IF NOT EXISTS questions (id SERIAL PRIMARY KEY, studentEmail VARCHAR(255), studentNickname VARCHAR(255), subject VARCHAR(100), questionText TEXT, status VARCHAR(50) DEFAULT 'pending', time TIMESTAMP DEFAULT CURRENT_TIMESTAMP);`);
 
     console.log("✅ Database initialized.");
   } catch (err) {
@@ -88,7 +49,6 @@ initDB();
 // 3️⃣ Routes
 // ========================
 
-// --- Pages ---
 app.get("/", (req, res) => res.sendFile(path.join(publicPath, "home.html")));
 app.get("/home.html", (req, res) => res.sendFile(path.join(publicPath, "home.html")));
 app.get("/dashboard", (req, res) => res.sendFile(path.join(publicPath, "dashboard.html"))); 
@@ -96,28 +56,17 @@ app.get("/dashboard", (req, res) => res.sendFile(path.join(publicPath, "dashboar
 // --- Auth ---
 app.post("/register", async (req, res) => {
   const { email, nickname, password } = req.body;
-  if (!email || !nickname || !password) return res.status(400).json({ message: "All fields required" });
-
   try {
     const hashed = await bcrypt.hash(password, 10);
-    await query(
-      `INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 5)
-       ON CONFLICT (email) DO UPDATE SET nickname = $2, passwordHash = $3`,
-      [email, nickname, hashed]
-    );
+    await query(`INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 5) ON CONFLICT (email) DO UPDATE SET nickname = $2, passwordHash = $3`, [email, nickname, hashed]);
 
     const token = crypto.randomBytes(20).toString("hex");
-    await query(
-      `INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW())
-       ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`,
-      [email, token]
-    );
+    await query(`INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW()) ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`, [email, token]);
 
     const verifyLink = `https://thothmind.net/verify/${token}`;
+    await sendEmail(email, "Verify Account", `<a href="${verifyLink}">Verify Here</a>`);
     res.json({ message: "Check email", nickname });
-  } catch (err) {
-    res.status(500).json({ message: "Server error" });
-  }
+  } catch (err) { res.status(500).json({ message: "Server error" }); }
 });
 
 app.get("/verify/:token", async (req, res) => {
@@ -130,9 +79,7 @@ app.get("/verify/:token", async (req, res) => {
     await query(`UPDATE users SET verified = true WHERE email = $1`, [email]);
     await query(`DELETE FROM verification_tokens WHERE token = $1`, [token]);
     res.redirect('https://thothmind.net/home.html?verified=true');
-  } catch (err) {
-    res.redirect('https://thothmind.net/home.html?error=server_error');
-  }
+  } catch (err) { res.redirect('https://thothmind.net/home.html?error=server_error'); }
 });
 
 app.post("/login", async (req, res) => {
@@ -147,23 +94,17 @@ app.post("/login", async (req, res) => {
     if (!match) return res.status(400).json({ message: "Wrong password" });
 
     res.json({ nickname: user.nickname, avatar: user.avatar, email: user.email, tokens: user.tokens });
-  } catch (err){
-    res.status(500).json({ message: "Server error" });
-  }
+  } catch (err){ res.status(500).json({ message: "Server error" }); }
 });
 
-// --- NEW: Test Buy Route (For Testing Reasons) ---
+// --- Debug Buy ---
 app.post('/api/debug-buy', async (req, res) => {
     const { email } = req.body;
     try {
-        // Just add 5 tokens immediately
         await query("UPDATE users SET tokens = tokens + 5 WHERE email = $1", [email]);
         const result = await query("SELECT tokens FROM users WHERE email = $1", [email]);
         res.json({ ok: true, newBalance: result.rows[0].tokens });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ ok: false });
-    }
+    } catch (err) { res.status(500).json({ ok: false }); }
 });
 
 // --- Get Balance ---
@@ -193,16 +134,10 @@ app.post("/api/question", async (req, res) => {
     if (!user.verified) return res.status(403).json({ ok: false, error: "Verify email" });
     if (user.tokens <= 0) return res.status(402).json({ ok: false, error: "No tokens", code: "NO_TOKENS" });
 
-    await query(
-      `INSERT INTO questions (studentEmail, studentNickname, subject, questionText, status)
-       VALUES ($1, $2, $3, $4, 'pending')`,
-      [email, user.nickname, subject, question]
-    );
+    await query(`INSERT INTO questions (studentEmail, studentNickname, subject, questionText, status) VALUES ($1, $2, $3, $4, 'pending')`, [email, user.nickname, subject, question]);
 
-    // Chat History update
     let currentChatId = chatId;
     const answer = "Question sent! Waiting for tutor.";
-    
     if (currentChatId) {
        const chatRes = await query('SELECT messages FROM chats WHERE id = $1', [currentChatId]);
        if(chatRes.rows.length > 0) {
@@ -217,10 +152,7 @@ app.post("/api/question", async (req, res) => {
        currentChatId = insertRes.rows[0].id;
     }
     res.json({ ok: true, message: answer, chatId: currentChatId });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ ok: false, error: "Server error" });
-  }
+  } catch (err) { res.status(500).json({ ok: false, error: "Server error" }); }
 });
 
 // --- ADMIN ---
@@ -238,7 +170,7 @@ app.get('/api/get-pending-questions', async (req, res) => {
     } catch (err) { res.status(500).json({ error: "DB Error" }); }
 });
 
-// --- FIX FOR DB ERROR IN HANDLE QUESTION ---
+// --- HANDLE QUESTION (Deduct Logic) ---
 app.get('/api/handle-question', async (req, res) => {
     const adminKey = req.headers['admin-key'];
     if (adminKey !== process.env.ADMIN_PASSWORD) return res.status(403).json({ error: "Unauthorized" });
@@ -250,35 +182,40 @@ app.get('/api/handle-question', async (req, res) => {
             const qResult = await query("SELECT studentEmail FROM questions WHERE id = $1", [id]);
             if (qResult.rows.length === 0) return res.status(404).json({ message: "Question not found" });
             
-            // Safe Access: Handles lowercase 'studentemail' (Postgres default) or camelCase
             const studentEmail = qResult.rows[0].studentemail || qResult.rows[0].studentEmail;
 
-            // Decrease Token
+            // 🔻 THIS IS THE TOKEN DEDUCTION LINE 🔻
             await query("UPDATE users SET tokens = tokens - 1 WHERE email = $1", [studentEmail]);
             
-            // Accept
             await query("UPDATE questions SET status = 'accepted' WHERE id = $1", [id]);
             res.json({ meetLink: process.env.GOOGLE_MEET_LINK || "https://meet.google.com" });
         } else {
+            // If rejected, we DO NOT deduct token.
             await query("UPDATE questions SET status = 'rejected' WHERE id = $1", [id]);
             res.json({ meetLink: null });
         }
     } catch (err) {
-        console.error("Admin Action Error:", err);
-        // RETURN REAL ERROR TO CLIENT
         res.status(500).json({ message: "DB Error: " + err.message });
     }
 });
 
+// --- CHECK STATUS (Updated for Rejection) ---
 app.get('/api/check-status', async (req, res) => {
     const userEmail = req.query.email;
     try {
         const result = await query(`SELECT * FROM questions WHERE studentEmail = $1 ORDER BY time DESC LIMIT 1`, [userEmail]);
         const latest = result.rows[0];
-        if (latest && latest.status === 'accepted') {
-            res.json({ meetLink: process.env.GOOGLE_MEET_LINK || "https://meet.google.com" });
-        } else { res.json({ meetLink: null }); }
-    } catch (err) { res.json({ meetLink: null }); }
+        
+        if (!latest) return res.json({ status: 'none' });
+
+        if (latest.status === 'accepted') {
+            res.json({ status: 'accepted', meetLink: process.env.GOOGLE_MEET_LINK || "https://meet.google.com" });
+        } else if (latest.status === 'rejected') {
+            res.json({ status: 'rejected' });
+        } else {
+            res.json({ status: 'pending' });
+        }
+    } catch (err) { res.json({ status: 'error' }); }
 });
 
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
