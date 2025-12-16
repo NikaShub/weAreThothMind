@@ -5,23 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <title>ThothMind — Tutoring Dashboard</title>
 <link rel="icon" type="image/png" href="image_10.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <style>
 /* =========================================
-   1. RESET & CORE VARIABLES
+   1. RESET & DARK THEME VARIABLES
    ========================================= */
 :root {
-  --sidebar-width: 260px;
-  --header-height: 60px;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --text-main: #1f2937;
-  --text-light: #6b7280;
-  --bg-main: #ffffff;
-  --bg-secondary: #f9fafb;
-  --border: #e5e7eb;
+  /* Dimensions */
+  --sidebar-width: 280px;
+  --header-height: 70px;
+  
+  /* Color Palette - Dark Mode */
+  --bg-body: #0a0a0a;       
+  --bg-sidebar: #111111;    
+  --bg-card: #1c1c1c;       
+  --bg-hover: #2a2a2a;
+  
+  --primary: #0099ff;       
+  --primary-glow: rgba(0, 153, 255, 0.4);
+  --primary-gradient: linear-gradient(135deg, #0099ff 0%, #00ccff 100%);
+  
+  --text-main: #ffffff;
+  --text-muted: #a1a1aa;
+  --border: #333333;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 20px rgba(0, 153, 255, 0.15);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -31,92 +43,105 @@ body.chat-body {
   width: 100%;
   display: flex; 
   overflow: hidden; 
-  background: var(--bg-main); 
+  background: var(--bg-body); 
   color: var(--text-main); 
 }
 
 /* =========================================
-   2. SIDEBAR
+   2. SIDEBAR (Dark & Modern)
    ========================================= */
 .sidebar {
   position: fixed; left: 0; top: 0; 
   width: var(--sidebar-width); height: 100%;
-  background: #ffffff; border-right: 1px solid var(--border);
-  display: flex; flex-direction: column; padding: 20px; z-index: 100;
+  background: var(--bg-sidebar); 
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 24px 16px; z-index: 100;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .sidebar .logo {
   display: flex; align-items: center; gap: 12px;
-  font-size: 20px; font-weight: 700; color: #111827;
-  margin-bottom: 20px; cursor: pointer; padding-left: 5px; flex-shrink: 0;
+  font-size: 22px; font-weight: 700; color: #fff;
+  margin-bottom: 30px; cursor: pointer; padding-left: 8px; flex-shrink: 0;
 }
-.sidebar-logo-img { width: 40px; height: 40px; object-fit: contain; }
+.sidebar .logo span {
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.sidebar-logo-img { width: 32px; height: 32px; object-fit: contain; }
 
 .sidebar-scroll-content {
   flex: 1; overflow-y: auto; display: flex; flex-direction: column;
-  gap: 20px; padding-right: 5px; 
+  gap: 24px; padding-right: 5px; 
 }
+/* Scrollbar Styling */
 .sidebar-scroll-content::-webkit-scrollbar { width: 4px; }
-.sidebar-scroll-content::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+.sidebar-scroll-content::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+.sidebar-scroll-content::-webkit-scrollbar-track { background: transparent; }
 
 .sidebar-section-header {
   display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 10px; padding: 0 5px;
+  margin-bottom: 12px; padding: 0 8px;
 }
 .sidebar-section h3 {
-  font-size: 11px; font-weight: 700; color: #9ca3af;
-  text-transform: uppercase; letter-spacing: 0.05em; margin: 0;
+  font-size: 11px; font-weight: 700; color: #666;
+  text-transform: uppercase; letter-spacing: 0.1em; margin: 0;
 }
 
 .new-chat-btn {
   background: transparent; border: 1px solid var(--border); border-radius: 6px;
-  color: var(--text-light); cursor: pointer; padding: 4px 10px; font-size: 11px; font-weight: 600;
+  color: var(--text-muted); cursor: pointer; padding: 4px 10px; font-size: 11px; font-weight: 600;
   transition: all 0.2s;
 }
-.new-chat-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+.new-chat-btn:hover { border-color: var(--primary); color: var(--primary); }
 
 .sidebar-list { list-style: none; padding: 0; }
 .menu-group { margin-bottom: 4px; }
+
 .menu-header {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 10px; border-radius: 8px;
-  cursor: pointer; color: #4b5563; font-weight: 600; font-size: 14px;
+  padding: 10px 12px; border-radius: 8px;
+  cursor: pointer; color: var(--text-muted); font-weight: 500; font-size: 14px;
   transition: background 0.2s ease;
 }
-.menu-header:hover { background: var(--bg-secondary); color: #111827; }
-.menu-header-content { display: flex; align-items: center; gap: 10px; }
-.menu-header svg { color: #9ca3af; }
-.menu-header:hover svg { color: #111827; }
-.chevron-icon { transition: transform 0.2s ease; }
+.menu-header:hover { background: var(--bg-hover); color: #fff; }
+.menu-header-content { display: flex; align-items: center; gap: 12px; }
+.menu-header svg { color: #555; width: 18px; height: 18px; }
+.menu-header:hover svg { color: #fff; }
+.chevron-icon { transition: transform 0.2s ease; width: 14px; height: 14px; opacity: 0.5; }
 .menu-group.open .chevron-icon { transform: rotate(180deg); }
 
-.submenu { list-style: none; padding-left: 38px; display: none; margin-top: 2px; }
+.submenu { list-style: none; padding-left: 12px; display: none; margin-top: 4px; }
 .menu-group.open .submenu { display: block; animation: slideDown 0.2s ease-in-out; }
 @keyframes slideDown { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 
 .submenu li {
-  padding: 8px 10px; border-radius: 6px;
-  cursor: pointer; color: var(--text-light); font-size: 13px; font-weight: 500;
+  padding: 8px 12px 8px 38px; border-radius: 8px; position: relative;
+  cursor: pointer; color: var(--text-muted); font-size: 13px; font-weight: 500;
   margin-bottom: 2px; transition: all 0.2s;
 }
-.submenu li:hover { color: #111827; background: var(--bg-secondary); }
-.submenu li.active { color: var(--primary); background: #eff6ff; font-weight: 600; }
+.submenu li::before {
+    content: ""; position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 4px; border-radius: 50%; background: #444;
+}
+.submenu li:hover { color: #fff; background: var(--bg-hover); }
+.submenu li.active { color: var(--primary); background: rgba(0, 153, 255, 0.1); }
+.submenu li.active::before { background: var(--primary); }
 
 .history-item {
   display: flex; align-items: center; gap: 10px;             
-  padding: 10px; margin-bottom: 4px; border-radius: 8px;
-  cursor: pointer; color: #4b5563; font-weight: 500; font-size: 14px;
+  padding: 10px 12px; margin-bottom: 4px; border-radius: 8px;
+  cursor: pointer; color: var(--text-muted); font-weight: 500; font-size: 13px;
   transition: all 0.2s ease; overflow: hidden;
 }
-.history-item:hover { background: var(--bg-secondary); color: #111827; }
+.history-item:hover { background: var(--bg-hover); color: #fff; }
 .history-item.active {
-  background: var(--primary); color: white; 
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  background: var(--bg-hover); color: #fff; border-left: 2px solid var(--primary);
+  border-radius: 4px 8px 8px 4px;
 }
-.history-item.active svg { color: white; }
-.history-item-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.history-placeholder { font-size: 13px; color: #9ca3af; padding-left: 10px; font-style: italic; }
+.history-item-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-placeholder { font-size: 12px; color: #555; padding-left: 12px; font-style: italic; }
 
 /* =========================================
    3. MAIN CONTENT
@@ -127,149 +152,219 @@ main.chat-container {
   display: flex; flex-direction: column;
   height: 100%; position: relative;
   transition: margin-left 0.3s ease;
-  width: calc(100% - var(--sidebar-width)); 
+  width: calc(100% - var(--sidebar-width));
+  background-image: radial-gradient(circle at 50% 0%, #1a1a2e 0%, var(--bg-body) 60%); 
 }
 
+/* Header */
 .welcome-header {
-  padding: 0 20px; 
-  background: rgba(255, 255, 255, 0.95);
+  padding: 0 30px; 
+  background: transparent;
   display: flex; align-items: center; justify-content: space-between; 
   height: var(--header-height); z-index: 10; 
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(10px);
 }
+
 .mobile-menu-btn {
   display: none; background: transparent; border: none; cursor: pointer;
-  color: #1f2937; padding: 5px; margin-right: 10px;
+  color: #fff; padding: 5px; margin-right: 10px;
 }
-.header-right-group { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+
+.header-right-group { display: flex; align-items: center; gap: 16px; margin-left: auto; }
 
 .calls-btn {
-  display:flex; align-items:center; gap:6px;
-  background: transparent; border: none; cursor: pointer;
-  font-weight:600; color:#1f2937; padding:6px; border-radius:8px;
+  display:flex; align-items:center; gap:8px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); 
+  cursor: pointer; font-weight:600; color:#fff; padding:6px 12px; border-radius:20px;
+  transition: all 0.2s;
 }
+.calls-btn:hover { background: rgba(255,255,255,0.1); }
 .call-bubble {
-  min-width: 24px; height: 24px; border-radius: 50%;
+  min-width: 20px; height: 20px; border-radius: 50%;
   display:flex; align-items:center; justify-content:center;
-  background: var(--bg-secondary); color:#111827; font-weight:700; font-size:11px;
-  border: 1px solid var(--border);
+  background: var(--primary); color:#fff; font-weight:700; font-size:10px;
+  box-shadow: 0 0 10px var(--primary-glow);
 }
 
+/* Chat Area */
 .chat-window {
-  flex: 1; padding: 20px; overflow-y: auto; overflow-x: hidden;
-  display: flex; flex-direction: column; gap: 15px; position: relative;
+  flex: 1; padding: 20px 40px; overflow-y: auto; overflow-x: hidden;
+  display: flex; flex-direction: column; gap: 20px; position: relative;
   scroll-behavior: smooth;
 }
+/* Scrollbar */
+.chat-window::-webkit-scrollbar { width: 6px; }
+.chat-window::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+.chat-window::-webkit-scrollbar-track { background: transparent; }
 
+/* WELCOME SCREEN */
 .welcome-screen-container {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; height: 100%; width: 100%;
   position: absolute; top: 0; left: 0; padding: 20px;
+  animation: fadeIn 0.5s ease;
 }
-.welcome-screen-container h1 { font-size: clamp(24px, 5vw, 32px); font-weight: 700; color: #111827; margin-bottom: 10px; }
-.welcome-screen-container h2 { font-size: clamp(16px, 4vw, 18px); color: #4b5563; margin-bottom: 20px; }
-.welcome-screen-container p { color: #6b7280; font-size: 15px; max-width: 600px; line-height: 1.5; }
+@keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+
+.welcome-screen-container h1 { 
+    font-size: clamp(32px, 5vw, 48px); 
+    font-weight: 800; 
+    color: #fff; 
+    margin-bottom: 8px; 
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.hero-gradient-text {
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    margin-top: 5px;
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 700;
+}
+
+.welcome-screen-container p { 
+    color: var(--text-muted); 
+    font-size: 18px; 
+    max-width: 500px; 
+    line-height: 1.6; 
+    margin-top: 20px;
+    font-weight: 400;
+}
 .welcome-screen-container.hidden { display: none; }
 
+/* Messages */
 .msg {
-  max-width: 75%; padding: 12px 16px; border-radius: 12px;
-  font-size: 15px; line-height: 1.5; position: relative;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05); animation: fadeUp 0.3s ease;
-  word-wrap: break-word; 
+  max-width: 75%; padding: 16px 20px; border-radius: 16px;
+  font-size: 15px; line-height: 1.6; position: relative;
+  animation: fadeUp 0.3s ease;
+  word-wrap: break-word; color: #fff;
 }
 @keyframes fadeUp { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
 
-.msg.you { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
-.msg.system { background: var(--bg-secondary); color: #1f2937; align-self: flex-start; border-bottom-left-radius: 2px; }
-.msg strong { display: block; font-size: 11px; margin-bottom: 4px; opacity: 0.8; }
-.msg img.chat-img { max-width: 100%; border-radius: 8px; margin-top: 8px; }
-.msg .meet-link-message a { color: inherit; text-decoration: underline; font-weight: 700; }
+.msg.you { 
+    background: rgba(51, 51, 51, 0.6); 
+    border: 1px solid #444;
+    align-self: flex-end; 
+    border-bottom-right-radius: 4px; 
+}
+.msg.system { 
+    background: rgba(0, 153, 255, 0.1); 
+    border: 1px solid rgba(0, 153, 255, 0.2);
+    align-self: flex-start; 
+    border-bottom-left-radius: 4px; 
+}
+.msg strong { display: block; font-size: 11px; margin-bottom: 6px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.05em; }
+.msg img.chat-img { max-width: 100%; border-radius: 8px; margin-top: 8px; border: 1px solid #444; }
+.msg .meet-link-message a { color: var(--primary); text-decoration: none; font-weight: 700; border-bottom: 1px dashed var(--primary); }
 
+/* Input Area */
 .chat-bar {
-  padding: 15px 20px 20px 20px; background: transparent;
+  padding: 20px 40px 40px 40px; background: transparent;
   display: flex; justify-content: center; width: 100%;
 }
 .input-wrapper {
   display: flex; align-items: center; width: 100%; max-width: 800px;
-  background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 24px;
-  padding: 4px 6px 4px 12px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  background: #151515; 
+  border: 1px solid #333; 
+  border-radius: 16px;
+  padding: 8px 10px; 
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   transition: all 0.2s ease;
 }
-.input-wrapper:focus-within { background: #ffffff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1); }
+.input-wrapper:focus-within { 
+    background: #1a1a1a; 
+    border-color: var(--primary); 
+    box-shadow: 0 0 0 1px var(--primary), 0 10px 30px rgba(0, 0, 0, 0.3); 
+}
 .chat-bar input[type="text"] {
   flex: 1; background: transparent; border: none; outline: none;
-  color: #111827; font-size: 15px; padding: 8px 10px; min-width: 0; 
+  color: #fff; font-size: 16px; padding: 12px 16px; min-width: 0; 
 }
+.chat-bar input[type="text"]::placeholder { color: #555; }
 
 .icon-btn {
   background: transparent; border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  padding: 8px; border-radius: 50%; color: #9ca3af; flex-shrink: 0;
+  padding: 10px; border-radius: 10px; color: #666; flex-shrink: 0;
+  transition: all 0.2s;
 }
-.icon-btn:hover { background: #e5e7eb; color: #4b5563; }
-.icon-btn.send-btn { color: var(--primary); background: #eff6ff; }
-.icon-btn.send-btn:hover { background: #dbeafe; }
+.icon-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.icon-btn.send-btn { 
+    background: var(--primary-gradient); 
+    color: white; 
+    box-shadow: 0 0 10px rgba(0, 153, 255, 0.3);
+}
+.icon-btn.send-btn:hover { opacity: 0.9; transform: scale(1.05); }
 
+/* Profile Menu */
 .profile-menu { display: flex; align-items: center; gap: 12px; position: relative; }
-.profile-avatar { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 1px solid var(--border); object-fit: cover; }
-.lang-btn-top { background: transparent; border: none; color: var(--text-light); font-weight: 600; font-size: 13px; cursor: pointer; }
+.profile-avatar { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; border: 2px solid #333; object-fit: cover; transition: border-color 0.2s; }
+.profile-avatar:hover { border-color: var(--primary); }
+
+.lang-btn-top { 
+    background: transparent; border: 1px solid #333; color: #888; 
+    font-weight: 600; font-size: 12px; cursor: pointer; padding: 4px 8px; border-radius: 6px;
+    transition: all 0.2s;
+}
+.lang-btn-top:hover { color: #fff; border-color: #666; }
 
 .dropdown {
-  display: none; position: absolute; top: 45px; right: 0; width: 220px;
-  background: white; border: 1px solid var(--border); border-radius: 12px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
-  padding: 15px; z-index: 200;
+  display: none; position: absolute; top: 50px; right: 0; width: 240px;
+  background: #1c1c1c; border: 1px solid #333; border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  padding: 20px; z-index: 200;
 }
-.dropdown.active { display: block; }
-.dropdown h3 { font-size: 15px; margin-bottom: 2px; color: #111827; overflow: hidden; text-overflow: ellipsis; }
-.dropdown p { font-size: 12px; margin-bottom: 12px; color: var(--text-light); overflow: hidden; text-overflow: ellipsis; }
-.logout-text-btn { background:transparent; border:none; width:100%; color:#ef4444; margin-top:10px; cursor:pointer; font-size:13px; font-weight:500;}
+.dropdown.active { display: block; animation: slideDown 0.2s; }
+.dropdown h3 { font-size: 16px; margin-bottom: 4px; color: #fff; }
+.dropdown p { font-size: 13px; margin-bottom: 16px; color: #888; }
+.logout-text-btn { 
+    background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); 
+    width: 100%; color: #ef4444; padding: 8px; border-radius: 6px;
+    cursor: pointer; font-size: 13px; font-weight: 600; transition: background 0.2s;
+}
+.logout-text-btn:hover { background: rgba(239, 68, 68, 0.2); }
 
+/* Overlays & Modals */
 .sidebar-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 90;
+  position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 90;
   display: none; opacity: 0; transition: opacity 0.3s ease;
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(4px);
 }
 .sidebar-overlay.show { display: block; opacity: 1; }
 
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.6); 
+  position: fixed; inset: 0; background: rgba(0,0,0,0.8); 
   display: none; align-items:center; justify-content:center; z-index:999;
-  padding: 20px;
+  padding: 20px; backdrop-filter: blur(5px);
 }
 .modal-backdrop.show { display:flex; }
 .modal {
-  width: 100%; max-width: 400px; background:white; border-radius:12px; 
-  padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.2); 
+  width: 100%; max-width: 400px; background: #1c1c1c; border: 1px solid #333; border-radius: 16px; 
+  padding: 30px; box-shadow:0 20px 40px rgba(0,0,0,0.5); 
 }
-.modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top: 20px; }
-.btn-outline { background:transparent; border:1px solid var(--border); padding:8px 16px; border-radius:6px; cursor:pointer; }
-.btn-primary { background:var(--primary); color:white; padding:8px 16px; border-radius:6px; border:none; cursor:pointer; }
+.modal h3 { color: #fff; font-size: 20px; margin-bottom: 10px; }
+.modal p { color: #aaa; }
+.modal-actions { display:flex; gap:12px; justify-content:flex-end; margin-top: 24px; }
+.btn-outline { background:transparent; border:1px solid #444; color: #fff; padding:10px 20px; border-radius:8px; cursor:pointer; transition: all 0.2s;}
+.btn-outline:hover { background: #333; }
+.btn-primary { background: var(--primary); color:white; padding:10px 20px; border-radius:8px; border:none; cursor:pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(0,153,255,0.3); transition: all 0.2s;}
+.btn-primary:hover { background: #0088e0; transform: translateY(-1px); }
 
+/* Responsive */
 @media (max-width: 1024px) {
-  .sidebar { transform: translateX(-100%); box-shadow: 4px 0 15px rgba(0,0,0,0.05); }
+  .sidebar { transform: translateX(-100%); box-shadow: 10px 0 30px rgba(0,0,0,0.5); }
   .sidebar.open { transform: translateX(0); }
   main.chat-container { margin-left: 0; width: 100%; }
   .mobile-menu-btn { display: flex; } 
+  .welcome-header { padding: 0 20px; }
 }
 @media (max-width: 768px) {
-  .welcome-header { padding: 10px 15px; }
-  .chat-window { padding: 15px 10px; } 
-  .chat-bar { padding: 10px 15px 15px 15px; }
-  .msg { max-width: 85%; }
-  .modal { width: 90%; }
-}
-@media (max-width: 480px) {
-  .calls-btn span { display: none; } 
-  .sidebar-logo-img { width: 30px; height: 30px; }
-  .welcome-screen-container h1 { font-size: 22px; }
-  .msg { max-width: 90%; font-size: 14px; padding: 10px 12px; }
-  .header-right-group { gap: 8px; }
-  .profile-menu { gap: 8px; }
-  .profile-avatar { width: 28px; height: 28px; }
-  .input-wrapper { padding-left: 10px; border-radius: 20px; }
-  .chat-bar input[type="text"] { font-size: 14px; }
+  .chat-window { padding: 15px; } 
+  .chat-bar { padding: 15px 20px 20px 20px; }
+  .msg { max-width: 90%; }
+  .welcome-screen-container h1 { font-size: 32px; }
 }
 </style>
 </head>
@@ -294,10 +389,10 @@ main.chat-container {
           <li class="menu-group" id="group-cs">
             <div class="menu-header" onclick="toggleMenu('group-cs')">
                <div class="menu-header-content">
-                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
                  <span id="label-cs">Computer Science</span>
                </div>
-               <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+               <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
             <ul class="submenu">
               <li data-subject="Python" class="subject-item"><span id="item-python">Python</span></li>
@@ -311,10 +406,10 @@ main.chat-container {
           <li class="menu-group" id="group-math">
             <div class="menu-header" onclick="toggleMenu('group-math')">
                <div class="menu-header-content">
-                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                  <span id="label-math">Mathematics</span>
                </div>
-               <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+               <svg class="chevron-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </div>
             <ul class="submenu">
               <li data-subject="Linear Algebra" class="subject-item"><span id="item-linalg">Linear Algebra</span></li>
@@ -326,7 +421,7 @@ main.chat-container {
         </ul>
       </div>
 
-      <div class="sidebar-section" style="border-top: 1px solid #f3f4f6; padding-top: 15px;">
+      <div class="sidebar-section" style="border-top: 1px solid #333; padding-top: 15px;">
         <div class="sidebar-section-header">
           <h3 id="header-history">History</h3>
           <button id="newChatBtn" class="new-chat-btn" title="Start New Chat"> + New </button>
@@ -347,11 +442,12 @@ main.chat-container {
     <div class="header-right-group">
         <div class="calls-wrapper" title="Remaining calls">
           <button id="callsButton" class="calls-btn" type="button" aria-label="Calls">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f2937" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
               <circle cx="12" cy="12" r="10"></circle>
               <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
               <path d="M12 18V6"></path>
             </svg>
+            <span style="font-size:13px;">Calls</span>
             <div class="call-bubble" id="callsCount">0</div>
           </button>
         </div>
@@ -375,11 +471,14 @@ main.chat-container {
 
   <div id="chat" class="chat-window">
     <div id="welcomeScreen" class="welcome-screen-container">
+       
        <h1 id="welcomeTitle">Welcome, User</h1>
-       <h2 id="welcomeSub">Welcome to the <b>Computer Science</b> room!</h2>
+       <h2 id="welcomeSub" class="hero-gradient-text" style="margin-top:10px;">You are in the Math room</h2>
+       
        <p id="welcomeDesc">
-         Select a topic to begin your learning journey.
+         Real experts. Real-time help. Type your question and connect with a tutor instantly.
        </p>
+       
     </div>
   </div>
 
@@ -389,7 +488,7 @@ main.chat-container {
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
       </button>
 
-      <input id="input" type="text" placeholder="Ask your question here..." autocomplete="off" />
+      <input id="input" type="text" placeholder="Explain Big O notation with examples..." autocomplete="off" />
 
       <button id="send" class="icon-btn send-btn" title="Send" aria-label="Send">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
@@ -401,7 +500,7 @@ main.chat-container {
 <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="modal" role="document">
     <h3 id="modalTitle">Buy More Calls</h3>
-    <p id="modalText" style="margin-top:10px; color:#6b7280; line-height:1.5;">You don't have any calls left. Buy 5 more calls to continue asking tutors.</p>
+    <p id="modalText" style="margin-top:10px; margin-bottom: 20px; line-height:1.5;">You don't have any calls left. Buy 5 more calls to continue asking tutors.</p>
     <div class="modal-actions">
       <button id="modalCancel" class="btn-outline">Cancel</button>
       <button id="modalBuy" class="btn-primary">Buy 5 Calls</button>
@@ -419,9 +518,6 @@ main.chat-container {
   const hiddenFileInput = document.getElementById('hiddenFileInput');
 
   const welcomeScreen = document.getElementById('welcomeScreen');
-  const welcomeTitle = document.getElementById('welcomeTitle'); 
-  const welcomeSub = document.getElementById('welcomeSub');
-  const welcomeDesc = document.getElementById('welcomeDesc');
   
   const historyListEl = document.getElementById('historyList');
   const newChatBtn = document.getElementById('newChatBtn');
@@ -433,8 +529,6 @@ main.chat-container {
   let userEmail = localStorage.getItem('userEmail') || 'guest@example.com'; 
   let nickname = localStorage.getItem('nickname') || 'User';
   
-  if(welcomeTitle) welcomeTitle.innerText = `Welcome, ${nickname}`;
-
   const subjectItems = document.querySelectorAll('.subject-item');
   
   let selectedSubject = localStorage.getItem('selectedSubject') || 'Python';
@@ -702,13 +796,11 @@ main.chat-container {
       "item-alg": "Algebra",
       "btn-logout": "Log Out",
       "prof-desc": "Your profile details.",
-      "welcome-prefix": "Welcome to the ",
-      "welcome-suffix": " room!",
-      "welcome-desc-cs": "Ask us anything about coding, bugs, or logic.", 
-      "welcome-desc-math": "Ask us anything about equations, proofs, or theorems.",
       "msg-received": "Question received! A tutor is reviewing it now.",
       "msg-ready": "Your tutor is ready! Click the link to start the call: ",
-      "btn-join": "Join Meeting"
+      "btn-join": "Join Meeting",
+      "welcome-desc-cs": "Ask us anything about coding.",
+      "welcome-desc-math": "Ask us anything about math."
     },
     ka: { 
       "input-placeholder": "დასვი შენი შეკითხვა...", 
@@ -729,13 +821,11 @@ main.chat-container {
       "item-alg": "ალგებრა",
       "btn-logout": "გასვლა",
       "prof-desc": "თქვენი პროფილის დეტალები.", 
-      "welcome-prefix": "კეთილი იყოს თქვენი მობრძანება ",
-      "welcome-suffix": "-ს ოთახში!",
-      "welcome-desc-cs": "გვკითხე ნებისმიერი რამ კოდზე, ბაგებზე ან ლოგიკაზე.", 
-      "welcome-desc-math": "გვკითხე ნებისმიერი რამ განტოლებებზე ან თეორემებზე.",
       "msg-received": "კითხვა მიღებულია! მასწავლებელი განიხილავს მას.",
       "msg-ready": "მასწავლებელი მზადაა! აქაა ლინკი მაგალითად: ",
-      "btn-join": "შეუერთდით შეხვედრას"
+      "btn-join": "შეუერთდით შეხვედრას",
+      "welcome-desc-cs": "გვკითხე ნებისმიერი რამ კოდზე.",
+      "welcome-desc-math": "ნგვკითხე ნებისმიერი რამ მათემატიკაზე."
     }
   };
 
@@ -783,14 +873,35 @@ main.chat-container {
   
   function updateWelcomeText() {
     const t = dashTranslations[currentLang];
-    let topicName = selectedSubject;
-    if(subjectData[selectedSubject] && subjectData[selectedSubject][currentLang]) {
-        topicName = subjectData[selectedSubject][currentLang];
+    
+    // Update Title
+    const welcomeTitle = document.getElementById('welcomeTitle');
+    if (welcomeTitle) {
+        welcomeTitle.innerText = (currentLang === 'ka' ? 'მოგესალმებით, ' : 'Welcome, ') + nickname;
     }
-    welcomeSub.innerHTML = `${t["welcome-prefix"]}<b>${topicName}</b>${t["welcome-suffix"]}`;
-    const mathTopics = ["Linear Algebra", "Calculus", "Geometry", "Algebra"];
-    if(mathTopics.includes(selectedSubject)) welcomeDesc.innerText = t["welcome-desc-math"];
-    else welcomeDesc.innerText = t["welcome-desc-cs"];
+
+    // Update Room Text (Dynamic subject name)
+    const welcomeSub = document.getElementById('welcomeSub');
+    if (welcomeSub) {
+        // Use the localized name for the room if available, otherwise just use the selectedSubject string
+        let localizedSubject = selectedSubject;
+        if(selectedSubject === "Algorithms") localizedSubject = t["item-algo"];
+        if(selectedSubject === "Databases") localizedSubject = t["item-db"];
+        if(selectedSubject === "Linear Algebra") localizedSubject = t["item-linalg"];
+        if(selectedSubject === "Calculus") localizedSubject = t["item-calc"];
+        if(selectedSubject === "Geometry") localizedSubject = t["item-geo"];
+        if(selectedSubject === "Algebra") localizedSubject = t["item-alg"];
+
+        welcomeSub.innerText = currentLang === 'ka' ? `თქვენ ხართ ${localizedSubject}-ს ოთახში` : `You are in the ${localizedSubject} room`;
+    }
+
+    // Update Description
+    const welcomeDesc = document.getElementById('welcomeDesc');
+    if(welcomeDesc) {
+        const mathTopics = ["Linear Algebra", "Calculus", "Geometry", "Algebra"];
+        if(mathTopics.includes(selectedSubject)) welcomeDesc.innerText = t["welcome-desc-math"];
+        else welcomeDesc.innerText = t["welcome-desc-cs"];
+    }
   }
 
   subjectItems.forEach(li => {
