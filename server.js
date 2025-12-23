@@ -25,6 +25,28 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(express.static(publicPath, { index: false }));
 
 // ========================
+// ✉️ Email Helper (ADDED THIS)
+// ========================
+const sendEmail = async (to, subject, html) => {
+    // ⚠️ IMPORTANT: Change 'from' to the email you verified in SendGrid!
+    const msg = {
+        to: to,
+        from: 'info@thothmind.net', // <--- CHANGE THIS to your verified sender email
+        subject: subject,
+        html: html,
+    };
+    try {
+        await sgMail.send(msg);
+        console.log(`Email sent to ${to}`);
+    } catch (error) {
+        console.error("SendGrid Error:", error);
+        if (error.response) console.error(error.response.body);
+        // We catch it here but don't throw, so the user is still registered even if email fails
+        // If you want to block registration on email fail, add: throw error;
+    }
+};
+
+// ========================
 // 2️⃣ Database Init
 // ========================
 const initDB = async () => {
@@ -58,15 +80,27 @@ app.post("/register", async (req, res) => {
   const { email, nickname, password } = req.body;
   try {
     const hashed = await bcrypt.hash(password, 10);
+    
+    // Create user
     await query(`INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 5) ON CONFLICT (email) DO UPDATE SET nickname = $2, passwordHash = $3`, [email, nickname, hashed]);
 
+    // Create token
     const token = crypto.randomBytes(20).toString("hex");
     await query(`INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW()) ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`, [email, token]);
 
+    // Send Email
     const verifyLink = `https://thothmind.net/verify/${token}`;
-    await sendEmail(email, "Verify Account", `<a href="${verifyLink}">Verify Here</a>`);
+    await sendEmail(email, "Verify Your ThothMind Account", 
+      `<h2>Welcome to ThothMind!</h2>
+       <p>Please click the link below to verify your account:</p>
+       <a href="${verifyLink}" style="padding:10px 20px; background:#0066FF; color:white; text-decoration:none; border-radius:5px;">Verify Account</a>`
+    );
+
     res.json({ message: "Check email", nickname });
-  } catch (err) { res.status(500).json({ message: "Server error" }); }
+  } catch (err) { 
+    console.error("Register Error:", err);
+    res.status(500).json({ message: "Server error" }); 
+  }
 });
 
 app.get("/verify/:token", async (req, res) => {
@@ -199,7 +233,7 @@ app.get('/api/handle-question', async (req, res) => {
     }
 });
 
-// --- CHECK STATUS (Updated for Rejection) ---
+// --- CHECK STATUS ---
 app.get('/api/check-status', async (req, res) => {
     const userEmail = req.query.email;
     try {
