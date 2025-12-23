@@ -25,13 +25,13 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(express.static(publicPath, { index: false }));
 
 // ========================
-// ✉️ Email Helper (ADDED THIS)
+// ✉️ Email Helper
 // ========================
 const sendEmail = async (to, subject, html) => {
-    // ⚠️ IMPORTANT: Change 'from' to the email you verified in SendGrid!
+    // ⚠️ REPLACE 'from' with your actual verified SendGrid email
     const msg = {
         to: to,
-        from: 'info@thothmind.net', // <--- CHANGE THIS to your verified sender email
+        from: 'info@thothmind.net', 
         subject: subject,
         html: html,
     };
@@ -40,9 +40,6 @@ const sendEmail = async (to, subject, html) => {
         console.log(`Email sent to ${to}`);
     } catch (error) {
         console.error("SendGrid Error:", error);
-        if (error.response) console.error(error.response.body);
-        // We catch it here but don't throw, so the user is still registered even if email fails
-        // If you want to block registration on email fail, add: throw error;
     }
 };
 
@@ -71,34 +68,30 @@ initDB();
 // 3️⃣ Routes
 // ========================
 
+// Landing Page
 app.get("/", (req, res) => res.sendFile(path.join(publicPath, "home.html")));
 app.get("/home.html", (req, res) => res.sendFile(path.join(publicPath, "home.html")));
-app.get("/dashboard", (req, res) => res.sendFile(path.join(publicPath, "dashboard.html"))); 
+
+// ✅ FIXED: Map /dashboard to index.html
+app.get("/dashboard", (req, res) => res.sendFile(path.join(publicPath, "index.html")));
+app.get("/index.html", (req, res) => res.sendFile(path.join(publicPath, "index.html")));
 
 // --- Auth ---
 app.post("/register", async (req, res) => {
   const { email, nickname, password } = req.body;
   try {
     const hashed = await bcrypt.hash(password, 10);
-    
-    // Create user
     await query(`INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 5) ON CONFLICT (email) DO UPDATE SET nickname = $2, passwordHash = $3`, [email, nickname, hashed]);
 
-    // Create token
     const token = crypto.randomBytes(20).toString("hex");
     await query(`INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW()) ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`, [email, token]);
 
-    // Send Email
     const verifyLink = `https://thothmind.net/verify/${token}`;
-    await sendEmail(email, "Verify Your ThothMind Account", 
-      `<h2>Welcome to ThothMind!</h2>
-       <p>Please click the link below to verify your account:</p>
-       <a href="${verifyLink}" style="padding:10px 20px; background:#0066FF; color:white; text-decoration:none; border-radius:5px;">Verify Account</a>`
-    );
+    await sendEmail(email, "Verify Your ThothMind Account", `<a href="${verifyLink}">Click here to verify</a>`);
 
     res.json({ message: "Check email", nickname });
   } catch (err) { 
-    console.error("Register Error:", err);
+    console.error(err);
     res.status(500).json({ message: "Server error" }); 
   }
 });
@@ -141,7 +134,15 @@ app.post('/api/debug-buy', async (req, res) => {
     } catch (err) { res.status(500).json({ ok: false }); }
 });
 
-// --- Get Balance ---
+// --- API Endpoints ---
+app.get('/api/history', async (req, res) => {
+  const { email } = req.query;
+  try {
+    const result = await query('SELECT * FROM chats WHERE email = $1 ORDER BY updated_at DESC', [email]);
+    res.json(result.rows);
+  } catch (err) { res.status(500).json({ error: 'DB error' }); }
+});
+
 app.get('/api/user-balance', async (req, res) => {
     const { email } = req.query;
     try {
@@ -151,12 +152,21 @@ app.get('/api/user-balance', async (req, res) => {
     } catch (err) { res.status(500).json({ tokens: 0 }); }
 });
 
-app.get('/api/history', async (req, res) => {
-  const { email } = req.query;
-  try {
-    const result = await query('SELECT * FROM chats WHERE email = $1 ORDER BY updated_at DESC', [email]);
-    res.json(result.rows);
-  } catch (err) { res.status(500).json({ error: 'DB error' }); }
+app.get('/api/check-status', async (req, res) => {
+    const userEmail = req.query.email;
+    try {
+        const result = await query(`SELECT * FROM questions WHERE studentEmail = $1 ORDER BY time DESC LIMIT 1`, [userEmail]);
+        const latest = result.rows[0];
+        if (!latest) return res.json({ status: 'none' });
+
+        if (latest.status === 'accepted') {
+            res.json({ status: 'accepted', meetLink: process.env.GOOGLE_MEET_LINK || "https://meet.google.com" });
+        } else if (latest.status === 'rejected') {
+            res.json({ status: 'rejected' });
+        } else {
+            res.json({ status: 'pending' });
+        }
+    } catch (err) { res.json({ status: 'error' }); }
 });
 
 app.post("/api/question", async (req, res) => {
@@ -189,7 +199,7 @@ app.post("/api/question", async (req, res) => {
   } catch (err) { res.status(500).json({ ok: false, error: "Server error" }); }
 });
 
-// --- ADMIN ---
+// Admin routes
 app.post("/api/admin-login", (req, res) => {
   if (req.body.password === process.env.ADMIN_PASSWORD) res.json({ success: true, key: process.env.ADMIN_PASSWORD });
   else res.status(401).json({ success: false });
@@ -204,52 +214,22 @@ app.get('/api/get-pending-questions', async (req, res) => {
     } catch (err) { res.status(500).json({ error: "DB Error" }); }
 });
 
-// --- HANDLE QUESTION (Deduct Logic) ---
 app.get('/api/handle-question', async (req, res) => {
     const adminKey = req.headers['admin-key'];
     if (adminKey !== process.env.ADMIN_PASSWORD) return res.status(403).json({ error: "Unauthorized" });
-
     const { id, action } = req.query;
-
     try {
         if (action === 'accept') {
             const qResult = await query("SELECT studentEmail FROM questions WHERE id = $1", [id]);
-            if (qResult.rows.length === 0) return res.status(404).json({ message: "Question not found" });
-            
             const studentEmail = qResult.rows[0].studentemail || qResult.rows[0].studentEmail;
-
-            // 🔻 THIS IS THE TOKEN DEDUCTION LINE 🔻
             await query("UPDATE users SET tokens = tokens - 1 WHERE email = $1", [studentEmail]);
-            
             await query("UPDATE questions SET status = 'accepted' WHERE id = $1", [id]);
-            res.json({ meetLink: process.env.GOOGLE_MEET_LINK || "https://meet.google.com" });
+            res.json({ meetLink: "https://meet.google.com" });
         } else {
-            // If rejected, we DO NOT deduct token.
             await query("UPDATE questions SET status = 'rejected' WHERE id = $1", [id]);
             res.json({ meetLink: null });
         }
-    } catch (err) {
-        res.status(500).json({ message: "DB Error: " + err.message });
-    }
-});
-
-// --- CHECK STATUS ---
-app.get('/api/check-status', async (req, res) => {
-    const userEmail = req.query.email;
-    try {
-        const result = await query(`SELECT * FROM questions WHERE studentEmail = $1 ORDER BY time DESC LIMIT 1`, [userEmail]);
-        const latest = result.rows[0];
-        
-        if (!latest) return res.json({ status: 'none' });
-
-        if (latest.status === 'accepted') {
-            res.json({ status: 'accepted', meetLink: process.env.GOOGLE_MEET_LINK || "https://meet.google.com" });
-        } else if (latest.status === 'rejected') {
-            res.json({ status: 'rejected' });
-        } else {
-            res.json({ status: 'pending' });
-        }
-    } catch (err) { res.json({ status: 'error' }); }
+    } catch (err) { res.status(500).json({ message: "DB Error" }); }
 });
 
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
