@@ -9,6 +9,8 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { query } from './db.js';
+import keepzRouter from './routes/callback.js';
+import keepzService from './services/keepz.js';
 
 dotenv.config();
 const app = express();
@@ -22,7 +24,33 @@ if (process.env.SENDGRID_API_KEY) {
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
+// ... existing middleware ...
 app.use(express.static(publicPath, { index: false }));
+
+// ========================
+// 🆕 KEEPZ PAYMENT ROUTES
+// ========================
+
+// 1. This listens for Keepz to tell your server the payment is finished
+app.use('/api/payments', keepzRouter);
+
+// 2. This is what your "Buy" button on the website will call
+app.post('/api/initiate-keepz-payment', async (req, res) => {
+    const { email, amount } = req.body; 
+    try {
+        // This calls the service to get a secure link from Keepz
+        const order = await keepzService.createOrder(amount, email);
+        
+        // Return the checkout URL so the browser can redirect the user
+        res.json({ checkoutUrl: order.paymentUrl || order.checkoutUrl }); 
+    } catch (err) {
+        console.error("Keepz Init Error:", err);
+        res.status(500).json({ error: "Could not create payment" });
+    }
+});
+
+// --- Auth ---
+// app.post("/register" ...
 
 // ========================
 // 2️⃣ Database Init
