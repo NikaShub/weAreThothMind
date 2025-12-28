@@ -42,7 +42,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 40px; /* Reduced vertical padding handled by height */
+      padding: 0 40px; 
       height: 70px;
       z-index: 100;
       box-sizing: border-box; 
@@ -79,7 +79,7 @@
       font-size: 0.9rem;
       transition: all 0.2s ease;
       padding: 10px 20px;
-      white-space: nowrap; /* Prevent text wrapping */
+      white-space: nowrap; 
     }
 
     #btn-signup {
@@ -175,7 +175,7 @@
       gap: 15px; 
       max-width: 1200px;
       margin: 0 auto;
-      flex-wrap: nowrap; /* Desktop: Single line */
+      flex-wrap: nowrap; 
     }
 
     .step-card {
@@ -233,17 +233,16 @@
 
     /* --- RESPONSIVE MEDIA QUERIES --- */
     @media (max-width: 900px) {
-      /* Navbar: No Menu, Just Smaller Buttons */
       nav { padding: 0 15px; height: 60px; }
       
-      .nav-logo-text { display: none; } /* Hide "ThothMind" text to save space */
+      .nav-logo-text { display: none; } 
       .nav-logo-icon { margin-right: 0; height: 28px; width: 28px; }
 
       .nav-buttons { gap: 8px; }
       
       .nav-btn {
         padding: 6px 12px;
-        font-size: 12px; /* Smaller font */
+        font-size: 12px; 
         border-radius: 6px;
       }
       
@@ -252,7 +251,6 @@
         font-size: 11px;
       }
       
-      /* Process container stacks */
       .process-container {
         flex-direction: column; 
         align-items: center;
@@ -570,7 +568,7 @@ applyLanguage();
         }
         
         closeModal('signin'); 
-        window.location.href='index.html'; 
+        window.location.href='/dashboard'; // FIXED: Redirects to dashboard instead of index.html
     }
       else alert('⚠️ '+json.message);
     }catch(err){ alert('Network error: '+err.message); }
