@@ -538,7 +538,6 @@ main.chat-container {
     </button>
   </div>
 </div>
-
 <script>
   /* ===== INITIAL SETUP ===== */
   const chat = document.getElementById('chat');
@@ -567,78 +566,81 @@ main.chat-container {
   
   let activeChatId = null;
 
+  // 🔴 FIX 1: Define currentBalance globally so sendQuestion can see it
+  let currentBalance = 0; 
+
   /* =========================================
-     CALLS LOGIC (SERVER SIDE + DEBUG)
+     UPDATED CALLS & PAYMENT LOGIC (KEEPZ)
      ========================================= */
-/* =========================================
-   UPDATED CALLS & PAYMENT LOGIC
-   ========================================= */
-const callsButton = document.getElementById('callsButton');
-const callsCountDisplay = document.getElementById('callsCount');
-const paymentModal = document.getElementById('paymentModal');
-const proceedToStripe = document.getElementById('proceedToStripe');
+  const callsButton = document.getElementById('callsButton');
+  const callsCountDisplay = document.getElementById('callsCount');
+  const paymentModal = document.getElementById('paymentModal');
+  const proceedToStripe = document.getElementById('proceedToStripe');
 
-// Function to open the window
-function openPaymentWindow() {
-    paymentModal.classList.add('show');
-}
+  // Function to open the window
+  function openPaymentWindow() {
+      paymentModal.classList.add('show');
+  }
 
-// Function to update count (Call this when page loads or after payment)
-async function refreshBalance() {
-    try {
-        const res = await fetch(`/api/user-balance?email=${encodeURIComponent(userEmail)}`);
-        const data = await res.json();
-        if (callsCountDisplay) callsCountDisplay.textContent = data.tokens || 0;
-    } catch (err) { console.error("Balance error", err); }
-}
+  // Function to update count (Call this when page loads or after payment)
+  async function refreshBalance() {
+      try {
+          const res = await fetch(`/api/user-balance?email=${encodeURIComponent(userEmail)}`);
+          const data = await res.json();
+          // 🔴 FIX 2: Update the global variable
+          currentBalance = data.tokens || 0; 
+          if (callsCountDisplay) callsCountDisplay.textContent = currentBalance;
+      } catch (err) { console.error("Balance error", err); }
+  }
 
-// Trigger window on button click
-if (callsButton) {
-    callsButton.addEventListener('click', (e) => {
-        e.preventDefault();
-        openPaymentWindow();
-    });
-}
+  // Trigger window on button click
+  if (callsButton) {
+      callsButton.addEventListener('click', (e) => {
+          e.preventDefault();
+          openPaymentWindow();
+      });
+  }
 
-// The actual "Paying" logic
-if (proceedToStripe) {
-    proceedToStripe.addEventListener('click', async () => {
-        proceedToStripe.disabled = true;
-        proceedToStripe.innerHTML = "Connecting to Stripe...";
-        
-        try {
-            const response = await fetch('/api/create-checkout-session', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: localStorage.getItem('userEmail') })
-            });
-            const session = await response.json();
-            
-            if (session.url) {
-                // This is the "Jump" to the paying window
-                window.location.href = session.url; 
-            } else {
-                throw new Error("No URL");
-            }
-        } catch (err) {
-            alert("Payment system error. Please try again.");
-            proceedToStripe.disabled = false;
-            proceedToStripe.innerText = "Proceed to Payment";
-        }
-    });
-}
+  // 🔴 FIX 3: Correct Payment Logic (Keepz instead of Stripe)
+  if (proceedToStripe) {
+      proceedToStripe.addEventListener('click', async () => {
+          proceedToStripe.disabled = true;
+          proceedToStripe.innerHTML = "Connecting to Keepz..."; // Changed text
+          
+          try {
+              // We send the amount (4.99) and the user email
+              const response = await fetch('/api/initiate-keepz-payment', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ 
+                    email: userEmail,
+                    amount: 4.99 
+                  })
+              });
+              
+              const data = await response.json();
+              
+              if (data.checkoutUrl) {
+                  // Redirect to Keepz Payment Page
+                  window.location.href = data.checkoutUrl; 
+              } else {
+                  console.error("Server Response:", data);
+                  throw new Error("No URL returned");
+              }
+          } catch (err) {
+              console.error(err);
+              alert("Payment system error. Please try again.");
+              proceedToStripe.disabled = false;
+              proceedToStripe.innerText = "Proceed to Payment";
+          }
+      });
+  }
 
-// Check for success when returning to the site
-window.addEventListener('load', () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('payment') === 'success') {
-        alert("Payment Successful! Your calls have been added.");
-        refreshBalance();
-        // Clean the URL so the alert doesn't keep popping up
-        window.history.replaceState({}, document.title, window.location.pathname);
-    }
-    refreshBalance(); // Also refresh balance on every load
-});
+  // Check for success when returning to the site
+  window.addEventListener('load', () => {
+      // Keepz usually calls a webhook, but if you redirect back here, we refresh
+      refreshBalance(); 
+  });
 
   /* =========================================================
      OCR & FILE UPLOAD LOGIC
@@ -696,7 +698,6 @@ window.addEventListener('load', () => {
     }
   }
   
-
   function closeSidebar() {
     sidebar.classList.remove('open');
     sidebarOverlay.classList.remove('show');
@@ -911,16 +912,13 @@ window.addEventListener('load', () => {
   function updateWelcomeText() {
     const t = dashTranslations[currentLang];
     
-    // Update Title
     const welcomeTitle = document.getElementById('welcomeTitle');
     if (welcomeTitle) {
         welcomeTitle.innerText = (currentLang === 'ka' ? 'მოგესალმებით, ' : 'Welcome, ') + nickname;
     }
 
-    // Update Room Text (Dynamic subject name)
     const welcomeSub = document.getElementById('welcomeSub');
     if (welcomeSub) {
-        // Use the localized name for the room if available, otherwise just use the selectedSubject string
         let localizedSubject = selectedSubject;
         if(selectedSubject === "Algorithms") localizedSubject = t["item-algo"];
         if(selectedSubject === "Databases") localizedSubject = t["item-db"];
@@ -932,7 +930,6 @@ window.addEventListener('load', () => {
         welcomeSub.innerText = currentLang === 'ka' ? `თქვენ ხართ ${localizedSubject}-ს ოთახში` : `You are in the ${localizedSubject} room`;
     }
 
-    // Update Description
     const welcomeDesc = document.getElementById('welcomeDesc');
     if(welcomeDesc) {
         const mathTopics = ["Linear Algebra", "Calculus", "Geometry", "Algebra"];
@@ -1001,21 +998,14 @@ window.addEventListener('load', () => {
               if (res.ok) {
                   const data = await res.json();
                   
-                  // 1. Accepted
                   if (data.status === 'accepted' && data.meetLink) {
                       displayAdminLink(data.meetLink);
                       stopPolling();
-                      // Refresh balance immediately so user sees "4 calls left"
-                      fetchBalance(); 
+                      refreshBalance(); 
                   } 
-                  // 2. Rejected
                   else if (data.status === 'rejected') {
                       addMessage('system', '❌ Your request was declined by the tutor. No tokens were deducted.');
                       stopPolling();
-                  }
-                  // 3. Pending
-                  else {
-                      // Do nothing, keep waiting...
                   }
               }
           } catch (err) {
@@ -1038,14 +1028,12 @@ window.addEventListener('load', () => {
     if(!q) return; 
 
     // Server-side check: Do we have balance?
+    // 🔴 FIX 4: Use the global variable we defined earlier
     if(currentBalance <= 0){
-        openBuyModal();
+        openPaymentWindow(); // Changed function name to match logic
         return;
     }
     
-    // Note: We don't decrement currentBalance here anymore.
-    // The server will decrement it only when the tutor clicks 'Accept'.
-
     welcomeScreen.classList.add('hidden'); 
     addMessage('you', q);
     input.value='';
@@ -1079,9 +1067,8 @@ window.addEventListener('load', () => {
             }
             startPolling();
         } else {
-             // Handle "NO_TOKENS" specific error from server
              if(json.code === "NO_TOKENS") {
-                openBuyModal();
+                openPaymentWindow();
              } else {
                 addMessage('system','Error: ' + (json.error || 'unknown'));
              }
@@ -1124,6 +1111,5 @@ window.addEventListener('load', () => {
     window.location.href='home.html';
   }
 </script>
-
 </body>
 </html>
