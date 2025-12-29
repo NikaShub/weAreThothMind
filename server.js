@@ -8,20 +8,18 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { query } from './db.js';
+
+// ⚠️ MAKE SURE THIS FILE EXISTS (See Step 2 below)
 import keepzRouter from './routes/callback.js';
-import keepzService from './services/keepz.js';
+import keepzService from './services/keepz.js'; 
 
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// 🌍 CRITICAL: This allows your code to switch between Localhost and Real World
-// On Render, this will read your .env file.
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
-
 const publicPath = path.join(process.cwd(), "public");
 
-// Set SendGrid Key
 if (process.env.SENDGRID_API_KEY) {
     sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 } else {
@@ -30,57 +28,50 @@ if (process.env.SENDGRID_API_KEY) {
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
-// ... existing middleware ...
 app.use(express.static(publicPath, { index: false }));
 
 // ========================
-// es gaaakomentareeee <<<<<Head aqedan dawyebuli >>>> ragaca string roa maqamdeeeeeeeeee !!!!!!!
-// <<<<<<< HEAD
-// // 🆕 KEEPZ PAYMENT ROUTES
-// // ========================
+// 🆕 KEEPZ PAYMENT ROUTES
+// ========================
 
-// // 1. This listens for Keepz to tell your server the payment is finished
-// app.use('/api/payments', keepzRouter);
+// 1. This listens for Keepz to tell your server the payment is finished
+app.use('/api/payments', keepzRouter);
 
-// // 2. This is what your "Buy" button on the website will call
-// app.post('/api/initiate-keepz-payment', async (req, res) => {
-//     const { email, amount } = req.body; 
-//     try {
-//         // This calls the service to get a secure link from Keepz
-//         const order = await keepzService.createOrder(amount, email);
+// 2. This is what your "Buy" button on the website will call
+app.post('/api/initiate-keepz-payment', async (req, res) => {
+    const { email, amount } = req.body; 
+    try {
+        // This calls the service to get a secure link from Keepz
+        const order = await keepzService.createOrder(amount, email);
         
-//         // Return the checkout URL so the browser can redirect the user
-//         res.json({ checkoutUrl: order.paymentUrl || order.checkoutUrl }); 
-//     } catch (err) {
-//         console.error("Keepz Init Error:", err);
-//         res.status(500).json({ error: "Could not create payment" });
-//     }
-// });
+        // Return the checkout URL so the browser can redirect the user
+        res.json({ checkoutUrl: order.paymentUrl || order.checkoutUrl }); 
+    } catch (err) {
+        console.error("Keepz Init Error:", err);
+        res.status(500).json({ error: "Could not create payment" });
+    }
+});
 
-// // --- Auth ---
-// // app.post("/register" ...
-// =======
-// // ✉️ Email Helper
-// // ========================
-// const sendEmail = async (to, subject, html) => {
-//     // ⚠️ This must match the email you verified in SendGrid
-//     const senderEmail = process.env.FROM_EMAIL || 'info@thothmind.net'; 
+// ========================
+// ✉️ Email Helper
+// ========================
+const sendEmail = async (to, subject, html) => {
+    const senderEmail = process.env.FROM_EMAIL || 'info@thothmind.net'; 
 
-//     const msg = {
-//         to: to,
-//         from: senderEmail, 
-//         subject: subject,
-//         html: html,
-//     };
+    const msg = {
+        to: to,
+        from: senderEmail, 
+        subject: subject,
+        html: html,
+    };
 
-//     try {
-//         await sgMail.send(msg);
-//         console.log(`✅ Email sent to ${to}`);
-//     } catch (error) {
-//         console.error("❌ SendGrid Error:", error);
-//     }
-// };
-// >>>>>>> 4cd55be56bab94dc2f4956add0443ab51bb3dd1a
+    try {
+        await sgMail.send(msg);
+        console.log(`✅ Email sent to ${to}`);
+    } catch (error) {
+        console.error("❌ SendGrid Error:", error);
+    }
+};
 
 // ========================
 // 2️⃣ Database Init
@@ -104,12 +95,10 @@ initDB();
 
 app.get("/", (req, res) => res.sendFile(path.join(publicPath, "home.html")));
 app.get("/home.html", (req, res) => res.sendFile(path.join(publicPath, "home.html")));
-
-// ✅ FIX: Dashboard Route (Loads index.html)
 app.get("/dashboard", (req, res) => res.sendFile(path.join(publicPath, "index.html")));
 app.get("/index.html", (req, res) => res.sendFile(path.join(publicPath, "index.html")));
 
-// --- Register Route (With Blue Button) ---
+// --- Register Route ---
 app.post("/register", async (req, res) => {
   const { email, nickname, password } = req.body;
   try {
@@ -128,22 +117,13 @@ app.post("/register", async (req, res) => {
       [email, token]
     );
 
-    // 3. Generate Link (Uses your Custom Domain!)
     const verifyLink = `${BASE_URL}/verify/${token}`;
 
-    // 🎨 THE BLUE BUTTON HTML
     const emailHtml = `
-      <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #ffffff;">
-        <h2 style="color: #333; margin-top: 0;">Welcome to ThothMind!</h2>
-        <p style="color: #666; font-size: 16px; line-height: 1.5;">Hi ${nickname},</p>
-        <p style="color: #666; font-size: 16px; line-height: 1.5;">Please verify your email address to get started.</p>
-        
-        <div style="margin: 30px 0;">
-          <a href="${verifyLink}" style="background-color: #0066FF; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 16px; display: inline-block;">Verify Account</a>
-        </div>
-        
-        <p style="color: #999; font-size: 12px;">If the button above doesn't work, copy and paste this link:<br>
-        <a href="${verifyLink}" style="color: #0066FF;">${verifyLink}</a></p>
+      <div style="font-family: Arial; padding: 20px;">
+        <h2>Welcome to ThothMind!</h2>
+        <p>Hi ${nickname}, please verify your email.</p>
+        <a href="${verifyLink}" style="background-color: #0066FF; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Verify Account</a>
       </div>
     `;
 
@@ -167,7 +147,6 @@ app.get("/verify/:token", async (req, res) => {
     await query(`UPDATE users SET verified = true WHERE email = $1`, [email]);
     await query(`DELETE FROM verification_tokens WHERE token = $1`, [token]);
     
-    // Redirect to home with verified flag
     res.redirect(`${BASE_URL}/home.html?verified=true`);
   } catch (err) { 
       res.redirect(`${BASE_URL}/home.html?error=server_error`); 
@@ -187,16 +166,6 @@ app.post("/login", async (req, res) => {
 
     res.json({ nickname: user.nickname, avatar: user.avatar, email: user.email, tokens: user.tokens });
   } catch (err){ res.status(500).json({ message: "Server error" }); }
-});
-
-// --- API Endpoints ---
-app.post('/api/debug-buy', async (req, res) => {
-    const { email } = req.body;
-    try {
-        await query("UPDATE users SET tokens = tokens + 5 WHERE email = $1", [email]);
-        const result = await query("SELECT tokens FROM users WHERE email = $1", [email]);
-        res.json({ ok: true, newBalance: result.rows[0].tokens });
-    } catch (err) { res.status(500).json({ ok: false }); }
 });
 
 app.get('/api/user-balance', async (req, res) => {
@@ -263,7 +232,6 @@ app.post("/api/question", async (req, res) => {
   } catch (err) { res.status(500).json({ ok: false, error: "Server error" }); }
 });
 
-// Admin
 app.post("/api/admin-login", (req, res) => {
   if (req.body.password === process.env.ADMIN_PASSWORD) res.json({ success: true, key: process.env.ADMIN_PASSWORD });
   else res.status(401).json({ success: false });
