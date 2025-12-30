@@ -3,13 +3,12 @@ import crypto from 'crypto';
 class KeepzService {
     constructor() {
         this.integratorId = process.env.KEEZP_INTEGRATOR_ID;
-        // 1. Read the Receiver ID here
         this.receiverId = process.env.KEEZP_RECEIVER_ID; 
         
-        this.rsaPublicKey = process.env.KEEZP_PUBLIC_KEY_PEM; 
-        this.rsaPrivateKey = process.env.KEEZP_PRIVATE_KEY_PEM;
+        // FIX: Handle newlines in .env keys properly
+        this.rsaPublicKey = process.env.KEEZP_PUBLIC_KEY_PEM ? process.env.KEEZP_PUBLIC_KEY_PEM.replace(/\\n/g, '\n') : '';
+        this.rsaPrivateKey = process.env.KEEZP_PRIVATE_KEY_PEM ? process.env.KEEZP_PRIVATE_KEY_PEM.replace(/\\n/g, '\n') : '';
         
-        // ⚠️ Make sure this matches the variable name in Render!
         this.baseUrl = process.env.KEEZP_BASE_URL_PROD; 
     }
 
@@ -17,21 +16,19 @@ class KeepzService {
         const aesKey = crypto.randomBytes(32); 
         const iv = crypto.randomBytes(16);     
         const cipher = crypto.createCipheriv("aes-256-cbc", aesKey, iv);
+        
+        // Encrypt the JSON payload
         const encryptedData = Buffer.concat([
             cipher.update(Buffer.from(JSON.stringify(data), "utf8")),
             cipher.final(),
         ]).toString("base64");
 
         const encodedKeyIV = `${aesKey.toString("base64")}.${iv.toString("base64")}`;
-        const rsaPublicKey = crypto.createPublicKey({
-            key: Buffer.from(this.rsaPublicKey, "base64"),
-            format: "der",
-            type: "spki",
-        });
-
+        
+        // FIX: Use standard PEM handling
         const encryptedKeys = crypto.publicEncrypt(
             {
-                key: rsaPublicKey,
+                key: this.rsaPublicKey, // Pass the PEM string directly
                 padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
                 oaepHash: "sha256",
             },
@@ -42,15 +39,10 @@ class KeepzService {
     }
 
     decrypt(encryptedDataB64, encryptedKeysB64) {
-        const rsaPrivateKey = crypto.createPrivateKey({
-            key: Buffer.from(this.rsaPrivateKey, "base64"),
-            format: "der",
-            type: "pkcs8",
-        });
-
+        // FIX: Use standard PEM handling
         const decryptedConcat = crypto.privateDecrypt(
             {
-                key: rsaPrivateKey,
+                key: this.rsaPrivateKey, // Pass the PEM string directly
                 padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
                 oaepHash: "sha256",
             },
@@ -72,11 +64,10 @@ class KeepzService {
 
     async createOrder(amount, userEmail) {
         const orderPayload = {
-            // 2. Add the Receiver ID to the payload
             receiverId: this.receiverId, 
-            
             amount: amount,
             currency: "GEL",
+            // Ensure this URL is reachable by the outside world (not localhost)
             callbackUrl: "https://thothmind.net/api/payments/keepz-payment-callback",
             metadata: { email: userEmail } 
         };
@@ -95,6 +86,13 @@ class KeepzService {
         });
 
         const result = await response.json();
+        
+        // Handle API errors gracefully
+        if (!result.encryptedData) {
+            console.error("Keepz API Error:", result);
+            throw new Error("Invalid response from payment provider");
+        }
+
         return this.decrypt(result.encryptedData, result.encryptedKeys);
     }
 }

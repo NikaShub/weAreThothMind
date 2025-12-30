@@ -45,7 +45,7 @@ app.post('/api/initiate-keepz-payment', async (req, res) => {
         const order = await keepzService.createOrder(amount, email);
         
         // Return the checkout URL so the browser can redirect the user
-        res.json({ checkoutUrl: order.paymentUrl || order.checkoutUrl }); 
+        res.json({ checkoutUrl: order.paymentUrl || order.checkoutUrl || order.url });
     } catch (err) {
         console.error("Keepz Init Error:", err);
         res.status(500).json({ error: "Could not create payment" });
