@@ -3,46 +3,54 @@ import crypto from 'crypto';
 class KeepzService {
     constructor() {
         this.integratorId = process.env.KEEZP_INTEGRATOR_ID;
-        this.receiverId = process.env.KEEZP_RECEIVER_ID; 
-        
-        // FIX: Handle newlines in .env keys properly
-        this.rsaPublicKey = process.env.KEEZP_PUBLIC_KEY_PEM ? process.env.KEEZP_PUBLIC_KEY_PEM.replace(/\\n/g, '\n') : '';
-        this.rsaPrivateKey = process.env.KEEZP_PRIVATE_KEY_PEM ? process.env.KEEZP_PRIVATE_KEY_PEM.replace(/\\n/g, '\n') : '';
-        
-        this.baseUrl = process.env.KEEZP_BASE_URL_PROD; 
+        this.receiverId = process.env.KEEZP_RECEIVER_ID;
+        this.baseUrl = process.env.KEEZP_BASE_URL_PROD;
+
+        // 1. ROBUST KEY LOADING (Fixes "System Error" from bad formatting)
+        this.rsaPublicKey = this._formatKey(process.env.KEEZP_PUBLIC_KEY_PEM, 'PUBLIC');
+        this.rsaPrivateKey = this._formatKey(process.env.KEEZP_PRIVATE_KEY_PEM, 'PRIVATE');
+    }
+
+    // Helper to fix newlines in keys automatically
+    _formatKey(keyStr, type) {
+        if (!keyStr) return '';
+        // Replace literal "\n" characters with real newlines
+        let formatted = keyStr.replace(/\\n/g, '\n');
+        return formatted;
     }
 
     encrypt(data) {
-        const aesKey = crypto.randomBytes(32); 
-        const iv = crypto.randomBytes(16);     
-        const cipher = crypto.createCipheriv("aes-256-cbc", aesKey, iv);
-        
-        // Encrypt the JSON payload
-        const encryptedData = Buffer.concat([
-            cipher.update(Buffer.from(JSON.stringify(data), "utf8")),
-            cipher.final(),
-        ]).toString("base64");
+        try {
+            const aesKey = crypto.randomBytes(32);
+            const iv = crypto.randomBytes(16);
+            const cipher = crypto.createCipheriv("aes-256-cbc", aesKey, iv);
+            const encryptedData = Buffer.concat([
+                cipher.update(Buffer.from(JSON.stringify(data), "utf8")),
+                cipher.final(),
+            ]).toString("base64");
 
-        const encodedKeyIV = `${aesKey.toString("base64")}.${iv.toString("base64")}`;
-        
-        // FIX: Use standard PEM handling
-        const encryptedKeys = crypto.publicEncrypt(
-            {
-                key: this.rsaPublicKey, // Pass the PEM string directly
-                padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
-                oaepHash: "sha256",
-            },
-            Buffer.from(encodedKeyIV, "utf8")
-        ).toString("base64");
+            const encodedKeyIV = `${aesKey.toString("base64")}.${iv.toString("base64")}`;
+            
+            const encryptedKeys = crypto.publicEncrypt(
+                {
+                    key: this.rsaPublicKey,
+                    padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
+                    oaepHash: "sha256",
+                },
+                Buffer.from(encodedKeyIV, "utf8")
+            ).toString("base64");
 
-        return { encryptedData, encryptedKeys };
+            return { encryptedData, encryptedKeys };
+        } catch (err) {
+            console.error("❌ Encryption Error (Check Key Format):", err.message);
+            throw new Error("Internal Encryption Failed");
+        }
     }
 
     decrypt(encryptedDataB64, encryptedKeysB64) {
-        // FIX: Use standard PEM handling
         const decryptedConcat = crypto.privateDecrypt(
             {
-                key: this.rsaPrivateKey, // Pass the PEM string directly
+                key: this.rsaPrivateKey,
                 padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
                 oaepHash: "sha256",
             },
@@ -63,37 +71,48 @@ class KeepzService {
     }
 
     async createOrder(amount, userEmail) {
+        // 2. LOGGING TO DEBUG API CONNECTION
+        console.log(`🔌 Connecting to Keepz: ${this.baseUrl}/create-order`);
+        
         const orderPayload = {
             receiverId: this.receiverId, 
             amount: amount,
             currency: "GEL",
-            // Ensure this URL is reachable by the outside world (not localhost)
+            // Ensure this matches your Render URL (or use localhost + ngrok for testing)
             callbackUrl: "https://thothmind.net/api/payments/keepz-payment-callback",
             metadata: { email: userEmail } 
         };
 
         const { encryptedData, encryptedKeys } = this.encrypt(orderPayload);
 
-        const response = await fetch(`${this.baseUrl}/create-order`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                identifier: this.integratorId,
-                encryptedData,
-                encryptedKeys,
-                aes: true 
-            })
-        });
+        try {
+            const response = await fetch(`${this.baseUrl}/create-order`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    identifier: this.integratorId,
+                    encryptedData,
+                    encryptedKeys,
+                    aes: true 
+                })
+            });
 
-        const result = await response.json();
-        
-        // Handle API errors gracefully
-        if (!result.encryptedData) {
-            console.error("Keepz API Error:", result);
-            throw new Error("Invalid response from payment provider");
+            const result = await response.json();
+            
+            if (!response.ok) {
+                console.error("❌ Keepz API Error Response:", result);
+                throw new Error(`Keepz API Error: ${response.status}`);
+            }
+
+            if (!result.encryptedData) {
+                throw new Error("Invalid response from Keepz (No data)");
+            }
+
+            return this.decrypt(result.encryptedData, result.encryptedKeys);
+        } catch (error) {
+            console.error("❌ createOrder Failed:", error);
+            throw error; 
         }
-
-        return this.decrypt(result.encryptedData, result.encryptedKeys);
     }
 }
 
