@@ -3,9 +3,14 @@ import crypto from 'crypto';
 class KeepzService {
     constructor() {
         this.integratorId = process.env.KEEZP_INTEGRATOR_ID;
+        // 1. Read the Receiver ID here
+        this.receiverId = process.env.KEEZP_RECEIVER_ID; 
+        
         this.rsaPublicKey = process.env.KEEZP_PUBLIC_KEY_PEM; 
         this.rsaPrivateKey = process.env.KEEZP_PRIVATE_KEY_PEM;
-        this.baseUrl = process.env.KEEZP_BASE_URL_PROD; // Switched to PROD for thothmind.net
+        
+        // ⚠️ Make sure this matches the variable name in Render!
+        this.baseUrl = process.env.KEEZP_BASE_URL_PROD; 
     }
 
     encrypt(data) {
@@ -66,8 +71,10 @@ class KeepzService {
     }
 
     async createOrder(amount, userEmail) {
-        // We pass the email in 'metadata' so Keepz sends it back in the callback
         const orderPayload = {
+            // 2. Add the Receiver ID to the payload
+            receiverId: this.receiverId, 
+            
             amount: amount,
             currency: "GEL",
             callbackUrl: "https://thothmind.net/api/payments/keepz-payment-callback",
