@@ -7,10 +7,9 @@ import sgMail from '@sendgrid/mail';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
-import fetch from 'node-fetch'; // <--- Added for Telegram
+import fetch from 'node-fetch'; // Telegram-ისთვის
 import { query } from './db.js';
 
-// ⚠️ MAKE SURE THIS FILE EXISTS
 import keepzRouter from './routes/callback.js';
 import keepzService from './services/keepz.js'; 
 
@@ -40,18 +39,12 @@ app.use(express.static(publicPath, { index: false }));
 // ========================
 // 🆕 KEEPZ PAYMENT ROUTES
 // ========================
-
-// 1. This listens for Keepz to tell your server the payment is finished
 app.use('/api/payments', keepzRouter);
 
-// 2. This is what your "Buy" button on the website will call
 app.post('/api/initiate-keepz-payment', async (req, res) => {
     const { email, amount } = req.body; 
     try {
-        // This calls the service to get a secure link from Keepz
         const order = await keepzService.createOrder(amount, email);
-        
-        // Return the checkout URL so the browser can redirect the user
         res.json({ checkoutUrl: order.paymentUrl || order.checkoutUrl || order.url });
     } catch (err) {
         console.error("Keepz Init Error:", err);
@@ -64,14 +57,7 @@ app.post('/api/initiate-keepz-payment', async (req, res) => {
 // ========================
 const sendEmail = async (to, subject, html) => {
     const senderEmail = process.env.FROM_EMAIL || 'info@thothmind.net'; 
-
-    const msg = {
-        to: to,
-        from: senderEmail, 
-        subject: subject,
-        html: html,
-    };
-
+    const msg = { to: to, from: senderEmail, subject: subject, html: html };
     try {
         await sgMail.send(msg);
         console.log(`✅ Email sent to ${to}`);
@@ -110,32 +96,12 @@ app.post("/register", async (req, res) => {
   const { email, nickname, password } = req.body;
   try {
     const hashed = await bcrypt.hash(password, 10);
-    
-    // 1. Create User
-    await query(
-      `INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 5) ON CONFLICT (email) DO UPDATE SET nickname = $2, passwordHash = $3`, 
-      [email, nickname, hashed]
-    );
-
-    // 2. Create Token
+    await query(`INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 5) ON CONFLICT (email) DO UPDATE SET nickname = $2, passwordHash = $3`, [email, nickname, hashed]);
     const token = crypto.randomBytes(20).toString("hex");
-    await query(
-      `INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW()) ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`, 
-      [email, token]
-    );
-
+    await query(`INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW()) ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`, [email, token]);
     const verifyLink = `${BASE_URL}/verify/${token}`;
-
-    const emailHtml = `
-      <div style="font-family: Arial; padding: 20px;">
-        <h2>Welcome to ThothMind!</h2>
-        <p>Hi ${nickname}, please verify your email.</p>
-        <a href="${verifyLink}" style="background-color: #0066FF; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Verify Account</a>
-      </div>
-    `;
-
+    const emailHtml = `<div style="font-family: Arial; padding: 20px;"><h2>Welcome!</h2><p>Hi ${nickname}, please verify your email.</p><a href="${verifyLink}">Verify Account</a></div>`;
     await sendEmail(email, "Verify Your ThothMind Account", emailHtml);
-
     res.json({ message: "Check email", nickname });
   } catch (err) { 
     console.error("Register Error:", err);
@@ -149,15 +115,11 @@ app.get("/verify/:token", async (req, res) => {
   try {
     const resTok = await query(`SELECT email FROM verification_tokens WHERE token = $1`, [token]);
     if (!resTok.rows[0]) return res.redirect(`${BASE_URL}/home.html?error=invalid_token`);
-    
     const email = resTok.rows[0].email;
     await query(`UPDATE users SET verified = true WHERE email = $1`, [email]);
     await query(`DELETE FROM verification_tokens WHERE token = $1`, [token]);
-    
     res.redirect(`${BASE_URL}/home.html?verified=true`);
-  } catch (err) { 
-      res.redirect(`${BASE_URL}/home.html?error=server_error`); 
-  }
+  } catch (err) { res.redirect(`${BASE_URL}/home.html?error=server_error`); }
 });
 
 app.post("/login", async (req, res) => {
@@ -167,10 +129,8 @@ app.post("/login", async (req, res) => {
     const user = resUser.rows[0];
     if (!user) return res.status(400).json({ message: "User not found" });
     if (!user.verified) return res.status(400).json({ message: "Verify email first." });
-
     const match = await bcrypt.compare(password, user.passwordhash);
     if (!match) return res.status(400).json({ message: "Wrong password" });
-
     res.json({ nickname: user.nickname, avatar: user.avatar, email: user.email, tokens: user.tokens });
   } catch (err){ res.status(500).json({ message: "Server error" }); }
 });
@@ -198,44 +158,47 @@ app.get('/api/check-status', async (req, res) => {
         const result = await query(`SELECT * FROM questions WHERE studentEmail = $1 ORDER BY time DESC LIMIT 1`, [userEmail]);
         const latest = result.rows[0];
         if (!latest) return res.json({ status: 'none' });
-
-        if (latest.status === 'accepted') {
-            res.json({ status: 'accepted', meetLink: process.env.GOOGLE_MEET_LINK || "https://meet.google.com" });
-        } else if (latest.status === 'rejected') {
-            res.json({ status: 'rejected' });
-        } else {
-            res.json({ status: 'pending' });
-        }
+        if (latest.status === 'accepted') res.json({ status: 'accepted', meetLink: process.env.GOOGLE_MEET_LINK || "https://meet.google.com" });
+        else if (latest.status === 'rejected') res.json({ status: 'rejected' });
+        else res.json({ status: 'pending' });
     } catch (err) { res.json({ status: 'error' }); }
 });
 
+// ============================================
+// 🔥 შეცვლილი API QUESTION (მუშაობს ყველაფერზე)
+// ============================================
 app.post("/api/question", async (req, res) => {
   const { question, email, subject, chatId } = req.body;
+  
   try {
+    // მომხმარებლის მოძებნა (მაგრამ შემოწმება ჯერ არ გვინდა)
     const userResult = await query(`SELECT nickname, verified, tokens FROM users WHERE email = $1`, [email]);
     const user = userResult.rows[0];
-
-    if (!user.verified) return res.status(403).json({ ok: false, error: "Verify email" });
-    if (user.tokens <= 0) return res.status(402).json({ ok: false, error: "No tokens", code: "NO_TOKENS" });
-
-    // 1. Save to Database
-    await query(`INSERT INTO questions (studentEmail, studentNickname, subject, questionText, status) VALUES ($1, $2, $3, $4, 'pending')`, [email, user.nickname, subject, question]);
+    const userNickname = user ? user.nickname : "უცნობი სტუმარი";
 
     // ============================================
-    // 🔔 TELEGRAM NOTIFICATION (ADDED)
+    // 🔔 1. TELEGRAM-ის გაგზავნა (ეგრევე!)
     // ============================================
     try {
-        const telegramMessage = `
-🚨 *New Student Question!*
-----------------------------
-👤 *Student:* ${user.nickname} (${email})
-📚 *Subject:* ${subject}
-❓ *Question:* ${question}
+        // ვამოწმებთ სტატუსს რომ მესიჯში მივაწეროთ
+        let statusNote = "";
+        if (!user) statusNote = "⚠️ (User not found)";
+        else if (!user.verified) statusNote = "⚠️ (Email not verified)";
+        else if (user.tokens <= 0) statusNote = "⚠️ (0 Tokens - უფულო)";
+        else statusNote = "✅ (ვალიდური)";
 
-🔗 [Open Dashboard](${process.env.BASE_URL || 'http://localhost:' + PORT}/admin.html)
+        const telegramMessage = `
+🚨 *ახალი კითხვა!* ${statusNote}
+----------------------------
+👤 *სტუდენტი:* ${userNickname} (${email})
+📚 *საგანი:* ${subject}
+❓ *კითხვა:* ${question}
+
+🔗 [გახსენი Dashboard](${process.env.BASE_URL || 'http://localhost:' + PORT}/admin.html)
         `;
 
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        // არ ველოდებით პასუხს (await-ის გარეშე), რომ სწრაფად იმუშაოს
+        fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -243,12 +206,21 @@ app.post("/api/question", async (req, res) => {
                 text: telegramMessage,
                 parse_mode: 'Markdown'
             })
-        });
-        console.log("✅ Notification sent to Telegram");
+        }).catch(err => console.error("Telegram Fail:", err));
+
+        console.log("✅ მცდელობა გაგზავნილია ტელეგრამზე");
     } catch (telegramError) {
         console.error("❌ Telegram Error:", telegramError);
     }
     // ============================================
+
+    // 2. ახლა ვამოწმებთ წესებს (რომ ბაზაში არ ჩავაგდოთ თუ არ შეიძლება)
+    if (!user) return res.status(403).json({ ok: false, error: "User not found" });
+    if (!user.verified) return res.status(403).json({ ok: false, error: "Verify email" });
+    if (user.tokens <= 0) return res.status(402).json({ ok: false, error: "No tokens", code: "NO_TOKENS" });
+
+    // 3. ბაზაში შენახვა
+    await query(`INSERT INTO questions (studentEmail, studentNickname, subject, questionText, status) VALUES ($1, $2, $3, $4, 'pending')`, [email, user.nickname, subject, question]);
 
     let currentChatId = chatId;
     const answer = "Question sent! Waiting for tutor.";
@@ -265,8 +237,13 @@ app.post("/api/question", async (req, res) => {
        const insertRes = await query('INSERT INTO chats (email, subject, title, messages) VALUES ($1, $2, $3, $4) RETURNING id', [email, subject, question, JSON.stringify(msgs)]);
        currentChatId = insertRes.rows[0].id;
     }
+    
     res.json({ ok: true, message: answer, chatId: currentChatId });
-  } catch (err) { res.status(500).json({ ok: false, error: "Server error" }); }
+
+  } catch (err) { 
+      console.error(err);
+      res.status(500).json({ ok: false, error: "Server error" }); 
+  }
 });
 
 app.post("/api/admin-login", (req, res) => {
