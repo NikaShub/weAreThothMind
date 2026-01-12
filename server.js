@@ -7,9 +7,10 @@ import sgMail from '@sendgrid/mail';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
-import fetch from 'node-fetch'; // Telegram-ისთვის
+import fetch from 'node-fetch'; // Required for Telegram
 import { query } from './db.js';
 
+// Import your custom modules
 import keepzRouter from './routes/callback.js';
 import keepzService from './services/keepz.js'; 
 
@@ -23,8 +24,9 @@ const publicPath = path.join(process.cwd(), "public");
 // ========================
 // 🤖 TELEGRAM KEYS
 // ========================
+// The keys you found:
 const TELEGRAM_BOT_TOKEN = '8575064157:AAE5ri-tHpzkSj52AvPctgF2MnxOJhy5pSs';
-const TELEGRAM_CHAT_ID = '6489194305';
+const TELEGRAM_CHAT_ID = '6489194305'; 
 
 if (process.env.SENDGRID_API_KEY) {
     sgMail.setApiKey(process.env.SENDGRID_API_KEY);
@@ -165,39 +167,38 @@ app.get('/api/check-status', async (req, res) => {
 });
 
 // ============================================
-// 🔥 შეცვლილი API QUESTION (მუშაობს ყველაფერზე)
+// 🔥 MAIN QUESTION API (WITH TELEGRAM)
 // ============================================
 app.post("/api/question", async (req, res) => {
   const { question, email, subject, chatId } = req.body;
   
   try {
-    // მომხმარებლის მოძებნა (მაგრამ შემოწმება ჯერ არ გვინდა)
+    // 1. Find user in DB to check balance/verification
     const userResult = await query(`SELECT nickname, verified, tokens FROM users WHERE email = $1`, [email]);
     const user = userResult.rows[0];
-    const userNickname = user ? user.nickname : "უცნობი სტუმარი";
+    const userNickname = user ? user.nickname : "Unknown User";
 
     // ============================================
-    // 🔔 1. TELEGRAM-ის გაგზავნა (ეგრევე!)
+    // 🔔 SEND TELEGRAM NOTIFICATION
     // ============================================
     try {
-        // ვამოწმებთ სტატუსს რომ მესიჯში მივაწეროთ
         let statusNote = "";
-        if (!user) statusNote = "⚠️ (User not found)";
+        if (!user) statusNote = "⚠️ (User not registered)";
         else if (!user.verified) statusNote = "⚠️ (Email not verified)";
-        else if (user.tokens <= 0) statusNote = "⚠️ (0 Tokens - უფულო)";
-        else statusNote = "✅ (ვალიდური)";
+        else if (user.tokens <= 0) statusNote = "⚠️ (0 Tokens)";
+        else statusNote = "✅ (Valid Request)";
 
         const telegramMessage = `
-🚨 *ახალი კითხვა!* ${statusNote}
+🚨 *NEW QUESTION!* ${statusNote}
 ----------------------------
-👤 *სტუდენტი:* ${userNickname} (${email})
-📚 *საგანი:* ${subject}
-❓ *კითხვა:* ${question}
+👤 *Student:* ${userNickname} (${email})
+📚 *Subject:* ${subject}
+❓ *Question:* ${question}
 
-🔗 [გახსენი Dashboard](${process.env.BASE_URL || 'http://localhost:' + PORT}/admin.html)
+🔗 [Open Dashboard](${BASE_URL}/admin.html)
         `;
 
-        // არ ველოდებით პასუხს (await-ის გარეშე), რომ სწრაფად იმუშაოს
+        // Send to Telegram (Fire and forget - don't await)
         fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -206,33 +207,40 @@ app.post("/api/question", async (req, res) => {
                 text: telegramMessage,
                 parse_mode: 'Markdown'
             })
-        }).catch(err => console.error("Telegram Fail:", err));
+        }).catch(err => console.error("Telegram Network Fail:", err));
 
-        console.log("✅ მცდელობა გაგზავნილია ტელეგრამზე");
+        console.log("✅ Telegram notification triggered");
     } catch (telegramError) {
-        console.error("❌ Telegram Error:", telegramError);
+        console.error("❌ Telegram Logic Error:", telegramError);
     }
     // ============================================
 
-    // 2. ახლა ვამოწმებთ წესებს (რომ ბაზაში არ ჩავაგდოთ თუ არ შეიძლება)
+    // 2. Validate User Rules (Block DB insert if invalid)
     if (!user) return res.status(403).json({ ok: false, error: "User not found" });
-    if (!user.verified) return res.status(403).json({ ok: false, error: "Verify email" });
+    if (!user.verified) return res.status(403).json({ ok: false, error: "Verify email first" });
     if (user.tokens <= 0) return res.status(402).json({ ok: false, error: "No tokens", code: "NO_TOKENS" });
 
-    // 3. ბაზაში შენახვა
+    // 3. Insert into Questions Table (Admin Panel)
     await query(`INSERT INTO questions (studentEmail, studentNickname, subject, questionText, status) VALUES ($1, $2, $3, $4, 'pending')`, [email, user.nickname, subject, question]);
 
+    // 4. Update or Create Chat History (Sidebar)
     let currentChatId = chatId;
-    const answer = "Question sent! Waiting for tutor.";
+    const answer = "Question sent! Waiting for tutor review.";
+    
     if (currentChatId) {
+       // Append to existing chat
        const chatRes = await query('SELECT messages FROM chats WHERE id = $1', [currentChatId]);
        if(chatRes.rows.length > 0) {
           let msgs = chatRes.rows[0].messages;
+          if (typeof msgs === 'string') msgs = JSON.parse(msgs); // Safety check
+          
           msgs.push({ kind: 'you', text: question });
           msgs.push({ kind: 'system', text: answer });
+          
           await query('UPDATE chats SET messages = $1, updated_at = NOW() WHERE id = $2', [JSON.stringify(msgs), currentChatId]);
        }
     } else {
+       // Create new chat
        const msgs = [{ kind: 'you', text: question }, { kind: 'system', text: answer }];
        const insertRes = await query('INSERT INTO chats (email, subject, title, messages) VALUES ($1, $2, $3, $4) RETURNING id', [email, subject, question, JSON.stringify(msgs)]);
        currentChatId = insertRes.rows[0].id;
@@ -241,7 +249,7 @@ app.post("/api/question", async (req, res) => {
     res.json({ ok: true, message: answer, chatId: currentChatId });
 
   } catch (err) { 
-      console.error(err);
+      console.error("API Question Error:", err);
       res.status(500).json({ ok: false, error: "Server error" }); 
   }
 });
@@ -268,10 +276,15 @@ app.get('/api/handle-question', async (req, res) => {
         if (action === 'accept') {
             const qResult = await query("SELECT studentEmail FROM questions WHERE id = $1", [id]);
             const studentEmail = qResult.rows[0].studentemail || qResult.rows[0].studentEmail;
+            
+            // Deduct token
             await query("UPDATE users SET tokens = tokens - 1 WHERE email = $1", [studentEmail]);
+            
+            // Update status
             await query("UPDATE questions SET status = 'accepted' WHERE id = $1", [id]);
             res.json({ meetLink: "https://meet.google.com" });
         } else {
+            // Reject
             await query("UPDATE questions SET status = 'rejected' WHERE id = $1", [id]);
             res.json({ meetLink: null });
         }
