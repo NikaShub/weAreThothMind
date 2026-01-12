@@ -98,7 +98,7 @@ app.post("/register", async (req, res) => {
   const { email, nickname, password } = req.body;
   try {
     const hashed = await bcrypt.hash(password, 10);
-    await query(`INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 5) ON CONFLICT (email) DO UPDATE SET nickname = $2, passwordHash = $3`, [email, nickname, hashed]);
+    await query(`INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 1) ON CONFLICT (email) DO UPDATE SET nickname = $2, passwordHash = $3`, [email, nickname, hashed]);
     const token = crypto.randomBytes(20).toString("hex");
     await query(`INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW()) ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`, [email, token]);
     const verifyLink = `${BASE_URL}/verify/${token}`;

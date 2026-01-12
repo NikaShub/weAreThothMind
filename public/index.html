@@ -12,34 +12,6 @@
 /* =========================================
    1. RESET & DARK THEME VARIABLES
    ========================================= */
-   /* PAYMENT MODAL STYLES */
-.modal-backdrop {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.85);
-    display: none; /* Hidden by default */
-    align-items: center; justify-content: center;
-    z-index: 9999; backdrop-filter: blur(5px);
-}
-.modal-backdrop.show { display: flex; }
-
-.payment-modal {
-    background: #1c1c1c;
-    padding: 30px;
-    border-radius: 16px;
-    border: 1px solid #333;
-    width: 90%; max-width: 400px;
-    text-align: center;
-    animation: modalSlide 0.3s ease-out;
-}
-@keyframes modalSlide { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-.payment-price { font-size: 32px; font-weight: 800; color: #fff; margin: 20px 0; }
-.btn-pay {
-    background: linear-gradient(135deg, #0099ff 0%, #00ccff 100%);
-    color: white; border: none; padding: 12px 24px;
-    border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%;
-}
 :root {
   /* Dimensions */
   --sidebar-width: 280px;
@@ -103,7 +75,6 @@ body.chat-body {
   flex: 1; overflow-y: auto; display: flex; flex-direction: column;
   gap: 24px; padding-right: 5px; 
 }
-/* Scrollbar Styling */
 .sidebar-scroll-content::-webkit-scrollbar { width: 4px; }
 .sidebar-scroll-content::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
 .sidebar-scroll-content::-webkit-scrollbar-track { background: transparent; }
@@ -219,7 +190,6 @@ main.chat-container {
   display: flex; flex-direction: column; gap: 20px; position: relative;
   scroll-behavior: smooth;
 }
-/* Scrollbar */
 .chat-window::-webkit-scrollbar { width: 6px; }
 .chat-window::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
 .chat-window::-webkit-scrollbar-track { background: transparent; }
@@ -368,15 +338,17 @@ main.chat-container {
   padding: 20px; backdrop-filter: blur(5px);
 }
 .modal-backdrop.show { display:flex; }
-.modal {
-  width: 100%; max-width: 400px; background: #1c1c1c; border: 1px solid #333; border-radius: 16px; 
-  padding: 30px; box-shadow:0 20px 40px rgba(0,0,0,0.5); 
+.payment-modal {
+    background: #1c1c1c;
+    padding: 30px;
+    border-radius: 16px;
+    border: 1px solid #333;
+    width: 90%; max-width: 400px;
+    text-align: center;
+    animation: modalSlide 0.3s ease-out;
 }
-.modal h3 { color: #fff; font-size: 20px; margin-bottom: 10px; }
-.modal p { color: #aaa; }
-.modal-actions { display:flex; gap:12px; justify-content:flex-end; margin-top: 24px; }
-.btn-outline { background:transparent; border:1px solid #444; color: #fff; padding:10px 20px; border-radius:8px; cursor:pointer; transition: all 0.2s;}
-.btn-outline:hover { background: #333; }
+@keyframes modalSlide { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
 .btn-primary { background: var(--primary); color:white; padding:10px 20px; border-radius:8px; border:none; cursor:pointer; font-weight: 600; box-shadow: 0 4px 15px rgba(0,153,255,0.3); transition: all 0.2s;}
 .btn-primary:hover { background: #0088e0; transform: translateY(-1px); }
 
@@ -524,20 +496,33 @@ main.chat-container {
     </div>
   </form>
 </main>
+
 <div id="paymentModal" class="modal-backdrop">
   <div class="payment-modal">
-    <h3 style="color: #fff; font-size: 22px; margin-bottom: 10px;">Get More Calls</h3>
-    <p style="color: #aaa; margin-bottom: 20px;">You've run out of tutoring sessions. Top up to continue.</p>
-    <div style="font-size: 32px; font-weight: 800; color: #fff; margin: 15px 0;">$4.99</div>
-    <p style="color: var(--primary); font-weight: 600; margin-bottom: 20px;">+ 5 AI Tutoring Calls</p>
+    <h3 style="color: #fff; font-size: 22px; margin-bottom: 10px;">Top Up Balance</h3>
+    <p style="color: #aaa; margin-bottom: 20px;">To continue using the service, please make a bank transfer.</p>
     
-    <button id="proceedToStripe" class="btn-primary" style="width: 100%; padding: 14px;">Proceed to Payment</button>
+    <div style="font-size: 36px; font-weight: 800; color: #fff; margin: 10px 0;">50 GEL</div>
+    <p style="color: var(--primary); font-weight: 600; margin-bottom: 25px;">for 5 Tutoring Calls</p>
+    
+    <div style="background: #252525; padding: 15px; border-radius: 8px; text-align: left; font-size: 14px; margin-bottom: 20px; border: 1px solid #333;">
+        <p style="margin-bottom: 8px; color:#ccc;"><strong>Bank Name:</strong> <span style="color:#fff;">TBC Bank</span></p>
+        <p style="margin-bottom: 8px; color:#ccc;"><strong>Recipient:</strong> <span style="color:#fff;">ThothMind LLC</span></p>
+        <p style="margin-bottom: 8px; color:#ccc;"><strong>IBAN:</strong> <span style="color:#fff; font-family: monospace; font-size: 15px;">GE00TB0000000000000000</span></p>
+        <p style="margin-bottom: 0; color: var(--primary); font-size: 12px;">* Please write your Email in the description!</p>
+    </div>
+
+    <button id="btnSentMoney" class="btn-primary" style="width: 100%; padding: 14px;">
+      I have sent the money
+    </button>
+    
     <button onclick="document.getElementById('paymentModal').classList.remove('show')" 
             style="background:none; border:none; color:#666; margin-top:15px; cursor:pointer; font-size: 13px;">
-      Maybe Later
+      Close
     </button>
   </div>
 </div>
+
 <script>
   /* ===== INITIAL SETUP ===== */
   const chat = document.getElementById('chat');
@@ -565,35 +550,29 @@ main.chat-container {
   let currentLang = localStorage.getItem('thothLang') || 'en';
   
   let activeChatId = null;
-
-  // 🔴 FIX 1: Define currentBalance globally so sendQuestion can see it
   let currentBalance = 0; 
 
   /* =========================================
-     UPDATED CALLS & PAYMENT LOGIC (KEEPZ)
+     NEW: MANUAL BANK TRANSFER LOGIC
      ========================================= */
   const callsButton = document.getElementById('callsButton');
   const callsCountDisplay = document.getElementById('callsCount');
   const paymentModal = document.getElementById('paymentModal');
-  const proceedToStripe = document.getElementById('proceedToStripe');
+  const btnSentMoney = document.getElementById('btnSentMoney');
 
-  // Function to open the window
   function openPaymentWindow() {
       paymentModal.classList.add('show');
   }
 
-  // Function to update count (Call this when page loads or after payment)
   async function refreshBalance() {
       try {
           const res = await fetch(`/api/user-balance?email=${encodeURIComponent(userEmail)}`);
           const data = await res.json();
-          // 🔴 FIX 2: Update the global variable
           currentBalance = data.tokens || 0; 
           if (callsCountDisplay) callsCountDisplay.textContent = currentBalance;
       } catch (err) { console.error("Balance error", err); }
   }
 
-  // Trigger window on button click
   if (callsButton) {
       callsButton.addEventListener('click', (e) => {
           e.preventDefault();
@@ -601,44 +580,20 @@ main.chat-container {
       });
   }
 
-  // 🔴 FIX 3: Correct Payment Logic (Keepz instead of Stripe)
-  if (proceedToStripe) {
-      proceedToStripe.addEventListener('click', async () => {
-          proceedToStripe.disabled = true;
-          proceedToStripe.innerHTML = "Connecting to Keepz..."; // Changed text
+  if (btnSentMoney) {
+      btnSentMoney.addEventListener('click', () => {
+          const subject = `Payment Sent: ${userEmail}`;
+          const body = `Hello, I have transferred 50 GEL for 5 calls.\n\nMy Email: ${userEmail}\nDate: ${new Date().toLocaleDateString()}`;
           
-          try {
-              // We send the amount (4.99) and the user email
-              const response = await fetch('/api/initiate-keepz-payment', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ 
-                    email: userEmail,
-                    amount: 4.99 
-                  })
-              });
-              
-              const data = await response.json();
-              
-              if (data.checkoutUrl) {
-                  // Redirect to Keepz Payment Page
-                  window.location.href = data.checkoutUrl; 
-              } else {
-                  console.error("Server Response:", data);
-                  throw new Error("No URL returned");
-              }
-          } catch (err) {
-              console.error(err);
-              alert("Payment system error. Please try again.");
-              proceedToStripe.disabled = false;
-              proceedToStripe.innerText = "Proceed to Payment";
-          }
+          // Open user's email client
+          window.location.href = `mailto:info@thothmind.net?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+          
+          paymentModal.classList.remove('show');
+          alert("Thank you! We will verify your payment and add calls to your account shortly.");
       });
   }
 
-  // Check for success when returning to the site
   window.addEventListener('load', () => {
-      // Keepz usually calls a webhook, but if you redirect back here, we refresh
       refreshBalance(); 
   });
 
@@ -1028,9 +983,8 @@ main.chat-container {
     if(!q) return; 
 
     // Server-side check: Do we have balance?
-    // 🔴 FIX 4: Use the global variable we defined earlier
     if(currentBalance <= 0){
-        openPaymentWindow(); // Changed function name to match logic
+        openPaymentWindow(); 
         return;
     }
     
