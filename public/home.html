@@ -325,12 +325,12 @@
 
 <section class="hero">
   <div class="hero-content">
-    <div style="background: rgba(0, 102, 255, 0.2); color: #60a5fa; padding: 8px 16px; border-radius: 20px; font-weight: 600; display: inline-block; margin-bottom: 20px; border: 1px solid rgba(0, 102, 255, 0.4);">
+    <div id="hero-free-badge" style="background: rgba(0, 102, 255, 0.2); color: #60a5fa; padding: 8px 16px; border-radius: 20px; font-weight: 600; display: inline-block; margin-bottom: 20px; border: 1px solid rgba(0, 102, 255, 0.4);">
       🎁 Sign up today and get 1 FREE Call!
     </div>
 
     <h1 id="hero-title">Error in code? Problem in math?</h1>
-    <h3 id="hero-subtitle">Get immediate help from expert tutors.</h3>
+    <h3 id="hero-subtitle">Get immediate help from expert tutors in 5-10 minutes</h3>
 
     <button id="btn-start" class="hero-cta-btn" onclick="openModal('signup')">
         Claim My Free Call
@@ -431,7 +431,8 @@ const translations = {
     "btn-signup": "Sign Up",
     "hero-title": "Error in code? Problem in math?",
     "hero-subtitle": "Get immediate help from expert tutors in 5-10 minutes",
-    "btn-start": "Start Learning Now",
+    "btn-start": "Claim My Free Call",
+    "hero-free-badge": "🎁 Sign up today and get 1 FREE Call!",
     
     "step-1-title": "1. Registration",
     "step-1-desc": "Create your account and start.",
@@ -455,7 +456,8 @@ const translations = {
     "btn-signup": "რეგისტრაცია",
     "hero-title": "ხარვეზი კოდში? პრობლემა მათემატიკაში?",
     "hero-subtitle": "მიიღე უსწრაფესი დახმარება პროფესიონალი მასწავლებლებისგან 5-10 წუთში",
-    "btn-start": "დაიწყე სწავლა ახლა", 
+    "btn-start": "მიიღე უფასო ზარი", 
+    "hero-free-badge": "🎁 დარეგისტრირდი დღეს და მიიღე 1 უფასო ზარი!",
 
     "step-1-title": "1. რეგისტრაცია",
     "step-1-desc": "შექმენით თქვენი ანგარიში და დაიწყეთ.",
@@ -495,6 +497,7 @@ function applyLanguage() {
   setText("hero-title", t["hero-title"]);
   setText("hero-subtitle", t["hero-subtitle"]);
   setText("btn-start", t["btn-start"]);
+  setText("hero-free-badge", t["hero-free-badge"]);
   
   setText("step-1-title", t["step-1-title"]);
   setText("step-1-desc", t["step-1-desc"]);
@@ -572,7 +575,7 @@ applyLanguage();
         }
         
         closeModal('signin'); 
-        window.location.href='/dashboard'; // FIXED: Redirects to dashboard instead of index.html
+        window.location.href='/dashboard'; 
     }
       else alert('⚠️ '+json.message);
     }catch(err){ alert('Network error: '+err.message); }

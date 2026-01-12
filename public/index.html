@@ -499,24 +499,24 @@ main.chat-container {
 
 <div id="paymentModal" class="modal-backdrop">
   <div class="payment-modal">
-    <h3 style="color: #fff; font-size: 22px; margin-bottom: 10px;">Top Up Balance</h3>
-    <p style="color: #aaa; margin-bottom: 20px;">To continue using the service, please make a bank transfer.</p>
+    <h3 id="pay-header" style="color: #fff; font-size: 22px; margin-bottom: 10px;">Top Up Balance</h3>
+    <p id="pay-desc" style="color: #aaa; margin-bottom: 20px;">To continue using the service, please make a bank transfer.</p>
     
     <div style="font-size: 36px; font-weight: 800; color: #fff; margin: 10px 0;">50 GEL</div>
-    <p style="color: var(--primary); font-weight: 600; margin-bottom: 25px;">for 5 Tutoring Calls</p>
+    <p id="pay-price-sub" style="color: var(--primary); font-weight: 600; margin-bottom: 25px;">for 5 Tutoring Calls</p>
     
     <div style="background: #252525; padding: 15px; border-radius: 8px; text-align: left; font-size: 14px; margin-bottom: 20px; border: 1px solid #333;">
-        <p style="margin-bottom: 8px; color:#ccc;"><strong>Bank Name:</strong> <span style="color:#fff;">TBC Bank</span></p>
-        <p style="margin-bottom: 8px; color:#ccc;"><strong>Recipient:</strong> <span style="color:#fff;">ThothMind LLC</span></p>
-        <p style="margin-bottom: 8px; color:#ccc;"><strong>IBAN:</strong> <span style="color:#fff; font-family: monospace; font-size: 15px;">GE00TB0000000000000000</span></p>
-        <p style="margin-bottom: 0; color: var(--primary); font-size: 12px;">* Please write your Email in the description!</p>
+        <p style="margin-bottom: 8px; color:#ccc;"><strong id="pay-lbl-bank">Bank Name:</strong> <span style="color:#fff;">TBC Bank</span></p>
+        <p style="margin-bottom: 8px; color:#ccc;"><strong id="pay-lbl-rec">Recipient:</strong> <span style="color:#fff;">ThothMind LLC</span></p>
+        <p style="margin-bottom: 8px; color:#ccc;"><strong id="pay-lbl-iban">IBAN:</strong> <span style="color:#fff; font-family: monospace; font-size: 15px;">GE05BG0000000610894692</span></p>
+        <p id="pay-note" style="margin-bottom: 0; color: var(--primary); font-size: 12px;">* Please write your Email in the description!</p>
     </div>
 
     <button id="btnSentMoney" class="btn-primary" style="width: 100%; padding: 14px;">
       I have sent the money
     </button>
     
-    <button onclick="document.getElementById('paymentModal').classList.remove('show')" 
+    <button id="btn-pay-close" onclick="document.getElementById('paymentModal').classList.remove('show')" 
             style="background:none; border:none; color:#666; margin-top:15px; cursor:pointer; font-size: 13px;">
       Close
     </button>
@@ -553,7 +553,7 @@ main.chat-container {
   let currentBalance = 0; 
 
   /* =========================================
-     NEW: MANUAL BANK TRANSFER LOGIC
+     MANUAL BANK TRANSFER LOGIC
      ========================================= */
   const callsButton = document.getElementById('callsButton');
   const callsCountDisplay = document.getElementById('callsCount');
@@ -757,18 +757,6 @@ main.chat-container {
   /* =========================================
      TRANSLATION & SUBJECT DATA
      ========================================= */
-  const subjectData = {
-    "Python": { en: "Python", ka: "Python" },
-    "Java": { en: "Java", ka: "Java" },
-    "C++": { en: "C++", ka: "C++" },
-    "Algorithms": { en: "Algorithms", ka: "ალგორითმები" },
-    "Databases": { en: "Databases", ka: "მონაცემთა ბაზები" },
-    "Linear Algebra": { en: "Linear Algebra", ka: "წრფივი ალგებრა" },
-    "Calculus": { en: "Calculus", ka: "კალკულუსი" },
-    "Geometry": { en: "Geometry", ka: "გეომეტრია" },
-    "Algebra": { en: "Algebra", ka: "ალგებრა" }
-  };
-
   const dashTranslations = {
     en: { 
       "input-placeholder": "Ask your question here...", 
@@ -793,7 +781,18 @@ main.chat-container {
       "msg-ready": "Your tutor is ready! Click the link to start the call: ",
       "btn-join": "Join Meeting",
       "welcome-desc-cs": "Ask us anything about coding.",
-      "welcome-desc-math": "Ask us anything about math."
+      "welcome-desc-math": "Ask us anything about math.",
+      
+      // Payment Modal English
+      "pay-header": "Top Up Balance",
+      "pay-desc": "To continue using the service, please make a bank transfer.",
+      "pay-price-sub": "for 5 Tutoring Calls",
+      "pay-lbl-bank": "Bank Name:",
+      "pay-lbl-rec": "Recipient:",
+      "pay-lbl-iban": "IBAN:",
+      "pay-note": "* Please write your Email in the description!",
+      "btn-sent-money": "I have sent the money",
+      "btn-close": "Close"
     },
     ka: { 
       "input-placeholder": "დასვი შენი შეკითხვა...", 
@@ -818,7 +817,18 @@ main.chat-container {
       "msg-ready": "მასწავლებელი მზადაა! აქაა ლინკი მაგალითად: ",
       "btn-join": "შეუერთდით შეხვედრას",
       "welcome-desc-cs": "გვკითხე ნებისმიერი რამ კოდზე.",
-      "welcome-desc-math": "გვკითხე ნებისმიერი რამ მათემატიკაზე."
+      "welcome-desc-math": "გვკითხე ნებისმიერი რამ მათემატიკაზე.",
+      
+      // Payment Modal Georgian
+      "pay-header": "ბალანსის შევსება",
+      "pay-desc": "სერვისის გასაგრძელებლად, გთხოვთ გადმორიცხოთ თანხა.",
+      "pay-price-sub": "5 სატელეფონო ზარისთვის",
+      "pay-lbl-bank": "ბანკი:",
+      "pay-lbl-rec": "მიმღები:",
+      "pay-lbl-iban": "ანგარიში (IBAN):",
+      "pay-note": "* დანიშნულებაში მიუთითეთ თქვენი ელ-ფოსტა!",
+      "btn-sent-money": "თანხა გადმორიცხულია",
+      "btn-close": "დახურვა"
     }
   };
 
@@ -827,7 +837,10 @@ main.chat-container {
     const ids = [
         "topLangBtn", "input", "header-subjects", "header-history", "txt-no-history", 
         "label-cs", "label-math", "item-python", "item-java", "item-cpp", "item-algo", "item-db",
-        "item-linalg", "item-calc", "item-geo", "item-alg", "btnLogoutInside", "profileDesc"
+        "item-linalg", "item-calc", "item-geo", "item-alg", "btnLogoutInside", "profileDesc",
+        // Payment Modal IDs
+        "pay-header", "pay-desc", "pay-price-sub", "pay-lbl-bank", "pay-lbl-rec", "pay-lbl-iban",
+        "pay-note", "btnSentMoney", "btn-pay-close"
     ];
 
     if(document.getElementById("topLangBtn")) document.getElementById("topLangBtn").innerText = currentLang === 'en' ? 'EN' : 'KA';
@@ -837,22 +850,29 @@ main.chat-container {
         const el = document.getElementById(id);
         if(!el) return;
         
-        if(id === "header-subjects") el.innerText = t["header-subjects"];
-        if(id === "header-history") el.innerText = t["header-history"];
-        if(id === "txt-no-history") el.innerText = t["txt-no-history"];
-        if(id === "label-cs") el.innerText = t["label-cs"];
-        if(id === "label-math") el.innerText = t["label-math"];
-        if(id === "item-python") el.innerText = t["item-python"];
-        if(id === "item-java") el.innerText = t["item-java"];
-        if(id === "item-cpp") el.innerText = t["item-cpp"];
-        if(id === "item-algo") el.innerText = t["item-algo"];
-        if(id === "item-db") el.innerText = t["item-db"];
-        if(id === "item-linalg") el.innerText = t["item-linalg"];
-        if(id === "item-calc") el.innerText = t["item-calc"];
-        if(id === "item-geo") el.innerText = t["item-geo"];
-        if(id === "item-alg") el.innerText = t["item-alg"];
-        if(id === "btnLogoutInside") el.innerText = t["btn-logout"];
-        if(id === "profileDesc") el.innerText = t["prof-desc"];
+        // Handle special mapping for buttons vs text
+        if(id === "btnSentMoney") el.innerText = t["btn-sent-money"];
+        else if(id === "btn-pay-close") el.innerText = t["btn-close"];
+        else if(t[id]) el.innerText = t[id];
+        else {
+             // Fallback for existing items
+             if(id === "header-subjects") el.innerText = t["header-subjects"];
+             if(id === "header-history") el.innerText = t["header-history"];
+             if(id === "txt-no-history") el.innerText = t["txt-no-history"];
+             if(id === "label-cs") el.innerText = t["label-cs"];
+             if(id === "label-math") el.innerText = t["label-math"];
+             if(id === "item-python") el.innerText = t["item-python"];
+             if(id === "item-java") el.innerText = t["item-java"];
+             if(id === "item-cpp") el.innerText = t["item-cpp"];
+             if(id === "item-algo") el.innerText = t["item-algo"];
+             if(id === "item-db") el.innerText = t["item-db"];
+             if(id === "item-linalg") el.innerText = t["item-linalg"];
+             if(id === "item-calc") el.innerText = t["item-calc"];
+             if(id === "item-geo") el.innerText = t["item-geo"];
+             if(id === "item-alg") el.innerText = t["item-alg"];
+             if(id === "btnLogoutInside") el.innerText = t["btn-logout"];
+             if(id === "profileDesc") el.innerText = t["prof-desc"];
+        }
     });
     updateWelcomeText();
   }
