@@ -7,9 +7,10 @@ import sgMail from '@sendgrid/mail';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
+import fetch from 'node-fetch'; // <--- Added for Telegram
 import { query } from './db.js';
 
-// ⚠️ MAKE SURE THIS FILE EXISTS (See Step 2 below)
+// ⚠️ MAKE SURE THIS FILE EXISTS
 import keepzRouter from './routes/callback.js';
 import keepzService from './services/keepz.js'; 
 
@@ -19,6 +20,12 @@ const PORT = process.env.PORT || 5000;
 
 const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
 const publicPath = path.join(process.cwd(), "public");
+
+// ========================
+// 🤖 TELEGRAM KEYS
+// ========================
+const TELEGRAM_BOT_TOKEN = '8575064157:AAE5ri-tHpzkSj52AvPctgF2MnxOJhy5pSs';
+const TELEGRAM_CHAT_ID = '6489194305';
 
 if (process.env.SENDGRID_API_KEY) {
     sgMail.setApiKey(process.env.SENDGRID_API_KEY);
@@ -211,7 +218,37 @@ app.post("/api/question", async (req, res) => {
     if (!user.verified) return res.status(403).json({ ok: false, error: "Verify email" });
     if (user.tokens <= 0) return res.status(402).json({ ok: false, error: "No tokens", code: "NO_TOKENS" });
 
+    // 1. Save to Database
     await query(`INSERT INTO questions (studentEmail, studentNickname, subject, questionText, status) VALUES ($1, $2, $3, $4, 'pending')`, [email, user.nickname, subject, question]);
+
+    // ============================================
+    // 🔔 TELEGRAM NOTIFICATION (ADDED)
+    // ============================================
+    try {
+        const telegramMessage = `
+🚨 *New Student Question!*
+----------------------------
+👤 *Student:* ${user.nickname} (${email})
+📚 *Subject:* ${subject}
+❓ *Question:* ${question}
+
+🔗 [Open Dashboard](${process.env.BASE_URL || 'http://localhost:' + PORT}/admin.html)
+        `;
+
+        await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: TELEGRAM_CHAT_ID,
+                text: telegramMessage,
+                parse_mode: 'Markdown'
+            })
+        });
+        console.log("✅ Notification sent to Telegram");
+    } catch (telegramError) {
+        console.error("❌ Telegram Error:", telegramError);
+    }
+    // ============================================
 
     let currentChatId = chatId;
     const answer = "Question sent! Waiting for tutor.";
