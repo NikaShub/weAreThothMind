@@ -17,6 +17,7 @@
       
       --brand-blue: #0066FF;    
       --brand-glow: rgba(0, 102, 255, 0.4);
+      --text-blue-light: #3b82f6; /* Lighter blue for subtitle */
       
       --text-main: #ffffff;
       --text-muted: #a3a3a3;
@@ -115,30 +116,47 @@
     .hero {
       position: relative;
       min-height: 100vh; 
-      display:flex;
+      display: flex;
       flex-direction: column;
-      align-items:center;
-      justify-content:center;
-      text-align:center;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       padding: 0 20px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 30%, #1a1a2e 0%, var(--bg-body) 70%);
+      /* Updated gradient to match the requested look */
+      background: radial-gradient(circle at center, #111827 0%, #000000 70%);
     }
     .hero-content { position: relative; z-index: 1; max-width: 900px; margin-top: -40px; }
 
+    /* The Badge */
+    #hero-free-badge {
+        background-color: #1e3a8a !important; /* Dark blue background */
+        color: #93c5fd !important; /* Light blue text */
+        padding: 8px 16px !important;
+        border-radius: 50px !important;
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-bottom: 30px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #2563eb !important;
+    }
+
     .hero h1 {
-      font-size: clamp(2.5rem, 5vw, 4.5rem); 
+      font-size: clamp(2.5rem, 5vw, 4rem); 
       font-weight: 800;
       margin: 0 0 25px 0;
       color: #fff;
       letter-spacing: -1px;
-      line-height: 1.1;
+      line-height: 1.2; /* Better spacing for the two lines */
     }
     
     .hero h3 {
-      font-size: clamp(1.1rem, 2vw, 1.5rem);
-      font-weight: 500;
-      color: var(--brand-blue);
+      /* Matches the H1 font family explicitly */
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 400; /* Regular weight as requested */
+      color: var(--text-blue-light); /* The specific blue color */
       margin-bottom: 40px;
       line-height: 1.5;
     }
@@ -150,7 +168,7 @@
         border-radius: 50px; 
         color: white;
         font-size: 1.15rem;
-        font-weight: 700;
+        font-weight: 600;
         cursor: pointer;
         box-shadow: 0 0 30px rgba(0, 102, 255, 0.4); 
         transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -325,11 +343,11 @@
 
 <section class="hero">
   <div class="hero-content">
-    <div id="hero-free-badge" style="background: rgba(0, 102, 255, 0.2); color: #60a5fa; padding: 8px 16px; border-radius: 20px; font-weight: 600; display: inline-block; margin-bottom: 20px; border: 1px solid rgba(0, 102, 255, 0.4);">
+    <div id="hero-free-badge">
       🎁 Sign up today and get 1 FREE Call!
     </div>
 
-    <h1 id="hero-title">Error in code? Problem in math?</h1>
+    <h1 id="hero-title">Error in code? <br> Problem in math?</h1>
     <h3 id="hero-subtitle">Get immediate help from expert tutors in 5-10 minutes</h3>
 
     <button id="btn-start" class="hero-cta-btn" onclick="openModal('signup')">
@@ -429,7 +447,8 @@ const translations = {
   en: {
     "btn-signin": "Sign In",
     "btn-signup": "Sign Up",
-    "hero-title": "Error in code? Problem in math?",
+    // Added <br> here for the English translation
+    "hero-title": "Error in code? <br> Problem in math?",
     "hero-subtitle": "Get immediate help from expert tutors in 5-10 minutes",
     "btn-start": "Claim My Free Call",
     "hero-free-badge": "🎁 Sign up today and get 1 FREE Call!",
@@ -454,7 +473,8 @@ const translations = {
   ka: {
     "btn-signin": "შესვლა",
     "btn-signup": "რეგისტრაცია",
-    "hero-title": "ხარვეზი კოდში? პრობლემა მათემატიკაში?",
+    // Added <br> here for the Georgian translation
+    "hero-title": "ხარვეზი კოდში? <br> პრობლემა მათემატიკაში?",
     "hero-subtitle": "მიიღე უსწრაფესი დახმარება პროფესიონალი მასწავლებლებისგან 5-10 წუთში",
     "btn-start": "მიიღე უფასო ზარი", 
     "hero-free-badge": "🎁 დარეგისტრირდი დღეს და მიიღე 1 უფასო ზარი!",
@@ -486,9 +506,10 @@ function applyLanguage() {
   const topBtn = document.getElementById("topLangBtn");
   if(topBtn) topBtn.innerText = currentLang === 'en' ? 'EN' : 'KA';
 
+  // UPDATED FUNCTION: Uses innerHTML so the <br> tag actually works
   const setText = (id, text) => {
     const el = document.getElementById(id);
-    if(el) el.innerText = text;
+    if(el) el.innerHTML = text; 
   };
 
   setText("btn-signin", t["btn-signin"]);
