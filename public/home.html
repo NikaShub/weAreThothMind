@@ -1,596 +1,866 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <link rel="icon" type="image/png" href="image_10.png">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>ThothMind — Learn Smarter</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  
-  <style>
-    /* --- DARK THEME VARIABLES --- */
-    :root {
-      --bg-body: #050505;       
-      --bg-nav: rgba(5, 5, 5, 0.9);
-      --bg-card: #121212;       
-      --bg-card-hover: #1a1a1a;
-      
-      --brand-blue: #0066FF;    
-      --brand-glow: rgba(0, 102, 255, 0.4);
-      
-      --text-main: #ffffff;
-      --text-muted: #a3a3a3;
-      --border: #333333;
-    }
+  <head>
+    <link rel="icon" type="image/png" href="image_10.png" />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>ThothMind — Learn Smarter</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
-    body {
-      font-family: 'Inter', sans-serif;
-      margin: 0;
-      background: var(--bg-body);
-      color: var(--text-main);
-      overflow-x: hidden;
-    }
+    <style>
+      /* --- DARK THEME VARIABLES --- */
+      :root {
+        --bg-body: #050505;
+        --bg-nav: rgba(5, 5, 5, 0.9);
+        --bg-card: #121212;
+        --bg-card-hover: #1a1a1a;
 
-    /* --- NAVBAR --- */
-    nav {
-      position: fixed;
-      top: 0; left: 0;
-      width: 100%;
-      background: var(--bg-nav); 
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 40px; 
-      height: 70px;
-      z-index: 100;
-      box-sizing: border-box; 
-    }
+        --brand-blue: #0066ff;
+        --brand-glow: rgba(0, 102, 255, 0.4);
 
-    .nav-logo {
-      font-size: 1.5rem; 
-      font-weight: 700;  
-      cursor: pointer;
-      color: var(--text-main); 
-      display: flex;
-      align-items: center;
-      letter-spacing: -0.5px;
-      text-decoration: none;
-    }
-    
-    .nav-logo-icon {
-      height: 32px; 
-      width: auto;
-      margin-right: 12px; 
-    }
-    
-    .nav-buttons {
-      display: flex;
-      align-items: center; 
-      gap: 15px; 
-    }
-    
-    .nav-btn {
-      border-radius: 8px; 
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.9rem;
-      transition: all 0.2s ease;
-      padding: 10px 20px;
-      white-space: nowrap; 
-    }
+        --text-main: #ffffff;
+        --text-muted: #a3a3a3;
+        --border: #333333;
+      }
 
-    #btn-signup {
-      background: var(--brand-blue); 
-      color: white;
-      box-shadow: 0 0 15px rgba(0, 102, 255, 0.3); 
-    }
-    #btn-signup:hover {
-      background: #0052cc;
-      box-shadow: 0 0 25px rgba(0, 102, 255, 0.5); 
-    }
+      body {
+        font-family: "Inter", sans-serif;
+        margin: 0;
+        background: var(--bg-body);
+        color: var(--text-main);
+        overflow-x: hidden;
+      }
 
-    #btn-signin {
-      background: transparent;
-      color: var(--text-muted);
-    }
-    #btn-signin:hover { color: #fff; }
+      /* --- NAVBAR --- */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 40px;
+        height: 70px;
+        z-index: 100;
+        box-sizing: border-box;
+      }
 
-    .lang-btn-top {
-      background: transparent; 
-      border: 1px solid #333; 
-      color: var(--text-muted); 
-      font-weight: 600; 
-      font-size: 12px; 
-      cursor: pointer; 
-      transition: color 0.2s;
-      padding: 6px 10px;
-      border-radius: 6px;
-    }
-    .lang-btn-top:hover { color: #fff; border-color: #666; }
+      .nav-logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        cursor: pointer;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        letter-spacing: -0.5px;
+        text-decoration: none;
+      }
 
-    /* --- HERO SECTION --- */
-    .hero {
-      position: relative;
-      min-height: 100vh; 
-      display:flex;
-      flex-direction: column;
-      align-items:center;
-      justify-content:center;
-      text-align:center;
-      padding: 0 20px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 30%, #1a1a2e 0%, var(--bg-body) 70%);
-    }
-    .hero-content { position: relative; z-index: 1; max-width: 900px; margin-top: -40px; }
+      .nav-logo-icon {
+        height: 32px;
+        width: auto;
+        margin-right: 12px;
+      }
 
-    .hero h1 {
-      font-size: clamp(2.5rem, 5vw, 4.5rem); 
-      font-weight: 800;
-      margin: 0 0 25px 0;
-      color: #fff;
-      letter-spacing: -1px;
-      line-height: 1.1;
-    }
-    
-    .hero h3 {
-      font-size: clamp(1.1rem, 2vw, 1.5rem);
-      font-weight: 500;
-      color: var(--brand-blue);
-      margin-bottom: 40px;
-      line-height: 1.5;
-    }
+      .nav-buttons {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
 
-    .hero-cta-btn {
-        background: var(--brand-blue); 
+      .nav-btn {
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        padding: 10px 20px;
+        white-space: nowrap;
+      }
+
+      #btn-signup {
+        background: var(--brand-blue);
+        color: white;
+        box-shadow: 0 0 15px rgba(0, 102, 255, 0.3);
+      }
+      #btn-signup:hover {
+        background: #0052cc;
+        box-shadow: 0 0 25px rgba(0, 102, 255, 0.5);
+      }
+
+      #btn-signin {
+        background: transparent;
+        color: var(--text-muted);
+      }
+      #btn-signin:hover {
+        color: #fff;
+      }
+
+      .lang-btn-top {
+        background: transparent;
+        border: 1px solid #333;
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        transition: color 0.2s;
+        padding: 6px 10px;
+        border-radius: 6px;
+      }
+      .lang-btn-top:hover {
+        color: #fff;
+        border-color: #666;
+      }
+
+      /* --- HERO SECTION --- */
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 20px;
+        overflow: hidden;
+        background: radial-gradient(
+          circle at 50% 30%,
+          #1a1a2e 0%,
+          var(--bg-body) 70%
+        );
+      }
+      .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 900px;
+        margin-top: -40px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.5rem, 5vw, 4.5rem);
+        font-weight: 800;
+        margin: 0 0 25px 0;
+        color: #fff;
+        letter-spacing: -1px;
+        line-height: 1.1;
+      }
+
+      .hero h3 {
+        font-size: clamp(1.1rem, 2vw, 1.5rem);
+        font-weight: 500;
+        color: var(--brand-blue);
+        margin-bottom: 40px;
+        line-height: 1.5;
+      }
+
+      .hero-cta-btn {
+        background: var(--brand-blue);
         border: none;
         padding: 18px 50px;
-        border-radius: 50px; 
+        border-radius: 50px;
         color: white;
         font-size: 1.15rem;
         font-weight: 700;
         cursor: pointer;
-        box-shadow: 0 0 30px rgba(0, 102, 255, 0.4); 
+        box-shadow: 0 0 30px rgba(0, 102, 255, 0.4);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .hero-cta-btn:hover {
+      }
+      .hero-cta-btn:hover {
         transform: translateY(-3px);
         box-shadow: 0 0 50px rgba(0, 102, 255, 0.6);
-    }
-
-    /* --- PROCESS STEPS SECTION --- */
-    .process-section {
-      padding: 80px 20px;
-      background: var(--bg-body);
-      text-align: center;
-      border-top: 1px solid var(--border);
-    }
-    
-    .process-container {
-      display: flex;
-      justify-content: space-between;
-      align-items: stretch; 
-      gap: 15px; 
-      max-width: 1200px;
-      margin: 0 auto;
-      flex-wrap: nowrap; 
-    }
-
-    .step-card {
-      background: var(--bg-card); 
-      border: 1px solid var(--border); 
-      border-radius: 14px;
-      padding: 24px 12px;
-      flex: 1;
-      width: auto; 
-      min-width: 0; 
-      min-height: 220px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-      transition: transform 0.3s ease, border-color 0.3s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer; 
-    }
-
-    .step-card:hover {
-      transform: translateY(-5px);
-      border-color: var(--brand-blue); 
-      background: var(--bg-card-hover);
-    }
-
-    .step-icon {
-      width: 55px; height: 55px;
-      border-radius: 12px; 
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 15px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid #333;
-    }
-    .step-icon svg { width: 28px; height: 28px; }
-
-    .icon-blue svg { fill: #60a5fa; }   
-    .icon-teal svg { fill: #2dd4bf; }
-    .icon-purple svg { fill: #c084fc; } 
-    .icon-pink svg { fill: #f472b6; }
-
-    .step-card h3 {
-      font-size: 1rem; color: #fff; margin: 0 0 8px 0; font-weight: 700; 
-      white-space: nowrap; 
-    }
-    .step-card p {
-      font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; margin: 0;
-    }
-
-    .step-arrow {
-      display: flex; align-items: center; justify-content: center;
-      color: #444; flex-shrink: 0;
-    }
-    .step-arrow svg { width: 24px; height: 24px; fill: currentColor; }
-
-
-    /* --- RESPONSIVE MEDIA QUERIES --- */
-    @media (max-width: 900px) {
-      nav { padding: 0 15px; height: 60px; }
-      
-      .nav-logo-text { display: none; } 
-      .nav-logo-icon { margin-right: 0; height: 28px; width: 28px; }
-
-      .nav-buttons { gap: 8px; }
-      
-      .nav-btn {
-        padding: 6px 12px;
-        font-size: 12px; 
-        border-radius: 6px;
       }
-      
-      .lang-btn-top {
-        padding: 4px 8px;
-        font-size: 11px;
+
+      /* --- PROCESS STEPS SECTION --- */
+      .process-section {
+        padding: 80px 20px;
+        background: var(--bg-body);
+        text-align: center;
+        border-top: 1px solid var(--border);
       }
-      
+
       .process-container {
-        flex-direction: column; 
+        display: flex;
+        justify-content: space-between;
+        align-items: stretch;
+        gap: 15px;
+        max-width: 1200px;
+        margin: 0 auto;
+        flex-wrap: nowrap;
+      }
+
+      .step-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px 12px;
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        min-height: 220px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, border-color 0.3s ease;
+        display: flex;
+        flex-direction: column;
         align-items: center;
+        cursor: pointer;
       }
-      .step-arrow { transform: rotate(90deg); margin: 10px 0; }
-      .step-card { width: 100%; max-width: 340px; min-height: auto; }
-      .step-card h3 { white-space: normal; }
-    }
 
-    /* --- FOOTER --- */
-    footer {
-      background: #000; color: #555;
-      text-align: center; padding: 22px; font-size: 0.9rem;
-      border-top: 1px solid #222;
-    }
-
-    /* --- MODALS (Dark) --- */
-    .modal {
-      display: none; position: fixed; z-index: 2100; left: 0; top: 0;
-      width: 100%; height: 100%;
-      background-color: rgba(0, 0, 0, 0.8);
-      justify-content: center; align-items: center; padding: 20px;
-      backdrop-filter: blur(5px);
-    }
-    .modal-content {
-      background: #111; padding: 34px; border-radius: 16px; border: 1px solid #333;
-      box-shadow: 0 0 40px rgba(0,0,0,0.6); width: 100%; max-width: 400px;
-      color: #fff; display: flex; flex-direction: column; align-items: center;
-      text-align: center; position: relative; animation: modalFade 0.3s ease;
-    }
-    @keyframes modalFade { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity:1; } }
-
-    .modal-content h2 { margin-bottom: 20px; }
-
-    .modal-content input {
-      width: 90%; padding: 12px; margin: 10px 0; border-radius: 8px;
-      border: 1px solid #333; font-size: 1rem; background: #1a1a1a;
-      color: white; transition: border 0.2s ease;
-    }
-    .modal-content input:focus { border-color: var(--brand-blue); outline: none; }
-
-    .modal-content button {
-      margin-top: 14px; background: var(--brand-blue); border: none;
-      padding: 12px 24px; border-radius: 10px; color: white;
-      font-weight: bold; cursor: pointer; width: 100%;
-      transition: transform 0.2s ease;
-    }
-    .modal-content button:hover { transform: translateY(-2px); background: #0052cc; }
-
-    .close-btn {
-      position: absolute; top: 12px; right: 14px; font-size: 1.4rem;
-      color: #666; cursor: pointer; transition: color 0.2s ease;
-    }
-    .close-btn:hover { color: #fff; }
-  </style>
-</head>
-
-<body>
-
-<nav>
-  <div class="nav-logo" onclick="window.location.href='home.html'">
-    <img src="image_10.png" alt="ThothMind Logo" class="nav-logo-icon">
-    <span class="nav-logo-text">ThothMind</span>
-  </div>
-  
-  <div class="nav-buttons">
-    <button class="lang-btn-top" onclick="toggleLanguage()" id="topLangBtn">EN</button>
-    <button class="nav-btn" id="btn-signin" onclick="openModal('signin')">Sign In</button>
-    <button class="nav-btn" id="btn-signup" onclick="openModal('signup')">Sign Up</button>
-  </div>
-</nav>
-
-<section class="hero">
-  <div class="hero-content">
-    <h1 id="hero-title">Error in code? Problem in math?</h1>
-    <h3 id="hero-subtitle">Get immediate help from expert tutors in 5-10 minutes</h3>
-
-    <button id="btn-start" class="hero-cta-btn" onclick="openModal('signup')">
-        Start Learning Now
-    </button>
-  </div>
-</section>
-
-<section class="process-section">
-    <div class="process-container">
-        
-        <div class="step-card" onclick="openModal('signup')">
-            <div class="step-icon icon-blue">
-                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-            </div>
-            <h3 id="step-1-title">1. Register</h3>
-            <p id="step-1-desc">Create your account to get started.</p>
-        </div>
-
-        <div class="step-arrow">
-             <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
-        </div>
-
-        <div class="step-card" onclick="openModal('signup')">
-            <div class="step-icon icon-teal">
-                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
-            </div>
-            <h3 id="step-2-title">2. Ask Question</h3>
-            <p id="step-2-desc">Send your question and details.</p>
-        </div>
-
-        <div class="step-arrow">
-            <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
-        </div>
-
-        <div class="step-card" onclick="openModal('signup')">
-            <div class="step-icon icon-purple">
-                <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
-            </div>
-            <h3 id="step-3-title">3. Learn</h3>
-            <p id="step-3-desc">Get detailed answers and explanations.</p>
-        </div>
-
-        <div class="step-arrow">
-            <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
-        </div>
-
-        <div class="step-card" onclick="openModal('signup')">
-            <div class="step-icon icon-pink">
-                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            </div>
-            <h3 id="step-4-title">4. Feedback</h3>
-            <p id="step-4-desc">Clarify details in interactive dialog.</p>
-        </div>
-
-    </div>
-</section>
-
-<div id="signupModal" class="modal">
-  <div class="modal-content">
-    <span class="close-btn" onclick="closeModal('signup')">&times;</span>
-    <h2 id="signup-title">Create Account</h2>
-    <input type="email" id="signupEmail" placeholder="Enter your email" required>
-    <input type="text" id="signupNick" placeholder="Choose a nickname" required>
-    <input type="password" id="signupPass" placeholder="Enter a password" required>
-    <button id="btn-signup-submit" onclick="registerUser()">Sign Up</button>
-  </div>
-</div>
-
-<div id="signinModal" class="modal">
-  <div class="modal-content">
-    <span class="close-btn" onclick="closeModal('signin')">&times;</span>
-    <h2 id="signin-title">Welcome Back</h2>
-    <input type="email" id="signinEmail" placeholder="Enter your email" required>
-    <input type="password" id="signinPass" placeholder="Enter your password" required>
-    <button id="btn-signin-submit" onclick="loginUser()">Sign In</button>
-  </div>
-</div>
-
-<footer>
-  <p>© 2025 ThothMind. All rights reserved.</p>
-</footer>
-
-<script>
-  function openModal(type){ document.getElementById(type+'Modal').style.display='flex'; }
-  function closeModal(type){ document.getElementById(type+'Modal').style.display='none'; }
-  
-  window.onclick = e => { if(e.target.classList.contains('modal')) e.target.style.display='none'; }
-
-  const emailRegex=/^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
-  function setCurrentUser(email,nickname){
-    localStorage.setItem('userEmail',email);
-    localStorage.setItem('nickname',nickname);
-  }
-
-const translations = {
-  en: {
-    "btn-signin": "Sign In",
-    "btn-signup": "Sign Up",
-    "hero-title": "Error in code? Problem in math?",
-    "hero-subtitle": "Get immediate help from expert tutors in 5-10 minutes",
-    "btn-start": "Start Learning Now",
-    
-    "step-1-title": "1. Registration",
-    "step-1-desc": "Create your account and start.",
-    "step-2-title": "2. Ask Question",
-    "step-2-desc": "Send your question to the system.",
-    "step-3-title": "3. Learn",
-    "step-3-desc": "Get answer and explanation from teacher.",
-    "step-4-title": "4. Feedback",
-    "step-4-desc": "Clarify details in interactive dialog.",
-
-    "signin-title": "Welcome Back",
-    "signup-title": "Create Account",
-    "btn-signin-submit": "Sign In",
-    "btn-signup-submit": "Sign Up",
-    "ph-email": "Enter your email",
-    "ph-pass": "Enter your password",
-    "ph-nick": "Choose a nickname",
-  },
-  ka: {
-    "btn-signin": "შესვლა",
-    "btn-signup": "რეგისტრაცია",
-    "hero-title": "ხარვეზი კოდში? პრობლემა მათემატიკაში?",
-    "hero-subtitle": "მიიღე უსწრაფესი დახმარება პროფესიონალი მასწავლებლებისგან 5-10 წუთში",
-    "btn-start": "დაიწყე სწავლა ახლა", 
-
-    "step-1-title": "1. რეგისტრაცია",
-    "step-1-desc": "შექმენით თქვენი ანგარიში და დაიწყეთ.",
-    "step-2-title": "2. დასვით კითხვა",
-    "step-2-desc": "გამოაგზავნეთ თქვენი კითხვა სისტემაში.",
-    "step-3-title": "3. ისწავლეთ",
-    "step-3-desc": "მიიღეთ პასუხი და განმარტება მასწავლებლისგან.",
-    "step-4-title": "4. უკუკავშირი",
-    "step-4-desc": "გაარკვიეთ დეტალები ინტერაქტიულ დიალოგში.",
-
-    "signin-title": "მოგესალმებით",
-    "signup-title": "ანგარიშის შექმნა",
-    "btn-signin-submit": "შესვლა",
-    "btn-signup-submit": "რეგისტრაცია",
-    "ph-email": "შეიყვანეთ ელ-ფოსტა",
-    "ph-pass": "შეიყვანეთ პაროლი",
-    "ph-nick": "აირჩიეთ მეტსახელი",
-  }
-};
-
-let currentLang = localStorage.getItem('thothLang') || 'en';
-
-function applyLanguage() {
-  const t = translations[currentLang];
-  
-  const topBtn = document.getElementById("topLangBtn");
-  if(topBtn) topBtn.innerText = currentLang === 'en' ? 'EN' : 'KA';
-
-  const setText = (id, text) => {
-    const el = document.getElementById(id);
-    if(el) el.innerText = text;
-  };
-
-  setText("btn-signin", t["btn-signin"]);
-  setText("btn-signup", t["btn-signup"]);
-
-  setText("hero-title", t["hero-title"]);
-  setText("hero-subtitle", t["hero-subtitle"]);
-  setText("btn-start", t["btn-start"]);
-  
-  setText("step-1-title", t["step-1-title"]);
-  setText("step-1-desc", t["step-1-desc"]);
-  setText("step-2-title", t["step-2-title"]);
-  setText("step-2-desc", t["step-2-desc"]);
-  setText("step-3-title", t["step-3-title"]);
-  setText("step-3-desc", t["step-3-desc"]);
-  setText("step-4-title", t["step-4-title"]);
-  setText("step-4-desc", t["step-4-desc"]);
-
-  setText("signin-title", t["signin-title"]);
-  setText("signup-title", t["signup-title"]);
-  setText("btn-signin-submit", t["btn-signin-submit"]);
-  setText("btn-signup-submit", t["btn-signup-submit"]);
-
-  if(document.getElementById('signinEmail')) document.getElementById('signinEmail').placeholder = t["ph-email"];
-  if(document.getElementById('signinPass'))  document.getElementById('signinPass').placeholder = t["ph-pass"];
-  
-  if(document.getElementById('signupEmail')) document.getElementById('signupEmail').placeholder = t["ph-email"];
-  if(document.getElementById('signupPass'))  document.getElementById('signupPass').placeholder = t["ph-pass"];
-  if(document.getElementById('signupNick'))  document.getElementById('signupNick').placeholder = t["ph-nick"];
-}
-
-function toggleLanguage() {
-  currentLang = currentLang === 'en' ? 'ka' : 'en';
-  localStorage.setItem('thothLang', currentLang); 
-  applyLanguage();
-}
-
-applyLanguage();
-
-  async function registerUser(){
-    const email=document.getElementById('signupEmail').value.trim();
-    const nick=document.getElementById('signupNick').value.trim();
-    const pass=document.getElementById('signupPass').value.trim();
-    if(!emailRegex.test(email)){ alert('Invalid email'); return; }
-    if(!nick||!pass){ alert('Fill all fields'); return; }
-    try{
-      const res=await fetch('/register',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({email,nickname:nick,password:pass})
-      });
-      const json=await res.json();
-      if(res.ok){
-        closeModal('signup');
-        alert('✅ Registration successful! Check your email to verify. You can now log in.');
-        openModal('signin');
+      .step-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--brand-blue);
+        background: var(--bg-card-hover);
       }
-      else alert('⚠️ '+json.message);
-    }catch(err){ alert('Network error: '+err.message); }
-  }
 
-  // --- LOGIN FUNCTION ---
-  async function loginUser(){
-    const email=document.getElementById('signinEmail').value.trim();
-    const pass=document.getElementById('signinPass').value.trim();
-    if(!emailRegex.test(email)){ alert('Invalid email'); return; }
-    if(!pass){ alert('Enter password'); return; }
-    try{
-      const res=await fetch('/login',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({email,password:pass})
-      });
-      const json=await res.json();
-      if(res.ok){
-        localStorage.setItem('userEmail', email);
-        localStorage.setItem('nickname', json.nickname);
-        
-        if (json.avatar) {
-            localStorage.setItem('userAvatar', json.avatar); 
-        } else {
-            localStorage.removeItem('userAvatar'); 
+      /* mobile disable hover */
+      @media (max-width: 768px) {
+        #btn-signup:hover {
+          background: var(--brand-blue);
+          box-shadow: 0 0 15px rgba(0, 102, 255, 0.3);
         }
-        
-        closeModal('signin'); 
-        window.location.href='/dashboard'; // FIXED: Redirects to dashboard instead of index.html
-    }
-      else alert('⚠️ '+json.message);
-    }catch(err){ alert('Network error: '+err.message); }
-  }
+        #btn-signin:hover {
+          color: var(--text-muted);
+        }
+        .lang-btn-top:hover {
+          color: var(--text-muted);
+          border-color: #333;
+        }
+        .hero-cta-btn:hover {
+          transform: none;
+          box-shadow: 0 0 30px rgba(0, 102, 255, 0.4);
+        }
+        .step-card:hover {
+          transform: none;
+          border-color: var(--border);
+          background: var(--bg-card);
+        }
+      }
 
-  document.addEventListener('keydown', function(e){
-    if(e.key!=='Enter') return;
-    const activeModal=document.querySelector('.modal[style*="display: flex"]');
-    if(!activeModal) return;
-    e.preventDefault();
-    if(activeModal.id==='signupModal') registerUser();
-    else if(activeModal.id==='signinModal') loginUser();
-  });
+      .step-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid #333;
+      }
+      .step-icon svg {
+        width: 28px;
+        height: 28px;
+      }
 
-  window.addEventListener('DOMContentLoaded', ()=>{
-    const urlParams=new URLSearchParams(window.location.search);
-    const verified=urlParams.get('verified');
-    const error=urlParams.get('error');
-    if(verified) alert('✅ Email verified successfully! You can now log in.');
-    if(error) alert('❌ Invalid or expired verification link.');
-  });
-</script>
+      .icon-blue svg {
+        fill: #60a5fa;
+      }
+      .icon-teal svg {
+        fill: #2dd4bf;
+      }
+      .icon-purple svg {
+        fill: #c084fc;
+      }
+      .icon-pink svg {
+        fill: #f472b6;
+      }
 
-</body>
+      .step-card h3 {
+        font-size: 1rem;
+        color: #fff;
+        margin: 0 0 8px 0;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .step-card p {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        line-height: 1.4;
+        margin: 0;
+      }
+
+      .step-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #444;
+        flex-shrink: 0;
+      }
+      .step-arrow svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+      }
+
+      /* --- RESPONSIVE MEDIA QUERIES --- */
+      @media (max-width: 900px) {
+        nav {
+          padding: 0 15px;
+          height: 60px;
+        }
+
+        .nav-logo-text {
+          display: none;
+        }
+        .nav-logo-icon {
+          margin-right: 0;
+          height: 28px;
+          width: 28px;
+        }
+
+        .nav-buttons {
+          gap: 8px;
+        }
+
+        .nav-btn {
+          padding: 6px 12px;
+          font-size: 12px;
+          border-radius: 6px;
+        }
+
+        .lang-btn-top {
+          padding: 4px 8px;
+          font-size: 11px;
+        }
+
+        .process-container {
+          flex-direction: column;
+          align-items: center;
+        }
+        .step-arrow {
+          transform: rotate(90deg);
+          margin: 10px 0;
+        }
+        .step-card {
+          width: 100%;
+          max-width: 340px;
+          min-height: auto;
+        }
+        .step-card h3 {
+          white-space: normal;
+        }
+      }
+
+      /* --- FOOTER --- */
+      footer {
+        background: #000;
+        color: #555;
+        text-align: center;
+        padding: 22px;
+        font-size: 0.9rem;
+        border-top: 1px solid #222;
+      }
+
+      /* --- MODALS (Dark) --- */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 2100;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(5px);
+      }
+      .modal-content {
+        background: #111;
+        padding: 34px;
+        border-radius: 16px;
+        border: 1px solid #333;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+        width: 100%;
+        max-width: 400px;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        position: relative;
+        animation: modalFade 0.3s ease;
+      }
+      @keyframes modalFade {
+        0% {
+          transform: scale(0.95);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h2 {
+        margin-bottom: 20px;
+      }
+
+      .modal-content input {
+        width: 90%;
+        padding: 12px;
+        margin: 10px auto;
+        border-radius: 8px;
+        border: 1px solid #333;
+        font-size: 1rem;
+        background: #1a1a1a;
+        color: white;
+        transition: border 0.2s ease;
+        display: block;
+        box-sizing: border-box;
+      }
+      .modal-content input:focus {
+        border-color: var(--brand-blue);
+        outline: none;
+      }
+
+      .modal-content button {
+        margin-top: 14px;
+        background: var(--brand-blue);
+        border: none;
+        padding: 12px 24px;
+        border-radius: 10px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        width: 100%;
+        transition: transform 0.2s ease;
+      }
+      .modal-content button:hover {
+        transform: translateY(-2px);
+        background: #0052cc;
+      }
+
+      .close-btn {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        font-size: 1.4rem;
+        color: #666;
+        cursor: pointer;
+        transition: color 0.2s ease;
+      }
+      .close-btn:hover {
+        color: #fff;
+      }
+
+      /* Modal responsive styles */
+      @media (max-width: 500px) {
+        .modal-content {
+          margin: 30px 24px;
+          max-width: 100%;
+          width: 100%;
+          margin: 0 auto;
+        }
+        .modal-content h2 {
+          font-size: 1.4rem;
+          margin-bottom: 16px;
+        }
+        .modal-content input {
+          width: 100%;
+          padding: 14px;
+          margin: 8px 0;
+          font-size: 16px;
+          box-sizing: border-box;
+        }
+        .modal-content button {
+          padding: 14px 20px;
+          font-size: 1rem;
+        }
+        .close-btn {
+          font-size: 1.6rem;
+          top: 10px;
+          right: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav>
+      <div class="nav-logo" onclick="window.location.href='home.html'">
+        <img src="image_10.png" alt="ThothMind Logo" class="nav-logo-icon" />
+        <span class="nav-logo-text">ThothMind</span>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="lang-btn-top" onclick="toggleLanguage()" id="topLangBtn">
+          EN
+        </button>
+        <button class="nav-btn" id="btn-signin" onclick="openModal('signin')">
+          Sign In
+        </button>
+        <button class="nav-btn" id="btn-signup" onclick="openModal('signup')">
+          Sign Up
+        </button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-content">
+        <h1 id="hero-title">Error in code? Problem in math?</h1>
+        <h3 id="hero-subtitle">
+          Get immediate help from expert tutors in 5-10 minutes
+        </h3>
+
+        <button
+          id="btn-start"
+          class="hero-cta-btn"
+          onclick="openModal('signup')"
+        >
+          Start Learning Now
+        </button>
+      </div>
+    </section>
+
+    <section class="process-section">
+      <div class="process-container">
+        <div class="step-card" onclick="openModal('signup')">
+          <div class="step-icon icon-blue">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+              />
+            </svg>
+          </div>
+          <h3 id="step-1-title">1. Register</h3>
+          <p id="step-1-desc">Create your account to get started.</p>
+        </div>
+
+        <div class="step-arrow">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"
+            />
+          </svg>
+        </div>
+
+        <div class="step-card" onclick="openModal('signup')">
+          <div class="step-icon icon-teal">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"
+              />
+            </svg>
+          </div>
+          <h3 id="step-2-title">2. Ask Question</h3>
+          <p id="step-2-desc">Send your question and details.</p>
+        </div>
+
+        <div class="step-arrow">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"
+            />
+          </svg>
+        </div>
+
+        <div class="step-card" onclick="openModal('signup')">
+          <div class="step-icon icon-purple">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"
+              />
+            </svg>
+          </div>
+          <h3 id="step-3-title">3. Learn</h3>
+          <p id="step-3-desc">Get detailed answers and explanations.</p>
+        </div>
+
+        <div class="step-arrow">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"
+            />
+          </svg>
+        </div>
+
+        <div class="step-card" onclick="openModal('signup')">
+          <div class="step-icon icon-pink">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+            </svg>
+          </div>
+          <h3 id="step-4-title">4. Feedback</h3>
+          <p id="step-4-desc">Clarify details in interactive dialog.</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="signupModal" class="modal">
+      <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('signup')">&times;</span>
+        <h2 id="signup-title">Create Account</h2>
+        <input
+          type="email"
+          id="signupEmail"
+          placeholder="Enter your email"
+          required
+        />
+        <input
+          type="text"
+          id="signupNick"
+          placeholder="Choose a nickname"
+          required
+        />
+        <input
+          type="password"
+          id="signupPass"
+          placeholder="Enter a password"
+          required
+        />
+        <button id="btn-signup-submit" onclick="registerUser()">Sign Up</button>
+      </div>
+    </div>
+
+    <div id="signinModal" class="modal">
+      <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('signin')">&times;</span>
+        <h2 id="signin-title">Welcome Back</h2>
+        <input
+          type="email"
+          id="signinEmail"
+          placeholder="Enter your email"
+          required
+        />
+        <input
+          type="password"
+          id="signinPass"
+          placeholder="Enter your password"
+          required
+        />
+        <button id="btn-signin-submit" onclick="loginUser()">Sign In</button>
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2025 ThothMind. All rights reserved.</p>
+    </footer>
+
+    <script>
+      function openModal(type) {
+        document.getElementById(type + "Modal").style.display = "flex";
+      }
+      function closeModal(type) {
+        document.getElementById(type + "Modal").style.display = "none";
+      }
+
+      window.onclick = (e) => {
+        if (e.target.classList.contains("modal"))
+          e.target.style.display = "none";
+      };
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+      function setCurrentUser(email, nickname) {
+        localStorage.setItem("userEmail", email);
+        localStorage.setItem("nickname", nickname);
+      }
+
+      const translations = {
+        en: {
+          "btn-signin": "Sign In",
+          "btn-signup": "Sign Up",
+          "hero-title": "Error in code? Problem in math?",
+          "hero-subtitle":
+            "Get immediate help from expert tutors in 5-10 minutes",
+          "btn-start": "Start Learning Now",
+
+          "step-1-title": "1. Registration",
+          "step-1-desc": "Create your account and start.",
+          "step-2-title": "2. Ask Question",
+          "step-2-desc": "Send your question to the system.",
+          "step-3-title": "3. Learn",
+          "step-3-desc": "Get answer and explanation from teacher.",
+          "step-4-title": "4. Feedback",
+          "step-4-desc": "Clarify details in interactive dialog.",
+
+          "signin-title": "Welcome Back",
+          "signup-title": "Create Account",
+          "btn-signin-submit": "Sign In",
+          "btn-signup-submit": "Sign Up",
+          "ph-email": "Enter your email",
+          "ph-pass": "Enter your password",
+          "ph-nick": "Choose a nickname",
+        },
+        ka: {
+          "btn-signin": "შესვლა",
+          "btn-signup": "რეგისტრაცია",
+          "hero-title": "ხარვეზი კოდში? პრობლემა მათემატიკაში?",
+          "hero-subtitle":
+            "მიიღე უსწრაფესი დახმარება პროფესიონალი მასწავლებლებისგან 5-10 წუთში",
+          "btn-start": "დაიწყე სწავლა ახლა",
+
+          "step-1-title": "1. რეგისტრაცია",
+          "step-1-desc": "შექმენით თქვენი ანგარიში და დაიწყეთ.",
+          "step-2-title": "2. დასვით კითხვა",
+          "step-2-desc": "გამოაგზავნეთ თქვენი კითხვა სისტემაში.",
+          "step-3-title": "3. ისწავლეთ",
+          "step-3-desc": "მიიღეთ პასუხი და განმარტება მასწავლებლისგან.",
+          "step-4-title": "4. უკუკავშირი",
+          "step-4-desc": "გაარკვიეთ დეტალები ინტერაქტიულ დიალოგში.",
+
+          "signin-title": "მოგესალმებით",
+          "signup-title": "ანგარიშის შექმნა",
+          "btn-signin-submit": "შესვლა",
+          "btn-signup-submit": "რეგისტრაცია",
+          "ph-email": "შეიყვანეთ ელ-ფოსტა",
+          "ph-pass": "შეიყვანეთ პაროლი",
+          "ph-nick": "აირჩიეთ მეტსახელი",
+        },
+      };
+
+      let currentLang = localStorage.getItem("thothLang") || "en";
+
+      function applyLanguage() {
+        const t = translations[currentLang];
+
+        const topBtn = document.getElementById("topLangBtn");
+        if (topBtn) topBtn.innerText = currentLang === "en" ? "EN" : "KA";
+
+        const setText = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.innerText = text;
+        };
+
+        setText("btn-signin", t["btn-signin"]);
+        setText("btn-signup", t["btn-signup"]);
+
+        setText("hero-title", t["hero-title"]);
+        setText("hero-subtitle", t["hero-subtitle"]);
+        setText("btn-start", t["btn-start"]);
+
+        setText("step-1-title", t["step-1-title"]);
+        setText("step-1-desc", t["step-1-desc"]);
+        setText("step-2-title", t["step-2-title"]);
+        setText("step-2-desc", t["step-2-desc"]);
+        setText("step-3-title", t["step-3-title"]);
+        setText("step-3-desc", t["step-3-desc"]);
+        setText("step-4-title", t["step-4-title"]);
+        setText("step-4-desc", t["step-4-desc"]);
+
+        setText("signin-title", t["signin-title"]);
+        setText("signup-title", t["signup-title"]);
+        setText("btn-signin-submit", t["btn-signin-submit"]);
+        setText("btn-signup-submit", t["btn-signup-submit"]);
+
+        if (document.getElementById("signinEmail"))
+          document.getElementById("signinEmail").placeholder = t["ph-email"];
+        if (document.getElementById("signinPass"))
+          document.getElementById("signinPass").placeholder = t["ph-pass"];
+
+        if (document.getElementById("signupEmail"))
+          document.getElementById("signupEmail").placeholder = t["ph-email"];
+        if (document.getElementById("signupPass"))
+          document.getElementById("signupPass").placeholder = t["ph-pass"];
+        if (document.getElementById("signupNick"))
+          document.getElementById("signupNick").placeholder = t["ph-nick"];
+      }
+
+      function toggleLanguage() {
+        currentLang = currentLang === "en" ? "ka" : "en";
+        localStorage.setItem("thothLang", currentLang);
+        applyLanguage();
+      }
+
+      applyLanguage();
+
+      async function registerUser() {
+        const email = document.getElementById("signupEmail").value.trim();
+        const nick = document.getElementById("signupNick").value.trim();
+        const pass = document.getElementById("signupPass").value.trim();
+        if (!emailRegex.test(email)) {
+          alert("Invalid email");
+          return;
+        }
+        if (!nick || !pass) {
+          alert("Fill all fields");
+          return;
+        }
+        try {
+          const res = await fetch("/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, nickname: nick, password: pass }),
+          });
+          const json = await res.json();
+          if (res.ok) {
+            closeModal("signup");
+            alert(
+              "✅ Registration successful! Check your email to verify. You can now log in."
+            );
+            openModal("signin");
+          } else alert("⚠️ " + json.message);
+        } catch (err) {
+          alert("Network error: " + err.message);
+        }
+      }
+
+      // --- LOGIN FUNCTION ---
+      async function loginUser() {
+        const email = document.getElementById("signinEmail").value.trim();
+        const pass = document.getElementById("signinPass").value.trim();
+        if (!emailRegex.test(email)) {
+          alert("Invalid email");
+          return;
+        }
+        if (!pass) {
+          alert("Enter password");
+          return;
+        }
+        try {
+          const res = await fetch("/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password: pass }),
+          });
+          const json = await res.json();
+          if (res.ok) {
+            localStorage.setItem("userEmail", email);
+            localStorage.setItem("nickname", json.nickname);
+
+            if (json.avatar) {
+              localStorage.setItem("userAvatar", json.avatar);
+            } else {
+              localStorage.removeItem("userAvatar");
+            }
+
+            closeModal("signin");
+            window.location.href = "/dashboard"; // FIXED: Redirects to dashboard instead of index.html
+          } else alert("⚠️ " + json.message);
+        } catch (err) {
+          alert("Network error: " + err.message);
+        }
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        const activeModal = document.querySelector(
+          '.modal[style*="display: flex"]'
+        );
+        if (!activeModal) return;
+        e.preventDefault();
+        if (activeModal.id === "signupModal") registerUser();
+        else if (activeModal.id === "signinModal") loginUser();
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const verified = urlParams.get("verified");
+        const error = urlParams.get("error");
+        if (verified)
+          alert("✅ Email verified successfully! You can now log in.");
+        if (error) alert("❌ Invalid or expired verification link.");
+      });
+    </script>
+  </body>
 </html>
