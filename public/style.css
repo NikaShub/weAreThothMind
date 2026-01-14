@@ -3,7 +3,7 @@
 ========================================= */
 body.landing {
   margin: 0;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: "Segoe UI", sans-serif;
   background: linear-gradient(135deg, #22c55e, #eab308);
   color: #333;
 }
@@ -22,8 +22,11 @@ body.landing {
 .hero::after {
   content: "";
   position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: url('https://www.transparenttextures.com/patterns/cubes.png');
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url("https://www.transparenttextures.com/patterns/cubes.png");
   opacity: 0.1;
 }
 
@@ -56,11 +59,13 @@ body.landing {
   color: white;
   font-weight: bold;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
-.start-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+@media (hover: hover) {
+  .start-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  }
 }
 
 .features {
@@ -81,8 +86,10 @@ body.landing {
   color: #222;
   flex-wrap: wrap;
 }
-.feature:hover {
-  transform: translateY(-6px);
+@media (hover: hover) {
+  .feature:hover {
+    transform: translateY(-6px);
+  }
 }
 .feature h3 {
   margin-bottom: 12px;
@@ -120,7 +127,7 @@ footer {
   padding: 25px 20px;
   border-top-right-radius: 20px;
   border-bottom-right-radius: 20px;
-  box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
 }
 
 .chat-body .sidebar .logo {
@@ -137,7 +144,7 @@ footer {
   height: 50px;
   border-radius: 50%;
   object-fit: cover;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .chat-body .sidebar nav ul {
@@ -156,11 +163,18 @@ footer {
   position: relative;
 }
 
-.chat-body .sidebar nav li.active,
-.chat-body .sidebar nav li:hover {
+.chat-body .sidebar nav li.active {
   background: rgba(255, 255, 255, 0.25);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
   transform: translateX(4px);
+}
+
+@media (hover: hover) {
+  .chat-body .sidebar nav li:hover {
+    background: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    transform: translateX(4px);
+  }
 }
 
 .chat-body .sidebar-footer {
@@ -199,7 +213,7 @@ footer {
   max-width: 70%;
   line-height: 1.5;
   font-size: 0.95rem;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   transition: all 0.2s ease;
 }
 
@@ -221,9 +235,9 @@ footer {
 .chat-body .chat-bar {
   display: flex;
   padding: 18px;
-  background: rgba(255,255,255,0.9);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(8px);
-  box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
   border-radius: 16px;
   margin: 10px;
 }
@@ -236,12 +250,12 @@ footer {
   font-size: 16px;
   outline: none;
   transition: all 0.2s ease;
-  background: rgba(255,255,255,0.85);
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .chat-body .chat-bar input:focus {
   border-color: #facc15;
-  box-shadow: 0 0 12px rgba(250,204,21,0.4);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.4);
 }
 
 .chat-body .chat-bar button {
@@ -255,12 +269,14 @@ footer {
   cursor: pointer;
   font-size: 1rem;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
-.chat-body .chat-bar button:hover {
-  background: linear-gradient(90deg, #16a34a, #15803d);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .chat-body .chat-bar button:hover {
+    background: linear-gradient(90deg, #16a34a, #15803d);
+    transform: translateY(-2px);
+  }
 }
 
 /* Scrollbar styling */
@@ -268,7 +284,7 @@ footer {
   width: 10px;
 }
 .chat-body .chat-window::-webkit-scrollbar-thumb {
-  background-color: rgba(100,100,100,0.25);
+  background-color: rgba(100, 100, 100, 0.25);
   border-radius: 10px;
 }
 .chat-body .chat-window::-webkit-scrollbar-track {
@@ -282,22 +298,24 @@ footer {
 }
 
 .subjects-list li {
-  display: flex;             /* align emoji and text horizontally */
-  align-items: center;       /* vertically center */
-  gap: 10px;                 /* space between emoji and text */
+  display: flex; /* align emoji and text horizontally */
+  align-items: center; /* vertically center */
+  gap: 10px; /* space between emoji and text */
   padding: 12px 16px;
   margin-bottom: 10px;
   border-radius: 12px;
   cursor: pointer;
-  background: rgba(0,0,0,0.05); /* light background */
+  background: rgba(0, 0, 0, 0.05); /* light background */
   font-weight: 500;
   font-size: 0.95rem;
   transition: all 0.3s ease;
 }
 
-.subjects-list li:hover {
-  background: rgba(34,197,94,0.2);  /* subtle hover */
-  transform: translateX(4px);
+@media (hover: hover) {
+  .subjects-list li:hover {
+    background: rgba(34, 197, 94, 0.2); /* subtle hover */
+    transform: translateX(4px);
+  }
 }
 
 .subjects-list li.active {
@@ -307,11 +325,10 @@ footer {
 }
 
 .subjects-list li .emoji {
-  width: 24px;           /* fixed width for all emojis */
-  text-align: center;    /* center emoji inside the box */
-  font-size: 18px;       /* consistent emoji size */
+  width: 24px; /* fixed width for all emojis */
+  text-align: center; /* center emoji inside the box */
+  font-size: 18px; /* consistent emoji size */
 }
-
 
 /* Sidebar layout */
 .sidebar {
@@ -326,9 +343,8 @@ footer {
   flex-direction: column;
   align-items: center;
   padding: 20px 10px;
-  box-shadow: -2px 0 6px rgba(0,0,0,0.05);
+  box-shadow: -2px 0 6px rgba(0, 0, 0, 0.05);
 }
-
 
 /* Logo section */
 .sidebar .logo {
@@ -349,7 +365,7 @@ footer {
 .profile-card {
   background: white;
   border-radius: 12px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
   text-align: center;
   padding: 15px;
   width: 100%;
@@ -395,8 +411,10 @@ footer {
   transition: background 0.2s;
 }
 
-.btn:hover {
-  background: #0056b3;
+@media (hover: hover) {
+  .btn:hover {
+    background: #0056b3;
+  }
 }
 
 .btn.small {
@@ -408,8 +426,10 @@ footer {
   background: #dc3545;
 }
 
-.btn.danger:hover {
-  background: #a71d2a;
+@media (hover: hover) {
+  .btn.danger:hover {
+    background: #a71d2a;
+  }
 }
 
 /* Menu */
@@ -427,8 +447,10 @@ footer {
   transition: background 0.2s;
 }
 
-.menu li:hover {
-  background: #e9ecef;
+@media (hover: hover) {
+  .menu li:hover {
+    background: #e9ecef;
+  }
 }
 
 .menu li.active {
@@ -436,8 +458,8 @@ footer {
   color: white;
 }
 .no-shine-text {
-    text-shadow: none !important; /* This removes the glow effect */
-    color: #666666; /* Ensures the text color is a solid grey */
+  text-shadow: none !important; /* This removes the glow effect */
+  color: #666666; /* Ensures the text color is a solid grey */
 }
 .sidebar-footer {
   margin-top: auto;
