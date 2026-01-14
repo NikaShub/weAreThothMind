@@ -24,10 +24,12 @@ const publicPath = path.join(process.cwd(), "public");
 // ========================
 // 🤖 TELEGRAM KEYS
 // ========================
-// The keys you found:
 const TELEGRAM_BOT_TOKEN = '8575064157:AAE5ri-tHpzkSj52AvPctgF2MnxOJhy5pSs';
 const TELEGRAM_CHAT_ID = '6489194305'; 
 
+// ========================
+// 📧 SENDGRID CONFIG
+// ========================
 if (process.env.SENDGRID_API_KEY) {
     sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 } else {
@@ -55,7 +57,7 @@ app.post('/api/initiate-keepz-payment', async (req, res) => {
 });
 
 // ========================
-// ✉️ Email Helper
+// ✉️ Email Helper (For Auth)
 // ========================
 const sendEmail = async (to, subject, html) => {
     const senderEmail = process.env.FROM_EMAIL || 'info@thothmind.net'; 
@@ -167,7 +169,7 @@ app.get('/api/check-status', async (req, res) => {
 });
 
 // ============================================
-// 🔥 MAIN QUESTION API (WITH TELEGRAM)
+// 🔥 MAIN QUESTION API (WITH EMAIL + TELEGRAM)
 // ============================================
 app.post("/api/question", async (req, res) => {
   const { question, email, subject, chatId } = req.body;
@@ -178,18 +180,17 @@ app.post("/api/question", async (req, res) => {
     const user = userResult.rows[0];
     const userNickname = user ? user.nickname : "Unknown User";
 
+    // 2. Validate User Rules (Block DB insert if invalid)
+    if (!user) return res.status(403).json({ ok: false, error: "User not found" });
+    if (!user.verified) return res.status(403).json({ ok: false, error: "Verify email first" });
+    if (user.tokens <= 0) return res.status(402).json({ ok: false, error: "No tokens", code: "NO_TOKENS" });
+
     // ============================================
     // 🔔 SEND TELEGRAM NOTIFICATION
     // ============================================
     try {
-        let statusNote = "";
-        if (!user) statusNote = "⚠️ (User not registered)";
-        else if (!user.verified) statusNote = "⚠️ (Email not verified)";
-        else if (user.tokens <= 0) statusNote = "⚠️ (0 Tokens)";
-        else statusNote = "✅ (Valid Request)";
-
         const telegramMessage = `
-🚨 *NEW QUESTION!* ${statusNote}
+🚨 *NEW QUESTION!*
 ----------------------------
 👤 *Student:* ${userNickname} (${email})
 📚 *Subject:* ${subject}
@@ -198,7 +199,6 @@ app.post("/api/question", async (req, res) => {
 🔗 [Open Dashboard](${BASE_URL}/admin.html)
         `;
 
-        // Send to Telegram (Fire and forget - don't await)
         fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -213,12 +213,49 @@ app.post("/api/question", async (req, res) => {
     } catch (telegramError) {
         console.error("❌ Telegram Logic Error:", telegramError);
     }
+    
     // ============================================
+    // 📧 SENDGRID EMAIL NOTIFICATION (NEW)
+    // ============================================
+    try {
+        // Change 'ADMIN_EMAIL' in your .env file to the email you want to receive notifications at
+        const adminEmail = process.env.ADMIN_EMAIL || 'info@thothmind.net'; 
+        const senderEmail = process.env.FROM_EMAIL || 'info@thothmind.net';
 
-    // 2. Validate User Rules (Block DB insert if invalid)
-    if (!user) return res.status(403).json({ ok: false, error: "User not found" });
-    if (!user.verified) return res.status(403).json({ ok: false, error: "Verify email first" });
-    if (user.tokens <= 0) return res.status(402).json({ ok: false, error: "No tokens", code: "NO_TOKENS" });
+        const emailHtml = `
+            <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
+                <h2 style="color: #0099ff;">New Question Received</h2>
+                <p><strong>Student:</strong> ${userNickname} (<a href="mailto:${email}">${email}</a>)</p>
+                <p><strong>Subject:</strong> ${subject}</p>
+                
+                <div style="background-color: #f9f9f9; padding: 15px; border-left: 4px solid #0099ff; margin: 20px 0;">
+                    <p style="margin: 0; font-size: 16px;">"${question}"</p>
+                </div>
+                
+                <br>
+                <a href="${BASE_URL}/admin.html" 
+                   style="background-color: #0099ff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   Open Admin Dashboard
+                </a>
+            </div>
+        `;
+
+        // Send email asynchronously (don't await, so the student doesn't wait)
+        sgMail.send({
+            to: adminEmail,
+            from: senderEmail,
+            subject: `New Question from ${userNickname}: ${subject}`,
+            html: emailHtml
+        }).then(() => {
+            console.log("✅ SendGrid notification sent to " + adminEmail);
+        }).catch((err) => {
+            console.error("❌ SendGrid Notification Error:", err.response ? err.response.body : err);
+        });
+
+    } catch (emailError) {
+        console.error("❌ Email Logic Error:", emailError);
+    }
+    // ============================================
 
     // 3. Insert into Questions Table (Admin Panel)
     await query(`INSERT INTO questions (studentEmail, studentNickname, subject, questionText, status) VALUES ($1, $2, $3, $4, 'pending')`, [email, user.nickname, subject, question]);
@@ -232,7 +269,7 @@ app.post("/api/question", async (req, res) => {
        const chatRes = await query('SELECT messages FROM chats WHERE id = $1', [currentChatId]);
        if(chatRes.rows.length > 0) {
           let msgs = chatRes.rows[0].messages;
-          if (typeof msgs === 'string') msgs = JSON.parse(msgs); // Safety check
+          if (typeof msgs === 'string') msgs = JSON.parse(msgs);
           
           msgs.push({ kind: 'you', text: question });
           msgs.push({ kind: 'system', text: answer });
