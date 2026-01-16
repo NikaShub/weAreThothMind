@@ -697,53 +697,75 @@
       .modal-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.8);
+        background: rgba(0, 0, 0, 0.85);
         display: none;
         align-items: center;
         justify-content: center;
         z-index: 999;
         padding: 20px;
-        backdrop-filter: blur(5px);
+        backdrop-filter: blur(8px);
+        opacity: 0;
+        transition: opacity 0.2s ease;
       }
       .modal-backdrop.show {
         display: flex;
+        opacity: 1;
       }
       .payment-modal {
         background: #1c1c1c;
         padding: 30px;
-        border-radius: 16px;
+        border-radius: 20px;
         border: 1px solid #333;
         width: 90%;
         max-width: 400px;
         text-align: center;
-        animation: modalSlide 0.3s ease-out;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        animation: modalSlide 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
       }
       @keyframes modalSlide {
         from {
-          transform: translateY(20px);
+          transform: scale(0.9) translateY(20px);
           opacity: 0;
         }
         to {
-          transform: translateY(0);
+          transform: scale(1) translateY(0);
           opacity: 1;
         }
       }
 
+      /* BEAUTIFUL ALERT STYLES */
+      .modal-icon-wrapper {
+        width: 64px; 
+        height: 64px; 
+        margin: 0 auto 20px auto;
+        background: rgba(0, 153, 255, 0.1); 
+        border-radius: 50%;
+        display: flex; 
+        align-items: center; 
+        justify-content: center;
+        color: var(--primary);
+        border: 1px solid rgba(0, 153, 255, 0.2);
+        box-shadow: 0 0 20px rgba(0, 153, 255, 0.1);
+      }
+      .modal-icon-wrapper svg { width: 32px; height: 32px; }
+
       .btn-primary {
         background: var(--primary);
         color: white;
-        padding: 10px 20px;
-        border-radius: 8px;
+        padding: 12px 20px;
+        border-radius: 12px;
         border: none;
         cursor: pointer;
         font-weight: 600;
+        font-size: 14px;
         box-shadow: 0 4px 15px rgba(0, 153, 255, 0.3);
         transition: all 0.2s;
       }
       @media (hover: hover) {
         .btn-primary:hover {
           background: #0088e0;
-          transform: translateY(-1px);
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(0, 153, 255, 0.4);
         }
       }
 
@@ -1170,6 +1192,19 @@
       </div>
     </div>
 
+    <div id="customAlertModal" class="modal-backdrop">
+      <div class="payment-modal" style="max-width: 320px; text-align: center;">
+        <div class="modal-icon-wrapper">
+           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+             <polyline points="20 6 9 17 4 12"></polyline>
+           </svg>
+        </div>
+        <h3 id="alertTitle" style="color: #fff; margin-bottom: 8px; font-size: 20px;">Success</h3>
+        <p id="alertMessage" style="color: #a1a1aa; font-size: 14px; margin-bottom: 24px; line-height: 1.5;">Message content goes here</p>
+        <button class="btn-primary" onclick="closeCustomAlert()" style="width: 100%;">OK</button>
+      </div>
+    </div>
+
     <script>
       /* ===== INITIAL SETUP ===== */
       const chat = document.getElementById("chat");
@@ -1198,6 +1233,23 @@
 
       let activeChatId = null;
       let currentBalance = 0;
+
+      /* =========================================
+     NEW ALERT LOGIC (BEAUTIFUL POPUP)
+     ========================================= */
+      const alertModal = document.getElementById("customAlertModal");
+      const alertTitleEl = document.getElementById("alertTitle");
+      const alertMessageEl = document.getElementById("alertMessage");
+
+      function showCustomAlert(title, message) {
+        if(alertTitleEl) alertTitleEl.innerText = title;
+        if(alertMessageEl) alertMessageEl.innerText = message;
+        if(alertModal) alertModal.classList.add("show");
+      }
+
+      function closeCustomAlert() {
+        if(alertModal) alertModal.classList.remove("show");
+      }
 
       /* =========================================
      MANUAL BANK TRANSFER LOGIC
@@ -1233,18 +1285,20 @@
 
       if (btnSentMoney) {
         btnSentMoney.addEventListener("click", () => {
-          const subject = `Payment Sent: ${userEmail}`;
-          const body = `Hello, I have transferred 50 GEL for 5 calls.\n\nMy Email: ${userEmail}\nDate: ${new Date().toLocaleDateString()}`;
-
-          // Open user's email client
-          window.location.href = `mailto:info@thothmind.net?subject=${encodeURIComponent(
-            subject
-          )}&body=${encodeURIComponent(body)}`;
+          
+          // --- REMOVED THE MAILTO REDIRECTION HERE ---
+          // No more window.location.href to email client
 
           paymentModal.classList.remove("show");
-          alert(
-            "Thank you! We will verify your payment and add calls to your account shortly."
-          );
+          
+          // SHOW BEAUTIFUL CUSTOM POPUP
+          const t = dashTranslations[currentLang];
+          const successTitle = currentLang === 'ka' ? "გადახდა გაგზავნილია" : "Payment Sent";
+          const successMsg = currentLang === 'ka' 
+            ? "მადლობა! ჩვენ გადავამოწმებთ თქვენს გადახდას და მალევე დაგიმატებთ ზარებს." 
+            : "Thank you! We will verify your payment and add calls to your account shortly.";
+            
+          showCustomAlert(successTitle, successMsg);
         });
       }
 

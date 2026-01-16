@@ -95,19 +95,37 @@ app.get("/home.html", (req, res) => res.sendFile(path.join(publicPath, "home.htm
 app.get("/dashboard", (req, res) => res.sendFile(path.join(publicPath, "index.html")));
 app.get("/index.html", (req, res) => res.sendFile(path.join(publicPath, "index.html")));
 
-// --- Register Route ---
+// --- UPDATED Register Route (Blocks Duplicates) ---
 app.post("/register", async (req, res) => {
   const { email, nickname, password } = req.body;
   try {
     const hashed = await bcrypt.hash(password, 10);
-    await query(`INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 1) ON CONFLICT (email) DO UPDATE SET nickname = $2, passwordHash = $3`, [email, nickname, hashed]);
+    
+    // 1. ATTEMPT INSERT (Removed "ON CONFLICT DO UPDATE")
+    // This will throw error code '23505' if email exists
+    await query(
+        `INSERT INTO users (email, nickname, passwordHash, verified, tokens) VALUES ($1, $2, $3, false, 1)`, 
+        [email, nickname, hashed]
+    );
+
+    // 2. Generate Token only if user creation succeeded
     const token = crypto.randomBytes(20).toString("hex");
-    await query(`INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW()) ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`, [email, token]);
+    await query(
+        `INSERT INTO verification_tokens (email, token, createdAt) VALUES ($1, $2, NOW()) ON CONFLICT (email) DO UPDATE SET token = $2, createdAt = NOW()`, 
+        [email, token]
+    );
+
     const verifyLink = `${BASE_URL}/verify/${token}`;
     const emailHtml = `<div style="font-family: Arial; padding: 20px;"><h2>Welcome!</h2><p>Hi ${nickname}, please verify your email.</p><a href="${verifyLink}">Verify Account</a></div>`;
+    
     await sendEmail(email, "Verify Your ThothMind Account", emailHtml);
     res.json({ message: "Check email", nickname });
+
   } catch (err) { 
+    // 3. CATCH DUPLICATE EMAIL ERROR
+    if (err.code === '23505') { // PostgreSQL unique violation code
+        return res.status(400).json({ message: "This email is already registered. Please Sign In." });
+    }
     console.error("Register Error:", err);
     res.status(500).json({ message: "Server error" }); 
   }
@@ -218,7 +236,6 @@ app.post("/api/question", async (req, res) => {
     // 📧 SENDGRID EMAIL NOTIFICATION (NEW)
     // ============================================
     try {
-        // Change 'ADMIN_EMAIL' in your .env file to the email you want to receive notifications at
         const adminEmail = process.env.ADMIN_EMAIL || 'info@thothmind.net'; 
         const senderEmail = process.env.FROM_EMAIL || 'info@thothmind.net';
 
@@ -240,7 +257,6 @@ app.post("/api/question", async (req, res) => {
             </div>
         `;
 
-        // Send email asynchronously (don't await, so the student doesn't wait)
         sgMail.send({
             to: adminEmail,
             from: senderEmail,
@@ -265,19 +281,15 @@ app.post("/api/question", async (req, res) => {
     const answer = "Question sent! Waiting for tutor review.";
     
     if (currentChatId) {
-       // Append to existing chat
        const chatRes = await query('SELECT messages FROM chats WHERE id = $1', [currentChatId]);
        if(chatRes.rows.length > 0) {
           let msgs = chatRes.rows[0].messages;
           if (typeof msgs === 'string') msgs = JSON.parse(msgs);
-          
           msgs.push({ kind: 'you', text: question });
           msgs.push({ kind: 'system', text: answer });
-          
           await query('UPDATE chats SET messages = $1, updated_at = NOW() WHERE id = $2', [JSON.stringify(msgs), currentChatId]);
        }
     } else {
-       // Create new chat
        const msgs = [{ kind: 'you', text: question }, { kind: 'system', text: answer }];
        const insertRes = await query('INSERT INTO chats (email, subject, title, messages) VALUES ($1, $2, $3, $4) RETURNING id', [email, subject, question, JSON.stringify(msgs)]);
        currentChatId = insertRes.rows[0].id;
