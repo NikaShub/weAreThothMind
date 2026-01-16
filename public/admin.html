@@ -1,181 +1,263 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tutor Dashboard (Secured)</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #333; color: white; padding: 20px; margin: 0; }
-        h1 { border-bottom: 2px solid #22c55e; padding-bottom: 10px; }
-        
-        /* Questions Styling */
-        .question-card { background: #444; border: 1px solid #555; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
-        .question-card h3 { margin: 0; color: #22c55e; }
-        .question-card small { color: #ccc; display: block; margin-bottom: 10px; }
-        .question-card p { background: #555; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
-        
-        button { padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-right: 10px; }
-        .accept-btn { background: #22c55e; color: white; }
-        .reject-btn { background: #ef4444; color: white; }
-        .accept-btn:hover { background: #16a34a; }
-        .reject-btn:hover { background: #dc2626; }
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: #333;
+        color: white;
+        padding: 20px;
+        margin: 0;
+      }
+      h1 {
+        border-bottom: 2px solid #22c55e;
+        padding-bottom: 10px;
+      }
 
-        /* LOCK SCREEN STYLES (The Security Overlay) */
-        #adminLockScreen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #111; z-index: 9999;
-            display: flex; justify-content: center; align-items: center;
+      /* Questions Styling */
+      .question-card {
+        background: #444;
+        border: 1px solid #555;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+      }
+      .question-card h3 {
+        margin: 0;
+        color: #22c55e;
+      }
+      .question-card small {
+        color: #ccc;
+        display: block;
+        margin-bottom: 10px;
+      }
+      .question-card p {
+        background: #555;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+      }
+
+      button {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-right: 10px;
+      }
+      .accept-btn {
+        background: #22c55e;
+        color: white;
+      }
+      .reject-btn {
+        background: #ef4444;
+        color: white;
+      }
+      @media (hover: hover) {
+        .accept-btn:hover {
+          background: #16a34a;
         }
-        .login-box {
-            background: white; color: #333; padding: 40px; border-radius: 12px;
-            text-align: center; width: 300px; box-shadow: 0 0 50px rgba(0,0,0,0.7);
+        .reject-btn:hover {
+          background: #dc2626;
         }
-        .login-box input { width: 90%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
-        .login-box button { width: 100%; background: #22c55e; color: white; margin-top: 10px; }
+      }
+
+      /* LOCK SCREEN STYLES (The Security Overlay) */
+      #adminLockScreen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #111;
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .login-box {
+        background: white;
+        color: #333;
+        padding: 40px;
+        border-radius: 12px;
+        text-align: center;
+        width: 300px;
+        box-shadow: 0 0 50px rgba(0, 0, 0, 0.7);
+      }
+      .login-box input {
+        width: 90%;
+        padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+      .login-box button {
+        width: 100%;
+        background: #22c55e;
+        color: white;
+        margin-top: 10px;
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <div id="adminLockScreen">
-        <div class="login-box">
-            <h2>Admin Access</h2>
-            <p>Verify your identity</p>
-            <input type="email" id="adminEmail" placeholder="Admin Email">
-            <input type="password" id="adminPass" placeholder="Password">
-            <button onclick="performLogin()">Unlock</button>
-            <p id="loginError" style="color:red; display:none; margin-top:10px;"></p>
-        </div>
+      <div class="login-box">
+        <h2>Admin Access</h2>
+        <p>Verify your identity</p>
+        <input type="email" id="adminEmail" placeholder="Admin Email" />
+        <input type="password" id="adminPass" placeholder="Password" />
+        <button onclick="performLogin()">Unlock</button>
+        <p
+          id="loginError"
+          style="color: red; display: none; margin-top: 10px"
+        ></p>
+      </div>
     </div>
 
     <h1>ThothMind Admin - Pending Questions</h1>
     <div id="question-list">Waiting for authentication...</div>
 
     <script>
-        // 1. Check if already logged in this session
-        const savedKey = sessionStorage.getItem('adminKey');
-        if (savedKey) {
-            document.getElementById('adminLockScreen').style.display = 'none';
-            loadQuestions(savedKey);
+      // 1. Check if already logged in this session
+      const savedKey = sessionStorage.getItem("adminKey");
+      if (savedKey) {
+        document.getElementById("adminLockScreen").style.display = "none";
+        loadQuestions(savedKey);
+      }
+
+      // 2. Login Function
+      async function performLogin() {
+        const email = document.getElementById("adminEmail").value;
+        const password = document.getElementById("adminPass").value;
+        const errorMsg = document.getElementById("loginError");
+        const btn = document.querySelector(".login-box button");
+
+        btn.innerText = "Checking...";
+        btn.disabled = true;
+
+        try {
+          const res = await fetch("/api/admin-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            // Success! Save key and unlock
+            sessionStorage.setItem("adminKey", data.key);
+            document.getElementById("adminLockScreen").style.display = "none";
+            loadQuestions(data.key);
+          } else {
+            errorMsg.style.display = "block";
+            errorMsg.innerText = "Invalid Credentials";
+            btn.innerText = "Unlock";
+            btn.disabled = false;
+          }
+        } catch (err) {
+          errorMsg.innerText = "Server Error";
+          btn.disabled = false;
         }
+      }
 
-        // 2. Login Function
-        async function performLogin() {
-            const email = document.getElementById('adminEmail').value;
-            const password = document.getElementById('adminPass').value;
-            const errorMsg = document.getElementById('loginError');
-            const btn = document.querySelector('.login-box button');
+      // 3. Load Questions (Requires Key)
+      // 3. Load Questions (Requires Key)
+      async function loadQuestions(key) {
+        const list = document.getElementById("question-list");
+        list.innerHTML = "Loading secure data...";
 
-            btn.innerText = "Checking...";
-            btn.disabled = true;
+        try {
+          const res = await fetch("/api/get-pending-questions", {
+            headers: { "admin-key": key },
+          });
 
-            try {
-                const res = await fetch('/api/admin-login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
-                });
-                const data = await res.json();
-
-                if (data.success) {
-                    // Success! Save key and unlock
-                    sessionStorage.setItem('adminKey', data.key);
-                    document.getElementById('adminLockScreen').style.display = 'none';
-                    loadQuestions(data.key);
-                } else {
-                    errorMsg.style.display = 'block';
-                    errorMsg.innerText = "Invalid Credentials";
-                    btn.innerText = "Unlock";
-                    btn.disabled = false;
-                }
-            } catch (err) {
-                errorMsg.innerText = "Server Error";
-                btn.disabled = false;
-            }
-        }
-
-        // 3. Load Questions (Requires Key)
-        // 3. Load Questions (Requires Key)
-async function loadQuestions(key) {
-    const list = document.getElementById('question-list');
-    list.innerHTML = "Loading secure data...";
-    
-    try {
-        const res = await fetch('/api/get-pending-questions', {
-            headers: { 'admin-key': key }
-        });
-
-        // ERROR CHECKING:
-        if (!res.ok) {
+          // ERROR CHECKING:
+          if (!res.ok) {
             // If the server returns 404 or 500, we want to know why
-            const text = await res.text(); 
-            throw new Error(`Server Status ${res.status}: ${text.substring(0, 100)}...`);
-        }
+            const text = await res.text();
+            throw new Error(
+              `Server Status ${res.status}: ${text.substring(0, 100)}...`
+            );
+          }
 
-        const questions = await res.json();
-        
-        if (questions.length === 0) {
+          const questions = await res.json();
+
+          if (questions.length === 0) {
             list.innerHTML = "<h3>No pending questions.</h3>";
             return;
-        }
+          }
 
-        list.innerHTML = ""; 
-        questions.forEach(q => {
-            const card = document.createElement('div');
-            card.className = 'question-card';
+          list.innerHTML = "";
+          questions.forEach((q) => {
+            const card = document.createElement("div");
+            card.className = "question-card";
             card.innerHTML = `
             <h3>${q.subject}</h3>
-            <small>From: ${q.studentnickname} (${q.studentemail}) | ${new Date(q.time).toLocaleString()}</small>
+            <small>From: ${q.studentnickname} (${q.studentemail}) | ${new Date(
+              q.time
+            ).toLocaleString()}</small>
             <p>${q.questiontext}</p>
-            <button class="accept-btn" onclick="handleQuestion(event, '${q.id}', 'accept')">Accept</button>
-            <button class="reject-btn" onclick="handleQuestion(event, '${q.id}', 'reject')">Reject</button>
+            <button class="accept-btn" onclick="handleQuestion(event, '${
+              q.id
+            }', 'accept')">Accept</button>
+            <button class="reject-btn" onclick="handleQuestion(event, '${
+              q.id
+            }', 'reject')">Reject</button>
             <div class="meet-link-container" style="margin-top: 10px;"></div>
             `;
             list.appendChild(card);
-        });
-    } catch (err) {
-        // This will now print "Server Status 404" instead of "JSON Parse error"
-        console.error(err);
-        list.innerHTML = `<h3 style="color: red;">Error: ${err.message}</h3>`;
-    }
-}
+          });
+        } catch (err) {
+          // This will now print "Server Status 404" instead of "JSON Parse error"
+          console.error(err);
+          list.innerHTML = `<h3 style="color: red;">Error: ${err.message}</h3>`;
+        }
+      }
 
-        // 4. Handle Actions (Requires Key)
-        async function handleQuestion(event, id, action) {
-            if (!confirm(`Are you sure you want to '${action}' this?`)) return;
+      // 4. Handle Actions (Requires Key)
+      async function handleQuestion(event, id, action) {
+        if (!confirm(`Are you sure you want to '${action}' this?`)) return;
 
-            const key = sessionStorage.getItem('adminKey'); 
+        const key = sessionStorage.getItem("adminKey");
 
-            try {
-                // The server should use the GOOGLE_MEET_LINK environment variable when generating the response here
-                const res = await fetch(`/api/handle-question?id=${id}&action=${action}`, {
-                    headers: { 'admin-key': key } 
-                });
-                const data = await res.json();
-                
-                if (res.ok) {
-                    const card = event.target.closest('.question-card');
-                    const linkContainer = card.querySelector('.meet-link-container');
-                    
-                    if (data.meetLink) {
-                        // Display the generated link to the admin
-                        linkContainer.innerHTML = `
+        try {
+          // The server should use the GOOGLE_MEET_LINK environment variable when generating the response here
+          const res = await fetch(
+            `/api/handle-question?id=${id}&action=${action}`,
+            {
+              headers: { "admin-key": key },
+            }
+          );
+          const data = await res.json();
+
+          if (res.ok) {
+            const card = event.target.closest(".question-card");
+            const linkContainer = card.querySelector(".meet-link-container");
+
+            if (data.meetLink) {
+              // Display the generated link to the admin
+              linkContainer.innerHTML = `
                             <strong style="color: #22c55e;">Success! Link Sent:</strong>
                             <a href="${data.meetLink}" target="_blank" style="color: #facc15; font-weight: bold; display: block; margin-top: 5px;">
                                 ${data.meetLink}
                             </a>`;
-                        card.querySelector('.accept-btn').remove();
-                        card.querySelector('.reject-btn').remove();
-                    } else {
-                        alert("Rejected successfully.");
-                        loadQuestions(key);
-                    }
-                } else {
-                    alert('Error: ' + data.message);
-                }
-            } catch (err) {
-                alert('Server error: ' + err.message);
+              card.querySelector(".accept-btn").remove();
+              card.querySelector(".reject-btn").remove();
+            } else {
+              alert("Rejected successfully.");
+              loadQuestions(key);
             }
+          } else {
+            alert("Error: " + data.message);
+          }
+        } catch (err) {
+          alert("Server error: " + err.message);
         }
+      }
     </script>
-</body>
+  </body>
 </html>
