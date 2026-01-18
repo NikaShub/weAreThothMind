@@ -1748,6 +1748,23 @@
 
               if (data.status === "accepted" && data.meetLink) {
                 displayAdminLink(data.meetLink);
+                
+                /* =========================================
+                   NEW: BROWSER NOTIFICATION TRIGGER
+                   ========================================= */
+                if (Notification.permission === "granted") {
+                  const notif = new Notification("ThothMind", {
+                    body: currentLang === 'ka' 
+                      ? "თქვენი დამრიგებელი მზად არის! დააჭირეთ აქ ზარის დასაწყებად."
+                      : "Your tutor is ready! Click here to join the call.",
+                    icon: "image_10.png"
+                  });
+                  notif.onclick = function() {
+                    window.focus();
+                    this.close();
+                  };
+                }
+
                 stopPolling();
                 refreshBalance();
               } else if (data.status === "rejected") {
@@ -1781,6 +1798,13 @@
         if (currentBalance <= 0) {
           openPaymentWindow();
           return;
+        }
+
+        // =========================================
+        // NEW: REQUEST PERMISSION ON SEND
+        // =========================================
+        if (Notification.permission === "default") {
+          Notification.requestPermission();
         }
 
         welcomeScreen.classList.add("hidden");
