@@ -1286,9 +1286,6 @@
       if (btnSentMoney) {
         btnSentMoney.addEventListener("click", () => {
           
-          // --- REMOVED THE MAILTO REDIRECTION HERE ---
-          // No more window.location.href to email client
-
           paymentModal.classList.remove("show");
           
           // SHOW BEAUTIFUL CUSTOM POPUP
@@ -1734,6 +1731,43 @@
         chat.scrollTop = chat.scrollHeight;
       }
 
+      /* =========================================
+         SYNTHETIC AUDIO BEEP (No MP3 required!)
+         ========================================= */
+      function playNotificationSound() {
+        try {
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          
+          // First Ding
+          const osc1 = audioCtx.createOscillator();
+          const gain1 = audioCtx.createGain();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(600, audioCtx.currentTime);
+          gain1.gain.setValueAtTime(0, audioCtx.currentTime);
+          gain1.gain.linearRampToValueAtTime(1, audioCtx.currentTime + 0.05);
+          gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+          osc1.connect(gain1);
+          gain1.connect(audioCtx.destination);
+          osc1.start(audioCtx.currentTime);
+          osc1.stop(audioCtx.currentTime + 0.5);
+
+          // Second Ding (Higher pitch)
+          const osc2 = audioCtx.createOscillator();
+          const gain2 = audioCtx.createGain();
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(800, audioCtx.currentTime + 0.15);
+          gain2.gain.setValueAtTime(0, audioCtx.currentTime + 0.15);
+          gain2.gain.linearRampToValueAtTime(1, audioCtx.currentTime + 0.2);
+          gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.65);
+          osc2.connect(gain2);
+          gain2.connect(audioCtx.destination);
+          osc2.start(audioCtx.currentTime + 0.15);
+          osc2.stop(audioCtx.currentTime + 0.65);
+        } catch (err) {
+          console.log("Audio API not supported or blocked by browser.");
+        }
+      }
+
       let pollInterval = null;
       function startPolling() {
         if (pollInterval) clearInterval(pollInterval);
@@ -1750,7 +1784,18 @@
                 displayAdminLink(data.meetLink);
                 
                 /* =========================================
-                   NEW: BROWSER NOTIFICATION TRIGGER
+                   TRIGGER SOUND AND VIBRATION
+                   ========================================= */
+                // Play synthetic ding
+                playNotificationSound();
+                
+                // Vibrate mobile device (pattern: vibrate 200ms, pause 100ms, vibrate 200ms)
+                if (navigator.vibrate) {
+                  navigator.vibrate([200, 100, 200]);
+                }
+
+                /* =========================================
+                   BROWSER NOTIFICATION TRIGGER
                    ========================================= */
                 if (Notification.permission === "granted") {
                   const notif = new Notification("ThothMind", {
@@ -1768,10 +1813,11 @@
                 stopPolling();
                 refreshBalance();
               } else if (data.status === "rejected") {
-                addMessage(
-                  "system",
-                  "❌ Your request was declined by the tutor. No tokens were deducted."
-                );
+                const t = dashTranslations[currentLang];
+                const rejectText = currentLang === 'ka' 
+                   ? "❌ თქვენი მოთხოვნა უარყოფილია. ბალანსიდან თანხა არ ჩამოგეჭრებათ." 
+                   : "❌ Your request was declined by the tutor. No tokens were deducted.";
+                addMessage("system", rejectText);
                 stopPolling();
               }
             }
@@ -1780,6 +1826,7 @@
           }
         }, 3000);
       }
+
       function stopPolling() {
         if (pollInterval) {
           clearInterval(pollInterval);
