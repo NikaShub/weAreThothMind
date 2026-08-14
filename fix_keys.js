@@ -14,7 +14,6 @@ const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', {
 });
 
 // 2. Convert to the specific Base64 format your server needs
-// (One single line, no headers like -----BEGIN...-----)
 const privateKeyString = privateKey.toString('base64');
 const publicKeyString = publicKey.toString('base64');
 

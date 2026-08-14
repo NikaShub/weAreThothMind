@@ -1235,7 +1235,7 @@
       let currentBalance = 0;
 
       /* =========================================
-     NEW ALERT LOGIC (BEAUTIFUL POPUP)
+     NEW ALERT LOGIC 
      ========================================= */
       const alertModal = document.getElementById("customAlertModal");
       const alertTitleEl = document.getElementById("alertTitle");
@@ -1288,7 +1288,7 @@
           
           paymentModal.classList.remove("show");
           
-          // SHOW BEAUTIFUL CUSTOM POPUP
+          // SHOW CUSTOM POPUP
           const t = dashTranslations[currentLang];
           const successTitle = currentLang === 'ka' ? "გადახდა გაგზავნილია" : "Payment Sent";
           const successMsg = currentLang === 'ka' 
@@ -1513,7 +1513,6 @@
           "welcome-desc-cs": "Ask us anything about coding.",
           "welcome-desc-math": "Ask us anything about math.",
 
-          // Payment Modal English
           "pay-header": "Top Up Balance",
           "pay-desc":
             "To continue using the service, please make a bank transfer.",
@@ -1550,7 +1549,6 @@
           "welcome-desc-cs": "გვკითხე ნებისმიერი რამ კოდზე.",
           "welcome-desc-math": "გვკითხე ნებისმიერი რამ მათემატიკაზე.",
 
-          // Payment Modal Georgian
           "pay-header": "ბალანსის შევსება",
           "pay-desc": "სერვისის გასაგრძელებლად, გთხოვთ გადმორიცხოთ თანხა.",
           "pay-price-sub": "5 სატელეფონო ზარისთვის",
@@ -1584,7 +1582,7 @@
           "item-alg",
           "btnLogoutInside",
           "profileDesc",
-          // Payment Modal IDs
+
           "pay-header",
           "pay-desc",
           "pay-price-sub",
@@ -1789,7 +1787,7 @@
                 // Play synthetic ding
                 playNotificationSound();
                 
-                // Vibrate mobile device (pattern: vibrate 200ms, pause 100ms, vibrate 200ms)
+                // Vibrate mobile device 
                 if (navigator.vibrate) {
                   navigator.vibrate([200, 100, 200]);
                 }

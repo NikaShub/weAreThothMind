@@ -1,5 +1,5 @@
 // ========================
-// 1️⃣ Imports
+// 1️Imports
 // ========================
 const express = require("express");
 const fs = require("fs");
@@ -8,7 +8,7 @@ const sgMail = require("@sendgrid/mail");
 require("dotenv").config();
 
 // ========================
-// 2️⃣ Configurations
+// 2️ Configurations
 // ========================
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -19,14 +19,14 @@ const LOG_FILE = path.join(publicPath, "questions.log");
 sgMail.setApiKey(process.env.SENDGRID_API_KEY || "");
 
 // ========================
-// 3️⃣ Middleware
+// 3️Middleware
 // ========================
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(publicPath));
 
 // ========================
-// 4️⃣ Helper functions
+// 4️ Helper functions
 // ========================
 function readUsers() {
   if (!fs.existsSync(USERS_FILE)) fs.writeFileSync(USERS_FILE, "[]");
@@ -48,7 +48,7 @@ async function sendEmail(to, subject, text) {
 }
 
 // ========================
-// 5️⃣ Routes
+// 5️ Routes
 // ========================
 
 // Home page
@@ -136,7 +136,7 @@ app.post("/api/question", async (req, res) => {
 });
 
 // ========================
-// 6️⃣ AI Chat (Demo Mode Only)
+// 6️ AI Chat (Demo Mode Only)
 // ========================
 app.post("/api/ai", (req, res) => {
   const { message } = req.body;
@@ -149,7 +149,7 @@ app.post("/api/ai", (req, res) => {
 });
 
 // ========================
-// 7️⃣ Start server
+// 7️ Start server
 // ========================
 app.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${PORT} (Demo AI mode)`);

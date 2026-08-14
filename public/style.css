@@ -298,14 +298,14 @@ footer {
 }
 
 .subjects-list li {
-  display: flex; /* align emoji and text horizontally */
-  align-items: center; /* vertically center */
-  gap: 10px; /* space between emoji and text */
+  display: flex; 
+  align-items: center; 
+  gap: 10px; 
   padding: 12px 16px;
   margin-bottom: 10px;
   border-radius: 12px;
   cursor: pointer;
-  background: rgba(0, 0, 0, 0.05); /* light background */
+  background: rgba(0, 0, 0, 0.05); 
   font-weight: 500;
   font-size: 0.95rem;
   transition: all 0.3s ease;
@@ -313,7 +313,7 @@ footer {
 
 @media (hover: hover) {
   .subjects-list li:hover {
-    background: rgba(34, 197, 94, 0.2); /* subtle hover */
+    background: rgba(34, 197, 94, 0.2); 
     transform: translateX(4px);
   }
 }
@@ -325,9 +325,9 @@ footer {
 }
 
 .subjects-list li .emoji {
-  width: 24px; /* fixed width for all emojis */
-  text-align: center; /* center emoji inside the box */
-  font-size: 18px; /* consistent emoji size */
+  width: 24px; 
+  text-align: center; 
+  font-size: 18px;
 }
 
 /* Sidebar layout */
@@ -458,8 +458,8 @@ footer {
   color: white;
 }
 .no-shine-text {
-  text-shadow: none !important; /* This removes the glow effect */
-  color: #666666; /* Ensures the text color is a solid grey */
+  text-shadow: none !important; 
+  color: #666666; 
 }
 .sidebar-footer {
   margin-top: auto;

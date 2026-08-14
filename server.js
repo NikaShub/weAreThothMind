@@ -1,5 +1,5 @@
 // ========================
-// 1️⃣ Imports & Config
+// Imports & Config
 // ========================
 import express from 'express';
 import path from 'path';
@@ -22,13 +22,13 @@ const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
 const publicPath = path.join(process.cwd(), "public");
 
 // ========================
-// 🤖 TELEGRAM KEYS
+// TELEGRAM KEYS
 // ========================
 const TELEGRAM_BOT_TOKEN = '8575064157:AAE5ri-tHpzkSj52AvPctgF2MnxOJhy5pSs';
 const TELEGRAM_CHAT_ID = '6489194305'; 
 
 // ========================
-// 📧 SENDGRID CONFIG
+// SENDGRID CONFIG
 // ========================
 if (process.env.SENDGRID_API_KEY) {
     sgMail.setApiKey(process.env.SENDGRID_API_KEY);
@@ -41,7 +41,7 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(express.static(publicPath, { index: false }));
 
 // ========================
-// 🆕 KEEPZ PAYMENT ROUTES
+//  KEEPZ PAYMENT ROUTES
 // ========================
 app.use('/api/payments', keepzRouter);
 
@@ -57,7 +57,7 @@ app.post('/api/initiate-keepz-payment', async (req, res) => {
 });
 
 // ========================
-// ✉️ Email Helper (For Auth)
+// Email Helper (For Auth)
 // ========================
 const sendEmail = async (to, subject, html) => {
     const senderEmail = process.env.FROM_EMAIL || 'info@thothmind.net'; 
@@ -71,7 +71,7 @@ const sendEmail = async (to, subject, html) => {
 };
 
 // ========================
-// 2️⃣ Database Init
+// 2️Database Init
 // ========================
 const initDB = async () => {
   try {
@@ -87,7 +87,7 @@ const initDB = async () => {
 initDB();
 
 // ========================
-// 3️⃣ Routes
+// 3️Routes
 // ========================
 
 app.get("/", (req, res) => res.sendFile(path.join(publicPath, "home.html")));
@@ -187,7 +187,7 @@ app.get('/api/check-status', async (req, res) => {
 });
 
 // ============================================
-// 🔥 MAIN QUESTION API (WITH EMAIL + TELEGRAM)
+// MAIN QUESTION API (WITH EMAIL + TELEGRAM)
 // ============================================
 app.post("/api/question", async (req, res) => {
   const { question, email, subject, chatId } = req.body;
@@ -204,7 +204,7 @@ app.post("/api/question", async (req, res) => {
     if (user.tokens <= 0) return res.status(402).json({ ok: false, error: "No tokens", code: "NO_TOKENS" });
 
     // ============================================
-    // 🔔 SEND TELEGRAM NOTIFICATION
+    // SEND TELEGRAM NOTIFICATION
     // ============================================
     try {
         const telegramMessage = `
@@ -233,7 +233,7 @@ app.post("/api/question", async (req, res) => {
     }
     
     // ============================================
-    // 📧 SENDGRID EMAIL NOTIFICATION (NEW)
+    // SENDGRID EMAIL NOTIFICATION
     // ============================================
     try {
         const adminEmail = process.env.ADMIN_EMAIL || 'info@thothmind.net'; 

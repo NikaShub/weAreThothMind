@@ -9,8 +9,8 @@ const app = express();
 const PORT = 5000;
 
 // Middlewares
-app.use(cors());              // Allow frontend to talk to backend
-app.use(express.json());      // Parse JSON body
+app.use(cors());             
+app.use(express.json());     
 
 // File where we will save questions
 const LOG_FILE = path.join(__dirname, "questions.log");
